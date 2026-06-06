@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DOBERTO-FLIX — Dashboard Admin</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&display=swap');
+
+    :root {
+      --red: #e50914;
+      --red-dim: rgba(229,9,20,0.15);
+      --bg: #080808;
+      --surface: #111111;
+      --surface2: #181818;
+      --border: rgba(255,255,255,0.07);
+      --text: #f0f0f0;
+      --muted: #666;
+      --green: #1db954;
+      --amber: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: 220px;
+      min-height: 100vh;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      z-index: 100;
+    }
+    .sidebar-logo {
+      padding: 24px 20px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar-logo .brand { font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: var(--red); letter-spacing: 1px; }
+    .sidebar-logo .sub { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+    .nav { padding: 16px 10px; flex: 1; }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 8px;
+      font-size: 13px; font-weight: 500; color: var(--muted);
+      cursor: pointer; transition: all 0.15s;
+      margin-bottom: 2px;
+    }
+    .nav-item:hover { background: var(--surface2); color: var(--text); }
+    .nav-item.active { background: var(--red-dim); color: var(--red); }
+    .nav-item .icon { font-size: 16px; width: 20px; text-align: center; }
+    .nav-section { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; padding: 14px 12px 6px; }
+
+    /* ── MAIN ── */
+    .main {
+      margin-left: 220px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar {
+      height: 56px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 28px;
+      position: sticky; top: 0; z-index: 50;
+    }
+    .topbar-title { font-size: 15px; font-weight: 600; }
+    .topbar-actions { display: flex; gap: 10px; align-items: center; }
+    .badge { background: var(--red); color: white; font-size: 10px; padding: 2px 7px; border-radius: 20px; font-weight: 700; }
+
+    .content { padding: 28px; flex: 1; }
+
+    /* ── PANELS ── */
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* ── STATS ── */
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+      margin-bottom: 28px;
+    }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 20px;
+    }
+    .stat-card .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
+    .stat-card .value { font-size: 32px; font-family: 'Bebas Neue', sans-serif; letter-spacing: 1px; }
+    .stat-card .sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .stat-red { border-top: 2px solid var(--red); }
+    .stat-green { border-top: 2px solid var(--green); }
+    .stat-amber { border-top: 2px solid var(--amber); }
+    .stat-blue { border-top: 2px solid #3b82f6; }
+
+    /* ── SECTION HEADER ── */
+    .section-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .section-title { font-size: 16px; font-weight: 700; }
+    .section-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* ── BTN ── */
+    .btn {
+      padding: 9px 18px; border-radius: 8px; border: none;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      transition: all 0.15s; font-family: 'DM Sans', sans-serif;
+    }
+    .btn-primary { background: var(--red); color: white; }
+    .btn-primary:hover { background: #ff1a1a; transform: translateY(-1px); }
+    .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { border-color: rgba(255,255,255,0.2); }
+    .btn-danger { background: rgba(229,9,20,0.1); color: var(--red); border: 1px solid rgba(229,9,20,0.3); }
+    .btn-danger:hover { background: rgba(229,9,20,0.2); }
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; }
+
+    /* ── TABLE ── */
+    .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      background: var(--surface2); padding: 12px 16px;
+      text-align: left; font-size: 11px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+    tbody tr { border-bottom: 1px solid var(--border); transition: background 0.1s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: var(--surface2); }
+    td { padding: 13px 16px; font-size: 13px; vertical-align: middle; }
+    .td-poster { width: 40px; height: 55px; object-fit: cover; border-radius: 4px; background: #222; }
+    .td-poster-ph { width: 40px; height: 55px; background: linear-gradient(135deg,#1a0008,#3d0010); border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+    .td-title { font-weight: 600; }
+    .td-meta { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 700; }
+    .tag-movie { background: rgba(229,9,20,0.15); color: var(--red); }
+    .tag-tv { background: rgba(59,130,246,0.15); color: #60a5fa; }
+    .tag-ok { background: rgba(29,185,84,0.15); color: var(--green); }
+    .tag-pending { background: rgba(245,158,11,0.15); color: var(--amber); }
+    .actions { display: flex; gap: 6px; }
+
+    /* ── MODAL ── */
+    .overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.75); backdrop-filter: blur(4px);
+      z-index: 200; display: none; align-items: center; justify-content: center;
+      padding: 20px;
+    }
+    .overlay.open { display: flex; }
+    .modal {
+      background: var(--surface); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px; padding: 28px; width: 100%; max-width: 540px;
+      max-height: 90vh; overflow-y: auto;
+      animation: slideUp 0.2s ease;
+    }
+    @keyframes slideUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+    .modal-title { font-size: 18px; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+    .modal-title span { color: var(--red); }
+
+    /* ── FORM ── */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-grid .full { grid-column: 1/-1; }
+    .field { margin-bottom: 14px; }
+    label { display: block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); margin-bottom: 6px; }
+    input, textarea, select {
+      width: 100%; background: var(--surface2); border: 1px solid var(--border);
+      color: var(--text); padding: 10px 13px; border-radius: 8px;
+      font-size: 13px; font-family: 'DM Sans', sans-serif; outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--red); }
+    textarea { resize: vertical; min-height: 70px; }
+    select option { background: var(--surface2); }
+    .field-hint { font-size: 11px; color: var(--muted); margin-top: 5px; }
+
+    /* Tabs dans modal pour épisodes */
+    .tab-bar { display: flex; gap: 4px; background: var(--surface2); padding: 4px; border-radius: 8px; margin-bottom: 16px; }
+    .tab-btn { flex: 1; padding: 7px; border-radius: 6px; border: none; background: none; color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.15s; }
+    .tab-btn.active { background: var(--red); color: white; }
+
+    /* Episodes list */
+    .episodes-list { display: flex; flex-direction: column; gap: 8px; }
+    .ep-row { display: flex; gap: 8px; align-items: center; background: var(--surface2); padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); }
+    .ep-num { font-size: 11px; color: var(--muted); font-weight: 700; min-width: 32px; }
+    .ep-row input { background: transparent; border: none; border-bottom: 1px solid var(--border); border-radius: 0; padding: 4px 6px; font-size: 12px; }
+    .ep-row input:focus { border-color: var(--red); }
+    .ep-del { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 14px; padding: 0 4px; }
+    .ep-del:hover { color: var(--red); }
+
+    /* ── STATUS TOAST ── */
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; z-index: 999;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px 20px;
+      font-size: 13px; min-width: 280px;
+      transform: translateY(80px); opacity: 0;
+      transition: all 0.25s ease;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.ok { border-left: 3px solid var(--green); }
+    .toast.err { border-left: 3px solid var(--red); }
+    .toast.info { border-left: 3px solid #3b82f6; }
+
+    /* ── EXPORT CODE ── */
+    .code-block {
+      background: #0d0d0d; border: 1px solid var(--border); border-radius: 10px;
+      padding: 16px; font-family: 'Courier New', monospace; font-size: 11.5px;
+      color: #e2e8f0; overflow-x: auto; max-height: 320px; overflow-y: auto;
+      white-space: pre; line-height: 1.6;
+    }
+    .code-kw { color: #c792ea; }
+    .code-str { color: #c3e88d; }
+    .code-key { color: #82aaff; }
+    .code-num { color: #f78c6c; }
+
+    /* ── EMPTY STATE ── */
+    .empty { text-align: center; padding: 60px 20px; color: var(--muted); }
+    .empty .icon { font-size: 48px; margin-bottom: 12px; }
+    .empty p { font-size: 14px; }
+
+    /* ── SEARCH BAR ── */
+    .search-bar { display: flex; gap: 10px; margin-bottom: 18px; }
+    .search-bar input { max-width: 320px; }
+    .search-bar select { max-width: 160px; }
+
+    /* ── PUSH PANEL ── */
+    .push-container { max-width: 520px; }
+    .presets { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; }
+    .preset { background: var(--surface2); border: 1px solid var(--border); color: var(--muted); padding: 10px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; text-align: left; transition: all 0.15s; font-family: 'DM Sans', sans-serif; }
+    .preset:hover { border-color: rgba(229,9,20,0.4); color: var(--text); background: var(--red-dim); }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .stats-grid { grid-template-columns: repeat(2,1fr); }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="brand">DOBERTO-FLIX</div>
+    <div class="sub">Dashboard Admin</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-section">Kontèni</div>
+    <div class="nav-item active" onclick="switchPanel('films')">
+      <span class="icon">🎬</span> Films & Séries
+    </div>
+    <div class="nav-item" onclick="switchPanel('export')">
+      <span class="icon">📦</span> Exporter Code
+    </div>
+    <div class="nav-section">Notifikasyon</div>
+    <div class="nav-item" onclick="switchPanel('push')">
+      <span class="icon">🔔</span> Push Notifications
+    </div>
+    <div class="nav-section">Paramèt</div>
+    <div class="nav-item" onclick="switchPanel('settings')">
+      <span class="icon">⚙️</span> Paramètres
+    </div>
+  </nav>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <header class="topbar">
+    <span class="topbar-title" id="topbarTitle">🎬 Gestion Films & Séries</span>
+    <div class="topbar-actions">
+      <span class="badge" id="contentCount">0 titres</span>
+      <button class="btn btn-primary btn-sm" onclick="openAddModal()">+ Ajoute Tit</button>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- PANEL: FILMS -->
+    <div class="panel active" id="panel-films">
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card stat-red">
+          <div class="label">Total Titres</div>
+          <div class="value" id="stat-total">0</div>
+          <div class="sub">dans LOCAL_VIDEOS</div>
+        </div>
+        <div class="stat-card stat-blue">
+          <div class="label">Films</div>
+          <div class="value" id="stat-movies">0</div>
+        </div>
+        <div class="stat-card stat-amber">
+          <div class="label">Séries</div>
+          <div class="value" id="stat-series">0</div>
+        </div>
+        <div class="stat-card stat-green">
+          <div class="label">Ak Poster</div>
+          <div class="value" id="stat-posters">0</div>
+        </div>
+      </div>
+
+      <!-- Barre de recherche -->
+      <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="🔍 Rechèche tit..." oninput="renderTable()">
+        <select id="filterType" onchange="renderTable()">
+          <option value="">Tout</option>
+          <option value="movie">Film</option>
+          <option value="tv">Série</option>
+        </select>
+        <button class="btn btn-secondary btn-sm" onclick="openAddModal()">+ Nouvo</button>
+      </div>
+
+      <!-- Table -->
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Poster</th>
+              <th>Tit</th>
+              <th>Type</th>
+              <th>Ane</th>
+              <th>Source</th>
+              <th>Aksyon</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr><td colspan="6"><div class="empty"><div class="icon">🎬</div><p>Pa gen fim encore. Klike "Ajoute Tit"!</p></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PANEL: EXPORT -->
+    <div class="panel" id="panel-export">
+      <div class="section-header">
+        <div>
+          <div class="section-title">📦 Exporte LOCAL_VIDEOS pou index.html</div>
+          <div class="section-sub">Kopye kòd la epi ranplase blòk LOCAL_VIDEOS nan index.html ou a</div>
+        </div>
+        <button class="btn btn-primary" onclick="copyCode()">📋 Kopye Kòd</button>
+      </div>
+
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px;">
+        <div style="font-size:13px;color:var(--muted);margin-bottom:12px;">📌 <strong>Kijan pou sèvi:</strong></div>
+        <ol style="font-size:13px;color:var(--muted);padding-left:18px;line-height:2;">
+          <li>Klike <strong>"Kopye Kòd"</strong> anwo a</li>
+          <li>Ouvri <code style="color:var(--red)">index.html</code> nan editè ou a</li>
+          <li>Chèche tèks: <code style="color:var(--amber)">const LOCAL_VIDEOS = [</code></li>
+          <li>Ranplase tout blòk la jis <code style="color:var(--amber)">]; // Fèmen LOCAL_VIDEOS</code></li>
+          <li>Sove fichye a epi deplwaye</li>
+        </ol>
+      </div>
+
+      <div class="code-block" id="exportCode">Ajoute fim yo dabò...</div>
+    </div>
+
+    <!-- PANEL: PUSH -->
+    <div class="panel" id="panel-push">
+      <div class="push-container">
+        <div class="section-header">
+          <div>
+            <div class="section-title">🔔 Voye Push Notifications</div>
+            <div class="section-sub">Konekte ak Supabase Edge Function</div>
+          </div>
+        </div>
+
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px;">
+          <div class="field">
+            <label>🔑 Kle Admin Secrète</label>
+            <input type="password" id="pushKey" placeholder="mon_secret_2025">
+          </div>
+
+          <div style="border-top:1px solid var(--border);padding-top:16px;margin-top:4px;">
+            <label style="display:block;margin-bottom:10px;">⚡ Messages Rapid</label>
+            <div class="presets">
+              <button class="preset" onclick="fillPush('🎬 Nouveau Film!',&quot;Un nouveau film vient d\'être ajouté sur DOBERTO-FLIX!&quot;)">🎬 Nouvo Fim</button>
+              <button class="preset" onclick="fillPush('📺 Nouvelle Série!','Une nouvelle série est disponible!')">📺 Nouvo Seri</button>
+              <button class="preset" onclick="fillPush('🔥 Tendances','Les films les plus regardés cette semaine t\'attendent!')">🔥 Tandans</button>
+              <button class="preset" onclick="fillPush('⭐ Recommandé','On a sélectionné des titres spécialement pour toi!')">⭐ Rekòmande</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>📣 Tit Notifikasyon</label>
+            <input type="text" id="pushTitle" placeholder="🎬 DOBERTO-FLIX" maxlength="60">
+          </div>
+          <div class="field">
+            <label>💬 Mesaj</label>
+            <textarea id="pushBody" placeholder="Spider-Noir disponible maintenant!" maxlength="150"></textarea>
+          </div>
+          <div class="field">
+            <label>🔗 URL (opsyonèl)</label>
+            <input type="url" id="pushUrl" value="https://doberto-flix.vercel.app">
+          </div>
+          <div class="field">
+            <label>🖼️ Image URL (opsyonèl)</label>
+            <input type="url" id="pushImg" placeholder="https://image.tmdb.org/t/p/w500/...">
+          </div>
+
+          <button class="btn btn-primary" style="width:100%" id="pushBtn" onclick="sendPush()">🚀 Voye a tout abònen</button>
+          <div id="pushStatus" style="margin-top:12px;font-size:13px;text-align:center;display:none;padding:10px;border-radius:8px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL: SETTINGS -->
+    <div class="panel" id="panel-settings">
+      <div class="section-title" style="margin-bottom:20px;">⚙️ Paramètres</div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;max-width:500px;">
+        <div class="field">
+          <label>Supabase URL</label>
+          <input type="text" id="cfg-supabase" value="https://sviymzflfhyvqlyxkabq.supabase.co">
+        </div>
+        <div class="field">
+          <label>Site URL</label>
+          <input type="text" id="cfg-site" value="https://doberto-flix.vercel.app">
+        </div>
+        <div style="border-top:1px solid var(--border);padding-top:16px;margin-top:8px;display:flex;gap:10px;">
+          <button class="btn btn-primary" onclick="saveSettings()">💾 Sove</button>
+          <button class="btn btn-secondary" onclick="clearData()">🗑️ Efase tout kontèni</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- MODAL: AJOUTE / MODIFYE FIM -->
+<div class="overlay" id="filmModal">
+  <div class="modal">
+    <div class="modal-title">
+      <span id="modalIcon">🎬</span>
+      <span id="modalTitleText">Ajoute Tit Nouvo</span>
+    </div>
+
+    <!-- Tabs: Fim vs Seri -->
+    <div class="tab-bar" id="typeTabs">
+      <button class="tab-btn active" onclick="switchType('movie')">🎬 Film</button>
+      <button class="tab-btn" onclick="switchType('tv')">📺 Série</button>
+    </div>
+
+    <input type="hidden" id="editId">
+    <input type="hidden" id="editType" value="movie">
+
+    <!-- Champs komèn -->
+    <div class="form-grid">
+      <div class="field full">
+        <label>Tit *</label>
+        <input type="text" id="fTitle" placeholder="Spider-Man: No Way Home">
+      </div>
+      <div class="field">
+        <label>Ane</label>
+        <input type="text" id="fYear" placeholder="2024">
+      </div>
+      <div class="field">
+        <label>Rating (1–10)</label>
+        <input type="number" id="fRating" placeholder="7.5" min="0" max="10" step="0.1">
+      </div>
+      <div class="field">
+        <label>Genre</label>
+        <input type="text" id="fGenre" placeholder="Action, Drame...">
+      </div>
+      <div class="field">
+        <label>TMDB ID (opsyonèl)</label>
+        <input type="text" id="fTmdbId" placeholder="634649">
+        <div class="field-hint">Pou lye ak TMDB API</div>
+      </div>
+      <div class="field full">
+        <label>URL Poster</label>
+        <input type="url" id="fPoster" placeholder="https://image.tmdb.org/t/p/w500/...">
+      </div>
+      <div class="field full">
+        <label>Deskripsyon</label>
+        <textarea id="fDesc" placeholder="Rezime fim nan..."></textarea>
+      </div>
+    </div>
+
+    <!-- SOURCE VIDEYO (Film) -->
+    <div id="sourceFilm">
+      <div style="border-top:1px solid var(--border);padding-top:16px;margin-bottom:14px;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;">📹 Source Videyo</div>
+      <div class="tab-bar" id="srcTabs">
+        <button class="tab-btn active" onclick="switchSrc('archive')">Archive.org</button>
+        <button class="tab-btn" onclick="switchSrc('drive')">Google Drive</button>
+        <button class="tab-btn" onclick="switchSrc('catbox')">Catbox</button>
+        <button class="tab-btn" onclick="switchSrc('custom')">URL Pèsonèl</button>
+      </div>
+      <input type="hidden" id="fSrcType" value="archive">
+      <div class="field" id="srcArchiveField">
+        <label>Archive.org ID</label>
+        <input type="text" id="fArchiveId" placeholder="steamboat-willie_1928">
+        <div class="field-hint">URL: archive.org/details/<strong>ID</strong></div>
+      </div>
+      <div class="field" id="srcDriveField" style="display:none">
+        <label>Google Drive File ID</label>
+        <input type="text" id="fDriveId" placeholder="1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgVE2upms">
+        <div class="field-hint">Soti nan URL drive.google.com/file/d/<strong>ID</strong>/view</div>
+      </div>
+      <div class="field" id="srcCatboxField" style="display:none">
+        <label>Catbox URL</label>
+        <input type="url" id="fCatboxUrl" placeholder="https://files.catbox.moe/XXXXX.mp4">
+      </div>
+      <div class="field" id="srcCustomField" style="display:none">
+        <label>URL Videyo Dirèk</label>
+        <input type="url" id="fCustomUrl" placeholder="https://example.com/video.mp4">
+      </div>
+    </div>
+
+    <!-- SOURCE VIDEYO (Seri — Episòd) -->
+    <div id="sourceSeries" style="display:none">
+      <div style="border-top:1px solid var(--border);padding-top:16px;margin-bottom:14px;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;">📺 Episòd (Sezon 1)</div>
+      <div id="episodesList" class="episodes-list"></div>
+      <button class="btn btn-secondary btn-sm" style="margin-top:8px;width:100%" onclick="addEpisode()">+ Ajoute Episòd</button>
+    </div>
+
+    <div style="display:flex;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid var(--border);">
+      <button class="btn btn-primary" style="flex:1" id="saveBtn" onclick="saveFilm()">💾 Sove</button>
+      <button class="btn btn-secondary" onclick="closeModal()">Anile</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── STATE ──
+let catalog = JSON.parse(localStorage.getItem('df_catalog') || '[]');
+let settings = JSON.parse(localStorage.getItem('df_settings') || '{"supabase":"https://sviymzflfhyvqlyxkabq.supabase.co","site":"https://doberto-flix.vercel.app"}');
+let editingId = null;
+let epCounter = 0;
+
+// Init
+updateStats();
+renderTable();
+renderExport();
+document.getElementById('cfg-supabase').value = settings.supabase;
+document.getElementById('cfg-site').value = settings.site;
+
+// ── NAV ──
+function switchPanel(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  const titles = { films:'🎬 Gestion Films & Séries', export:'📦 Exporter Code', push:'🔔 Push Notifications', settings:'⚙️ Paramètres' };
+  document.getElementById('topbarTitle').textContent = titles[id] || '';
+  document.getElementById('topbarTitle').closest('.topbar').querySelector('.topbar-actions').style.display = id === 'films' ? 'flex' : 'none';
+  if (id === 'export') renderExport();
+}
+
+// ── STATS ──
+function updateStats() {
+  const total = catalog.length;
+  const movies = catalog.filter(x => x.type !== 'tv').length;
+  const series = catalog.filter(x => x.type === 'tv').length;
+  const posters = catalog.filter(x => x.poster).length;
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-movies').textContent = movies;
+  document.getElementById('stat-series').textContent = series;
+  document.getElementById('stat-posters').textContent = posters;
+  document.getElementById('contentCount').textContent = total + ' tit' + (total>1?'res':'re');
+}
+
+// ── TABLE ──
+function renderTable() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const tf = document.getElementById('filterType').value;
+  const filtered = catalog.filter(v => {
+    const matchQ = !q || v.title.toLowerCase().includes(q);
+    const matchT = !tf || (tf === 'movie' ? v.type !== 'tv' : v.type === 'tv');
+    return matchQ && matchT;
+  });
+
+  const tbody = document.getElementById('tableBody');
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6"><div class="empty"><div class="icon">${catalog.length === 0 ? '🎬' : '🔍'}</div><p>${catalog.length === 0 ? 'Pa gen fim encore. Klike "+ Ajoute Tit"!' : 'Pa gen rezilta pou rechèch sa.'}</p></div></td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(v => {
+    const src = v.archiveId ? `🏛️ Archive` : v.driveId ? `📁 Drive` : v.catboxUrl ? `📦 Catbox` : v.customUrl ? `🔗 URL` : '❓';
+    return `<tr>
+      <td>${v.poster ? `<img class="td-poster" src="${esc(v.poster)}" onerror="this.style.display='none';this.nextSibling.style.display='flex'"><div class="td-poster-ph" style="display:none">🎬</div>` : `<div class="td-poster-ph">🎬</div>`}</td>
+      <td><div class="td-title">${esc(v.title)}</div><div class="td-meta">${v.description ? v.description.slice(0,60)+'…' : 'Pa gen deskripsyon'}</div></td>
+      <td><span class="tag ${v.type==='tv'?'tag-tv':'tag-movie'}">${v.type==='tv'?'SÉRIE':'FILM'}</span></td>
+      <td>${v.year||'—'}</td>
+      <td style="font-size:11px;color:var(--muted)">${src}</td>
+      <td><div class="actions">
+        <button class="btn btn-secondary btn-sm" onclick="editFilm('${v.id}')">✏️</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteFilm('${v.id}')">🗑️</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ── MODAL ──
+function openAddModal() {
+  editingId = null;
+  document.getElementById('modalTitleText').textContent = 'Ajoute Tit Nouvo';
+  document.getElementById('modalIcon').textContent = '🎬';
+  clearForm();
+  switchType('movie');
+  document.getElementById('filmModal').classList.add('open');
+}
+
+function editFilm(id) {
+  const v = catalog.find(x => x.id === id);
+  if (!v) return;
+  editingId = id;
+  document.getElementById('modalTitleText').textContent = 'Modifye — ' + v.title;
+  document.getElementById('modalIcon').textContent = '✏️';
+  document.getElementById('editId').value = id;
+  document.getElementById('fTitle').value = v.title || '';
+  document.getElementById('fYear').value = v.year || '';
+  document.getElementById('fRating').value = v.rating || '';
+  document.getElementById('fGenre').value = v.genre || '';
+  document.getElementById('fPoster').value = v.poster || '';
+  document.getElementById('fDesc').value = v.description || '';
+  document.getElementById('fTmdbId').value = v.tmdbId || '';
+
+  if (v.type === 'tv') {
+    switchType('tv');
+    (v.episodes||[]).forEach(ep => addEpisode(ep));
+  } else {
+    switchType('movie');
+    if (v.archiveId) { switchSrc('archive'); document.getElementById('fArchiveId').value = v.archiveId; }
+    else if (v.driveId) { switchSrc('drive'); document.getElementById('fDriveId').value = v.driveId; }
+    else if (v.catboxUrl) { switchSrc('catbox'); document.getElementById('fCatboxUrl').value = v.catboxUrl; }
+    else if (v.customUrl) { switchSrc('custom'); document.getElementById('fCustomUrl').value = v.customUrl; }
+  }
+
+  document.getElementById('filmModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('filmModal').classList.remove('open');
+  editingId = null;
+}
+
+function clearForm() {
+  ['fTitle','fYear','fRating','fGenre','fPoster','fDesc','fArchiveId','fDriveId','fCatboxUrl','fCustomUrl','fTmdbId'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  document.getElementById('episodesList').innerHTML = '';
+  epCounter = 0;
+  switchSrc('archive');
+}
+
+function switchType(type) {
+  document.getElementById('editType').value = type;
+  document.querySelectorAll('#typeTabs .tab-btn').forEach((b,i) => b.classList.toggle('active', (type==='movie'&&i===0)||(type==='tv'&&i===1)));
+  document.getElementById('sourceFilm').style.display = type === 'movie' ? 'block' : 'none';
+  document.getElementById('sourceSeries').style.display = type === 'tv' ? 'block' : 'none';
+}
+
+function switchSrc(src) {
+  document.getElementById('fSrcType').value = src;
+  document.querySelectorAll('#srcTabs .tab-btn').forEach((b,i) => {
+    b.classList.toggle('active', ['archive','drive','catbox','custom'][i] === src);
+  });
+  ['Archive','Drive','Catbox','Custom'].forEach(s => {
+    document.getElementById('src'+s+'Field').style.display = s.toLowerCase() === src ? '' : 'none';
+  });
+}
+
+// Episodes
+function addEpisode(ep) {
+  epCounter++;
+  const n = epCounter;
+  const div = document.createElement('div');
+  div.className = 'ep-row';
+  div.id = 'ep-' + n;
+  div.innerHTML = `
+    <span class="ep-num">E${n}</span>
+    <input type="text" placeholder="Non episòd" value="${esc(ep?.title||'')}" style="flex:1">
+    <input type="text" placeholder="Archive/Drive ID" value="${esc(ep?.archiveId||ep?.driveId||'')}" style="flex:1.2">
+    <button class="ep-del" onclick="document.getElementById('ep-${n}').remove()">✕</button>
+  `;
+  document.getElementById('episodesList').appendChild(div);
+}
+
+// Save
+function saveFilm() {
+  const title = document.getElementById('fTitle').value.trim();
+  if (!title) { showToast('❌ Tit obligatwa!', 'err'); return; }
+
+  const type = document.getElementById('editType').value;
+  const id = editingId || ('local_' + Date.now());
+
+  const v = {
+    id,
+    title,
+    type,
+    year: document.getElementById('fYear').value.trim(),
+    rating: document.getElementById('fRating').value.trim() || '7.0',
+    genre: document.getElementById('fGenre').value.trim() || 'Film',
+    poster: document.getElementById('fPoster').value.trim(),
+    description: document.getElementById('fDesc').value.trim(),
+  };
+  if (document.getElementById('fTmdbId').value.trim()) v.tmdbId = document.getElementById('fTmdbId').value.trim();
+
+  if (type === 'tv') {
+    const rows = document.querySelectorAll('#episodesList .ep-row');
+    v.seasons = [{
+      season: 1,
+      episodes: Array.from(rows).map((row, i) => {
+        const inputs = row.querySelectorAll('input');
+        return { season:1, episode:i+1, title: inputs[0].value.trim()||('Episòd '+(i+1)), archiveId: inputs[1].value.trim() };
+      })
+    }];
+  } else {
+    const src = document.getElementById('fSrcType').value;
+    if (src === 'archive') v.archiveId = document.getElementById('fArchiveId').value.trim();
+    else if (src === 'drive') v.driveId = document.getElementById('fDriveId').value.trim();
+    else if (src === 'catbox') v.catboxUrl = document.getElementById('fCatboxUrl').value.trim();
+    else if (src === 'custom') v.customUrl = document.getElementById('fCustomUrl').value.trim();
+  }
+
+  if (editingId) {
+    const idx = catalog.findIndex(x => x.id === editingId);
+    catalog[idx] = v;
+    showToast('✅ Fim mete ajou!', 'ok');
+  } else {
+    catalog.push(v);
+    showToast('✅ Fim ajoute!', 'ok');
+  }
+
+  saveCatalog();
+  closeModal();
+  renderTable();
+  updateStats();
+  renderExport();
+}
+
+function deleteFilm(id) {
+  const v = catalog.find(x => x.id === id);
+  if (!v) return;
+  if (!confirm(`Efase "${v.title}"?`)) return;
+  catalog = catalog.filter(x => x.id !== id);
+  saveCatalog();
+  renderTable();
+  updateStats();
+  renderExport();
+  showToast('🗑️ Efase!', 'info');
+}
+
+function saveCatalog() {
+  localStorage.setItem('df_catalog', JSON.stringify(catalog));
+}
+
+// ── EXPORT ──
+function renderExport() {
+  const code = generateCode();
+  const el = document.getElementById('exportCode');
+  if (el) el.textContent = code;
+}
+
+function generateCode() {
+  if (catalog.length === 0) return '    const LOCAL_VIDEOS = [\n      // Pa gen fim ajoute encore\n    ]; // Fèmen LOCAL_VIDEOS';
+  const entries = catalog.map(v => {
+    const lines = [`      {`];
+    lines.push(`        id: '${v.id}',`);
+    lines.push(`        title: "${v.title.replace(/"/g,'\\"')}",`);
+    lines.push(`        type: '${v.type}',`);
+    if (v.genre) lines.push(`        genre: '${v.genre}',`);
+    if (v.year) lines.push(`        year: '${v.year}',`);
+    if (v.rating) lines.push(`        rating: '${v.rating}',`);
+    if (v.poster) lines.push(`        poster: '${v.poster}',`);
+    if (v.description) lines.push(`        description: "${v.description.replace(/"/g,'\\"').slice(0,200)}",`);
+    if (v.tmdbId) lines.push(`        tmdbId: '${v.tmdbId}',`);
+    if (v.archiveId) lines.push(`        archiveId: '${v.archiveId}',`);
+    if (v.driveId) lines.push(`        driveId: '${v.driveId}',`);
+    if (v.catboxUrl) lines.push(`        catboxUrl: '${v.catboxUrl}',`);
+    if (v.customUrl) lines.push(`        customUrl: '${v.customUrl}',`);
+    if (v.type === 'tv' && v.seasons) {
+      lines.push(`        seasons: [`);
+      v.seasons.forEach(s => {
+        lines.push(`          { season: ${s.season}, episodes: [`);
+        (s.episodes||[]).forEach(ep => {
+          lines.push(`            { season: ${ep.season}, episode: ${ep.episode}, title: "${ep.title}", archiveId: '${ep.archiveId||''}' },`);
+        });
+        lines.push(`          ]},`);
+      });
+      lines.push(`        ],`);
+    }
+    lines.push(`      },`);
+    return lines.join('\n');
+  }).join('\n');
+  return `    const LOCAL_VIDEOS = [\n${entries}\n    ]; // Fèmen LOCAL_VIDEOS`;
+}
+
+function copyCode() {
+  const code = generateCode();
+  navigator.clipboard.writeText(code).then(() => showToast('✅ Kòd kopye! Kole l nan index.html', 'ok'));
+}
+
+// ── PUSH ──
+function fillPush(title, body) {
+  document.getElementById('pushTitle').value = title;
+  document.getElementById('pushBody').value = body;
+}
+
+async function sendPush() {
+  const btn = document.getElementById('pushBtn');
+  const stat = document.getElementById('pushStatus');
+  const key = document.getElementById('pushKey').value.trim();
+  const title = document.getElementById('pushTitle').value.trim();
+  const body = document.getElementById('pushBody').value.trim();
+  const url = document.getElementById('pushUrl').value.trim();
+  const image = document.getElementById('pushImg').value.trim();
+
+  stat.style.display = 'none';
+  if (!key) { showStatus('❌ Kle admin manke!', 'err'); return; }
+  if (!title) { showStatus('❌ Tit obligatwa!', 'err'); return; }
+  if (!body) { showStatus('❌ Mesaj obligatwa!', 'err'); return; }
+
+  btn.disabled = true; btn.textContent = '⏳ Ap voye...';
+  try {
+    const payload = { title, body };
+    if (url) payload.url = url;
+    if (image) payload.image = image;
+    const res = await fetch(`${settings.supabase}/functions/v1/send-push`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Erreur serveur');
+    showStatus(`✅ Voye a ${data.sent} abònen!${data.failed ? ` (${data.failed} echwe)` : ''}`, 'ok');
+  } catch(e) {
+    showStatus('❌ Erè: ' + e.message, 'err');
+  } finally {
+    btn.disabled = false; btn.textContent = '🚀 Voye a tout abònen';
+  }
+
+  function showStatus(msg, type) {
+    stat.style.display = 'block';
+    stat.textContent = msg;
+    stat.style.background = type==='ok' ? 'rgba(29,185,84,0.1)' : 'rgba(229,9,20,0.1)';
+    stat.style.color = type==='ok' ? '#1db954' : '#ff6b6b';
+    stat.style.border = `1px solid ${type==='ok' ? 'rgba(29,185,84,0.3)' : 'rgba(229,9,20,0.3)'}`;
+    stat.style.borderRadius = '8px';
+  }
+}
+
+// ── SETTINGS ──
+function saveSettings() {
+  settings.supabase = document.getElementById('cfg-supabase').value.trim();
+  settings.site = document.getElementById('cfg-site').value.trim();
+  localStorage.setItem('df_settings', JSON.stringify(settings));
+  showToast('✅ Paramèt sove!', 'ok');
+}
+
+function clearData() {
+  if (!confirm('Efase TOUT fim yo nan katalòg la? (Aksyon sa pa ka defèt)')) return;
+  catalog = [];
+  saveCatalog();
+  renderTable();
+  updateStats();
+  renderExport();
+  showToast('🗑️ Tout fim efase.', 'info');
+}
+
+// ── TOAST ──
+function showToast(msg, type='info') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  setTimeout(() => t.className = 'toast ' + type, 3000);
+}
+
+// ── KEYBOARD ──
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+  if (e.key === 'Enter' && e.ctrlKey && document.getElementById('filmModal').classList.contains('open')) saveFilm();
+});
+document.getElementById('filmModal').addEventListener('click', e => {
+  if (e.target === document.getElementById('filmModal')) closeModal();
+});
+</script>
+</body>
+</html>

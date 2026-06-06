@@ -1,0 +1,14 @@
+{
+  "rewrites": [
+    { "source": "/sitemap.xml",  "destination": "/api/sitemap" },
+    { "source": "/robots.txt",   "destination": "/api/robots"  }
+  ],
+  "headers": [
+    {
+      "source": "/api/sitemap",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, s-maxage=43200, stale-while-revalidate=86400" }
+      ]
+    }
+  ]
+}
