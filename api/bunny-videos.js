@@ -29,7 +29,7 @@ async function fetchTMDB(title, type) {
   const endpoint = type === 'tv' ? 'search/tv' : 'search/movie';
   const nameKey  = type === 'tv' ? 'name' : 'title';
 
-  const url = `${TMDB_BASE}/${endpoint}?api_key=${TMDB_KEY}&query=${encodeURIComponent(clean)}&language=fr-FR`;
+  const url = `${TMDB_BASE}/${endpoint}?api_key=${TMDB_KEY}&query=${encodeURIComponent(clean)}&language=en-US`;
 
   try {
     const r    = await fetch(url);
