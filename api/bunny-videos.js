@@ -52,7 +52,7 @@ async function fetchTMDB(title, type) {
   }
 }
 
-export default async function handler(req, res) {
+module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
   res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=600');
@@ -73,7 +73,7 @@ export default async function handler(req, res) {
       `https://video.bunnycdn.com/library/${LIBRARY_ID}/videos?page=1&itemsPerPage=100&orderBy=date`,
       { headers: { 'AccessKey': API_KEY, 'accept': 'application/json' } }
     );
-    if (!bunnyRes.ok) throw new Error(`Bunny API error: ${bunnyRes.status}`);
+    if (!bunnyRes.ok) { const t = await bunnyRes.text().catch(()=>""); throw new Error(`Bunny ${bunnyRes.status}: ${t.slice(0,120)}`); }
     const bunnyData = await bunnyRes.json();
 
     const readyVideos = (bunnyData.items || []).filter(v => v.status === 4);
@@ -105,6 +105,6 @@ export default async function handler(req, res) {
 
   } catch (err) {
     console.error('Bunny/TMDB fetch error:', err);
-    return res.status(500).json({ error: err.message });
+    return res.status(500).json({ error: err.message, videos: [] });
   }
 }
