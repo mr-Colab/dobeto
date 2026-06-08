@@ -19,7 +19,7 @@ function cleanTitle(title) {
     .replace(/saison\s*\d+.*/i, '')
     .replace(/\(\d{4}\)/, '')          // retire (2024)
     .replace(/\[\d{4}\]/, '')
-    .replace(/[-_.]/g, ' ')            // remplace tiré/pwen pa espas
+    .replace(/[_.]/g, ' ')             // remplace pwen/underscore pa espas (pa tiret)
     .trim();
 }
 
