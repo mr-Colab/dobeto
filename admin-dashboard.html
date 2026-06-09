@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DOBERTO-FLIX — Dashboard Admin</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&display=swap');
+
+    :root {
+      --red: #e50914;
+      --red-dim: rgba(229,9,20,0.15);
+      --bg: #080808;
+      --surface: #111111;
+      --surface2: #181818;
+      --border: rgba(255,255,255,0.07);
+      --text: #f0f0f0;
+      --muted: #666;
+      --green: #1db954;
+      --amber: #f59e0b;
+      --bunny: #ff6b35;
+      --bunny-dim: rgba(255,107,53,0.15);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: 220px;
+      min-height: 100vh;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      z-index: 100;
+    }
+    .sidebar-logo { padding: 24px 20px 20px; border-bottom: 1px solid var(--border); }
+    .sidebar-logo .brand { font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: var(--red); letter-spacing: 1px; }
+    .sidebar-logo .sub { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+    .nav { padding: 16px 10px; flex: 1; }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 8px;
+      font-size: 13px; font-weight: 500; color: var(--muted);
+      cursor: pointer; transition: all 0.15s; margin-bottom: 2px;
+    }
+    .nav-item:hover { background: var(--surface2); color: var(--text); }
+    .nav-item.active { background: var(--red-dim); color: var(--red); }
+    .nav-item .icon { font-size: 16px; width: 20px; text-align: center; }
+    .nav-section { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; padding: 14px 12px 6px; }
+
+    /* ── MAIN ── */
+    .main { margin-left: 220px; flex: 1; display: flex; flex-direction: column; }
+    .topbar {
+      height: 56px; background: var(--surface); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 28px; position: sticky; top: 0; z-index: 50;
+    }
+    .topbar-title { font-size: 15px; font-weight: 600; }
+    .topbar-actions { display: flex; gap: 10px; align-items: center; }
+    .badge { background: var(--red); color: white; font-size: 10px; padding: 2px 7px; border-radius: 20px; font-weight: 700; }
+    .content { padding: 28px; flex: 1; }
+
+    /* ── PANELS ── */
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* ── STATS ── */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+    .stat-card .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
+    .stat-card .value { font-size: 32px; font-family: 'Bebas Neue', sans-serif; letter-spacing: 1px; }
+    .stat-card .sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .stat-red { border-top: 2px solid var(--red); }
+    .stat-green { border-top: 2px solid var(--green); }
+    .stat-amber { border-top: 2px solid var(--amber); }
+    .stat-blue { border-top: 2px solid #3b82f6; }
+    .stat-bunny { border-top: 2px solid var(--bunny); }
+
+    /* ── SECTION HEADER ── */
+    .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .section-title { font-size: 16px; font-weight: 700; }
+    .section-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* ── BTN ── */
+    .btn {
+      padding: 9px 18px; border-radius: 8px; border: none;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      transition: all 0.15s; font-family: 'DM Sans', sans-serif;
+    }
+    .btn-primary { background: var(--red); color: white; }
+    .btn-primary:hover { background: #ff1a1a; transform: translateY(-1px); }
+    .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { border-color: rgba(255,255,255,0.2); }
+    .btn-danger { background: rgba(229,9,20,0.1); color: var(--red); border: 1px solid rgba(229,9,20,0.3); }
+    .btn-danger:hover { background: rgba(229,9,20,0.2); }
+    .btn-bunny { background: var(--bunny); color: white; }
+    .btn-bunny:hover { background: #ff8555; transform: translateY(-1px); }
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; }
+
+    /* ── TABLE ── */
+    .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      background: var(--surface2); padding: 12px 16px;
+      text-align: left; font-size: 11px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+    tbody tr { border-bottom: 1px solid var(--border); transition: background 0.1s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: var(--surface2); }
+    td { padding: 13px 16px; font-size: 13px; vertical-align: middle; }
+    .td-poster { width: 40px; height: 55px; object-fit: cover; border-radius: 4px; background: #222; }
+    .td-poster-ph { width: 40px; height: 55px; background: linear-gradient(135deg,#1a0008,#3d0010); border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+    .td-title { font-weight: 600; }
+    .td-meta { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 700; }
+    .tag-movie { background: rgba(229,9,20,0.15); color: var(--red); }
+    .tag-tv { background: rgba(59,130,246,0.15); color: #60a5fa; }
+    .tag-ok { background: rgba(29,185,84,0.15); color: var(--green); }
+    .tag-bunny { background: var(--bunny-dim); color: var(--bunny); }
+    .actions { display: flex; gap: 6px; }
+
+    /* ── MODAL ── */
+    .overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.75); backdrop-filter: blur(4px);
+      z-index: 200; display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .overlay.open { display: flex; }
+    .modal {
+      background: var(--surface); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px; padding: 28px; width: 100%; max-width: 560px;
+      max-height: 90vh; overflow-y: auto;
+      animation: slideUp 0.2s ease;
+    }
+    @keyframes slideUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+    .modal-title { font-size: 18px; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+    .modal-title span { color: var(--red); }
+
+    /* ── FORM ── */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-grid .full { grid-column: 1/-1; }
+    .field { margin-bottom: 14px; }
+    label { display: block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); margin-bottom: 6px; }
+    input, textarea, select {
+      width: 100%; background: var(--surface2); border: 1px solid var(--border);
+      color: var(--text); padding: 10px 13px; border-radius: 8px;
+      font-size: 13px; font-family: 'DM Sans', sans-serif; outline: none; transition: border-color 0.2s;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--red); }
+    textarea { resize: vertical; min-height: 70px; }
+    select option { background: var(--surface2); }
+    .field-hint { font-size: 11px; color: var(--muted); margin-top: 5px; }
+
+    .tab-bar { display: flex; gap: 4px; background: var(--surface2); padding: 4px; border-radius: 8px; margin-bottom: 16px; }
+    .tab-btn { flex: 1; padding: 7px; border-radius: 6px; border: none; background: none; color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.15s; }
+    .tab-btn.active { background: var(--red); color: white; }
+    .tab-btn.active-bunny { background: var(--bunny) !important; color: white !important; }
+
+    /* Episodes */
+    .episodes-list { display: flex; flex-direction: column; gap: 8px; }
+    .ep-row { display: flex; gap: 8px; align-items: center; background: var(--surface2); padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); }
+    .ep-num { font-size: 11px; color: var(--muted); font-weight: 700; min-width: 32px; }
+    .ep-row input { background: transparent; border: none; border-bottom: 1px solid var(--border); border-radius: 0; padding: 4px 6px; font-size: 12px; }
+    .ep-row input:focus { border-color: var(--red); }
+    .ep-del { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 14px; padding: 0 4px; }
+    .ep-del:hover { color: var(--red); }
+
+    /* ── BUNNY UPLOAD ── */
+    .bunny-section {
+      background: linear-gradient(135deg, rgba(255,107,53,0.06), rgba(255,107,53,0.02));
+      border: 1px solid rgba(255,107,53,0.2);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .bunny-header {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 13px; font-weight: 700; color: var(--bunny);
+      margin-bottom: 14px;
+    }
+    .bunny-logo { font-size: 18px; }
+
+    /* Drop zone */
+    .drop-zone {
+      border: 2px dashed rgba(255,107,53,0.35);
+      border-radius: 10px;
+      padding: 28px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: rgba(255,107,53,0.03);
+      position: relative;
+    }
+    .drop-zone:hover, .drop-zone.drag-over {
+      border-color: var(--bunny);
+      background: rgba(255,107,53,0.08);
+    }
+    .drop-zone input[type="file"] {
+      position: absolute; inset: 0; opacity: 0; cursor: pointer;
+      width: 100%; height: 100%; border: none; padding: 0; background: none;
+    }
+    .drop-zone .dz-icon { font-size: 32px; margin-bottom: 10px; }
+    .drop-zone .dz-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+    .drop-zone .dz-sub { font-size: 11px; color: var(--muted); }
+    .drop-zone .dz-file { font-size: 12px; color: var(--bunny); font-weight: 600; margin-top: 8px; display: none; }
+
+    /* Progress */
+    .upload-progress { display: none; margin-top: 12px; }
+    .upload-progress.show { display: block; }
+    .progress-bar-wrap {
+      background: var(--surface2); border-radius: 100px; height: 8px;
+      overflow: hidden; margin-bottom: 8px;
+    }
+    .progress-bar-fill {
+      height: 100%; border-radius: 100px;
+      background: linear-gradient(90deg, var(--bunny), #ffaa44);
+      transition: width 0.3s ease;
+      width: 0%;
+    }
+    .progress-info { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+    .progress-pct { color: var(--bunny); font-weight: 700; }
+
+    /* Bunny result */
+    .bunny-result {
+      display: none; margin-top: 12px;
+      background: rgba(29,185,84,0.08); border: 1px solid rgba(29,185,84,0.25);
+      border-radius: 8px; padding: 12px;
+    }
+    .bunny-result.show { display: block; }
+    .bunny-result .res-title { font-size: 11px; font-weight: 700; color: var(--green); margin-bottom: 8px; }
+    .bunny-result .res-row { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+    .bunny-result input { font-size: 11px; padding: 7px 10px; color: rgba(255,255,255,0.6); }
+    .bunny-result .copy-btn {
+      background: var(--surface2); border: 1px solid var(--border); color: var(--muted);
+      padding: 7px 10px; border-radius: 6px; cursor: pointer; font-size: 11px;
+      white-space: nowrap; font-family: 'DM Sans', sans-serif; transition: all 0.15s;
+    }
+    .bunny-result .copy-btn:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
+
+    /* Bunny config warning */
+    .bunny-warning {
+      background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.25);
+      border-radius: 8px; padding: 12px; font-size: 12px; color: var(--amber);
+      margin-bottom: 14px; display: none;
+    }
+    .bunny-warning.show { display: block; }
+    .bunny-warning a { color: var(--amber); }
+
+    /* ── BUNNY PANEL ── */
+    .bunny-panel-wrap { max-width: 680px; }
+    .bunny-config-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 24px; margin-bottom: 20px;
+    }
+    .bunny-upload-standalone {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 24px;
+    }
+    .bunny-queue { margin-top: 20px; }
+    .queue-item {
+      display: flex; gap: 12px; align-items: center;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 12px 14px; margin-bottom: 8px;
+    }
+    .queue-item .qi-name { flex: 1; font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .queue-item .qi-status { font-size: 11px; color: var(--muted); }
+    .queue-item .qi-pct { font-size: 12px; font-weight: 700; color: var(--bunny); min-width: 36px; text-align: right; }
+    .queue-item .qi-bar-wrap { width: 80px; background: rgba(255,255,255,0.07); border-radius: 100px; height: 4px; }
+    .queue-item .qi-bar { height: 4px; border-radius: 100px; background: var(--bunny); transition: width 0.3s; }
+    .qi-done .qi-pct { color: var(--green); }
+    .qi-done .qi-bar { background: var(--green); }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; z-index: 999;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px 20px;
+      font-size: 13px; min-width: 280px;
+      transform: translateY(80px); opacity: 0; transition: all 0.25s ease;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.ok { border-left: 3px solid var(--green); }
+    .toast.err { border-left: 3px solid var(--red); }
+    .toast.info { border-left: 3px solid #3b82f6; }
+
+    /* ── EXPORT ── */
+    .code-block {
+      background: #0d0d0d; border: 1px solid var(--border); border-radius: 10px;
+      padding: 16px; font-family: 'Courier New', monospace; font-size: 11.5px;
+      color: #e2e8f0; overflow-x: auto; max-height: 320px; overflow-y: auto;
+      white-space: pre; line-height: 1.6;
+    }
+
+    /* ── EMPTY STATE ── */
+    .empty { text-align: center; padding: 60px 20px; color: var(--muted); }
+    .empty .icon { font-size: 48px; margin-bottom: 12px; }
+
+    /* ── SEARCH BAR ── */
+    .search-bar { display: flex; gap: 10px; margin-bottom: 18px; }
+    .search-bar input { max-width: 320px; }
+    .search-bar select { max-width: 160px; }
+
+    /* ── PUSH ── */
+    .push-container { max-width: 520px; }
+    .presets { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; }
+    .preset { background: var(--surface2); border: 1px solid var(--border); color: var(--muted); padding: 10px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; text-align: left; transition: all 0.15s; font-family: 'DM Sans', sans-serif; }
+    .preset:hover { border-color: rgba(229,9,20,0.4); color: var(--text); background: var(--red-dim); }
+
+    @media (max-width: 900px) {
+      .stats-grid { grid-template-columns: repeat(2,1fr); }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="brand">DOBERTO-FLIX</div>
+    <div class="sub">Dashboard Admin</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-section">Kontèni</div>
+    <div class="nav-item active" onclick="switchPanel('films', this)">
+      <span class="icon">🎬</span> Films & Séries
+    </div>
+    <div class="nav-item" onclick="switchPanel('export', this)">
+      <span class="icon">📦</span> Exporter Code
+    </div>
+    <div class="nav-section">Bunny.net</div>
+    <div class="nav-item" onclick="switchPanel('bunny', this)">
+      <span class="icon">🐰</span> Bunny Upload
+    </div>
+    <div class="nav-section">Notifikasyon</div>
+    <div class="nav-item" onclick="switchPanel('push', this)">
+      <span class="icon">🔔</span> Push Notifications
+    </div>
+    <div class="nav-section">Paramèt</div>
+    <div class="nav-item" onclick="switchPanel('settings', this)">
+      <span class="icon">⚙️</span> Paramètres
+    </div>
+  </nav>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <header class="topbar">
+    <span class="topbar-title" id="topbarTitle">🎬 Gestion Films & Séries</span>
+    <div class="topbar-actions" id="topbarActions">
+      <span class="badge" id="contentCount">0 titres</span>
+      <button class="btn btn-primary btn-sm" onclick="openAddModal()">+ Ajoute Tit</button>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- PANEL: FILMS -->
+    <div class="panel active" id="panel-films">
+      <div class="stats-grid">
+        <div class="stat-card stat-red">
+          <div class="label">Total Titres</div>
+          <div class="value" id="stat-total">0</div>
+          <div class="sub">nan LOCAL_VIDEOS</div>
+        </div>
+        <div class="stat-card stat-blue">
+          <div class="label">Films</div>
+          <div class="value" id="stat-movies">0</div>
+        </div>
+        <div class="stat-card stat-amber">
+          <div class="label">Séries</div>
+          <div class="value" id="stat-series">0</div>
+        </div>
+        <div class="stat-card stat-bunny">
+          <div class="label">Bunny Videos</div>
+          <div class="value" id="stat-bunny">0</div>
+          <div class="sub">hosted on Bunny.net</div>
+        </div>
+      </div>
+
+      <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="🔍 Rechèche tit..." oninput="renderTable()">
+        <select id="filterType" onchange="renderTable()">
+          <option value="">Tout</option>
+          <option value="movie">Film</option>
+          <option value="tv">Série</option>
+        </select>
+        <button class="btn btn-secondary btn-sm" onclick="openAddModal()">+ Nouvo</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Poster</th>
+              <th>Tit</th>
+              <th>Type</th>
+              <th>Ane</th>
+              <th>Source</th>
+              <th>Aksyon</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr><td colspan="6"><div class="empty"><div class="icon">🎬</div><p>Pa gen fim encore. Klike "Ajoute Tit"!</p></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PANEL: EXPORT -->
+    <div class="panel" id="panel-export">
+      <div class="section-header">
+        <div>
+          <div class="section-title">📦 Exporte LOCAL_VIDEOS pou index.html</div>
+          <div class="section-sub">Kopye kòd la epi ranplase blòk LOCAL_VIDEOS nan index.html ou a</div>
+        </div>
+        <button class="btn btn-primary" onclick="copyCode()">📋 Kopye Kòd</button>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px;">
+        <div style="font-size:13px;color:var(--muted);margin-bottom:12px;">📌 <strong>Kijan pou sèvi:</strong></div>
+        <ol style="font-size:13px;color:var(--muted);padding-left:18px;line-height:2;">
+          <li>Klike <strong>"Kopye Kòd"</strong> anwo a</li>
+          <li>Ouvri <code style="color:var(--red)">index.html</code> nan editè ou a</li>
+          <li>Chèche tèks: <code style="color:var(--amber)">const LOCAL_VIDEOS = [</code></li>
+          <li>Ranplase tout blòk la jis <code style="color:var(--amber)">]; // Fèmen LOCAL_VIDEOS</code></li>
+          <li>Sove fichye a epi deplwaye</li>
+        </ol>
+      </div>
+      <div class="code-block" id="exportCode">Ajoute fim yo dabò...</div>
+    </div>
+
+    <!-- PANEL: BUNNY UPLOAD -->
+    <div class="panel" id="panel-bunny">
+      <div class="bunny-panel-wrap">
+        <div class="section-header">
+          <div>
+            <div class="section-title">🐰 Bunny Stream — Upload Video</div>
+            <div class="section-sub">Upload video dirèkteman sou Bunny.net CDN ou a</div>
+          </div>
+        </div>
+
+        <!-- Config -->
+        <div class="bunny-config-card">
+          <div style="font-size:13px;font-weight:700;color:var(--bunny);margin-bottom:14px;">⚙️ Konfigirasyon Bunny.net</div>
+          <div class="form-grid">
+            <div class="field">
+              <label>Library ID</label>
+              <input type="text" id="bLibId" placeholder="123456">
+              <div class="field-hint">Trouvé nan: Bunny Dashboard → Stream → ta bibliyotèk → Settings</div>
+            </div>
+            <div class="field">
+              <label>Stream API Key</label>
+              <input type="password" id="bApiKey" placeholder="••••••••••••••••">
+              <div class="field-hint">Trouvé nan: Bibliyotèk → API tab</div>
+            </div>
+            <div class="field full">
+              <label>Hostname CDN (opsyonèl)</label>
+              <input type="text" id="bHostname" placeholder="vz-xxxxxxxx-xxx.b-cdn.net">
+              <div class="field-hint">Pou jwenn URL dirèk video a. Trouvé nan Pull Zone settings.</div>
+            </div>
+          </div>
+          <button class="btn btn-bunny btn-sm" onclick="saveBunnyConfig()">💾 Sove Konfigirasyon</button>
+          <span id="bunnyConfigStatus" style="margin-left:12px;font-size:12px;color:var(--muted);"></span>
+        </div>
+
+        <!-- Upload standalone -->
+        <div class="bunny-upload-standalone">
+          <div style="font-size:13px;font-weight:700;margin-bottom:4px;">📤 Upload Nouvo Video</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:16px;">Video a ap upload dirèkteman sou Bunny Stream Library ou a</div>
+
+          <div class="field">
+            <label>Tit Video</label>
+            <input type="text" id="bUploadTitle" placeholder="Ranmase — Film Ayisyen 2022">
+          </div>
+
+          <div class="drop-zone" id="dropZone" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+            <input type="file" id="bFileInput" accept="video/*" onchange="handleFileSelect(event)">
+            <div class="dz-icon">🎬</div>
+            <div class="dz-title">Klike oswa Glise video ou a isit</div>
+            <div class="dz-sub">MP4, MKV, MOV — jiska 20GB</div>
+            <div class="dz-file" id="dzFileName"></div>
+          </div>
+
+          <div class="upload-progress" id="uploadProgress">
+            <div class="progress-bar-wrap">
+              <div class="progress-bar-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-info">
+              <span id="progressLabel">Ap prepare...</span>
+              <span class="progress-pct" id="progressPct">0%</span>
+            </div>
+          </div>
+
+          <div class="bunny-result" id="bunnyResult">
+            <div class="res-title">✅ Upload reyisi!</div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Kopye enfòmasyon yo epi kole nan modal fim nan:</div>
+            <div>
+              <label style="font-size:10px;">Video ID (pou bunnyVideoId)</label>
+              <div class="res-row">
+                <input type="text" id="resVideoId" readonly>
+                <button class="copy-btn" onclick="copyField('resVideoId', this)">Kopye</button>
+              </div>
+            </div>
+            <div style="margin-top:8px;">
+              <label style="font-size:10px;">URL Dirèk MP4</label>
+              <div class="res-row">
+                <input type="text" id="resDirectUrl" readonly placeholder="Mete hostname CDN pou jwenn URL a">
+                <button class="copy-btn" onclick="copyField('resDirectUrl', this)">Kopye</button>
+              </div>
+            </div>
+            <div style="margin-top:8px;">
+              <label style="font-size:10px;">HLS Playlist URL (.m3u8)</label>
+              <div class="res-row">
+                <input type="text" id="resHlsUrl" readonly placeholder="Mete hostname CDN pou jwenn URL a">
+                <button class="copy-btn" onclick="copyField('resHlsUrl', this)">Kopye</button>
+              </div>
+            </div>
+            <div style="margin-top:14px;">
+              <button class="btn btn-bunny btn-sm" style="width:100%" onclick="openAddModalFromBunny()">+ Ajoute nan Katalòg la kounye a</button>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px;margin-top:16px;">
+            <button class="btn btn-bunny" id="bUploadBtn" onclick="startUpload()" style="flex:1">🚀 Kòmanse Upload</button>
+            <button class="btn btn-secondary" onclick="resetUpload()">🔄 Reinisyalize</button>
+          </div>
+        </div>
+
+        <!-- Upload queue -->
+        <div class="bunny-queue" id="uploadQueue" style="display:none">
+          <div style="font-size:13px;font-weight:700;margin-bottom:12px;color:var(--muted);">📋 Istwa Upload</div>
+          <div id="queueList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL: PUSH -->
+    <div class="panel" id="panel-push">
+      <div class="push-container">
+        <div class="section-header">
+          <div>
+            <div class="section-title">🔔 Voye Push Notifications</div>
+            <div class="section-sub">Konekte ak Supabase Edge Function</div>
+          </div>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px;">
+          <div class="field">
+            <label>🔑 Kle Admin Secrète</label>
+            <input type="password" id="pushKey" placeholder="mon_secret_2025">
+          </div>
+          <div style="border-top:1px solid var(--border);padding-top:16px;margin-top:4px;">
+            <label style="display:block;margin-bottom:10px;">⚡ Messages Rapid</label>
+            <div class="presets">
+              <button class="preset" onclick="fillPush('🎬 Nouveau Film!',&quot;Yon nouvo fim ajoute sou DOBERTO-FLIX!&quot;)">🎬 Nouvo Fim</button>
+              <button class="preset" onclick="fillPush('📺 Nouvelle Série!','Yon nouvo seri disponib!')">📺 Nouvo Seri</button>
+              <button class="preset" onclick="fillPush('🔥 Tendances','Fim ki pi gade semèn sa ap tann ou!')">🔥 Tandans</button>
+              <button class="preset" onclick="fillPush('⭐ Recommandé','Nou chwazi kèk tit espesyal pou ou!')">⭐ Rekòmande</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>📣 Tit Notifikasyon</label>
+            <input type="text" id="pushTitle" placeholder="🎬 DOBERTO-FLIX" maxlength="60">
+          </div>
+          <div class="field">
+            <label>💬 Mesaj</label>
+            <textarea id="pushBody" placeholder="Ranmase disponib kounye a!" maxlength="150"></textarea>
+          </div>
+          <div class="field">
+            <label>🔗 URL (opsyonèl)</label>
+            <input type="url" id="pushUrl" value="https://doberto-flix.vercel.app">
+          </div>
+          <div class="field">
+            <label>🖼️ Image URL (opsyonèl)</label>
+            <input type="url" id="pushImg" placeholder="https://image.tmdb.org/t/p/w500/...">
+          </div>
+          <button class="btn btn-primary" style="width:100%" id="pushBtn" onclick="sendPush()">🚀 Voye a tout abònen</button>
+          <div id="pushStatus" style="margin-top:12px;font-size:13px;text-align:center;display:none;padding:10px;border-radius:8px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL: SETTINGS -->
+    <div class="panel" id="panel-settings">
+      <div class="section-title" style="margin-bottom:20px;">⚙️ Paramètres</div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;max-width:500px;">
+        <div class="field">
+          <label>Supabase URL</label>
+          <input type="text" id="cfg-supabase" value="https://sviymzflfhyvqlyxkabq.supabase.co">
+        </div>
+        <div class="field">
+          <label>Site URL</label>
+          <input type="text" id="cfg-site" value="https://doberto-flix.vercel.app">
+        </div>
+        <div style="border-top:1px solid var(--border);padding-top:16px;margin-top:8px;display:flex;gap:10px;">
+          <button class="btn btn-primary" onclick="saveSettings()">💾 Sove</button>
+          <button class="btn btn-secondary" onclick="clearData()">🗑️ Efase tout kontèni</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- MODAL: AJOUTE / MODIFYE FIM -->
+<div class="overlay" id="filmModal">
+  <div class="modal">
+    <div class="modal-title">
+      <span id="modalIcon">🎬</span>
+      <span id="modalTitleText">Ajoute Tit Nouvo</span>
+    </div>
+
+    <div class="tab-bar" id="typeTabs">
+      <button class="tab-btn active" onclick="switchType('movie')">🎬 Film</button>
+      <button class="tab-btn" onclick="switchType('tv')">📺 Série</button>
+    </div>
+
+    <input type="hidden" id="editId">
+    <input type="hidden" id="editType" value="movie">
+
+    <div class="form-grid">
+      <div class="field full">
+        <label>Tit *</label>
+        <input type="text" id="fTitle" placeholder="Ranmase — Film Ayisyen">
+      </div>
+      <div class="field">
+        <label>Ane</label>
+        <input type="text" id="fYear" placeholder="2024">
+      </div>
+      <div class="field">
+        <label>Rating (1–10)</label>
+        <input type="number" id="fRating" placeholder="7.5" min="0" max="10" step="0.1">
+      </div>
+      <div class="field">
+        <label>Genre</label>
+        <input type="text" id="fGenre" placeholder="Drame, Komedi...">
+      </div>
+      <div class="field">
+        <label>TMDB ID (opsyonèl)</label>
+        <input type="text" id="fTmdbId" placeholder="634649">
+        <div class="field-hint">Pou lye ak TMDB API</div>
+      </div>
+      <div class="field full">
+        <label>URL Poster</label>
+        <input type="url" id="fPoster" placeholder="https://image.tmdb.org/t/p/w500/...">
+      </div>
+      <div class="field full">
+        <label>Deskripsyon</label>
+        <textarea id="fDesc" placeholder="Rezime fim nan..."></textarea>
+      </div>
+    </div>
+
+    <!-- SOURCE VIDEYO (Film) -->
+    <div id="sourceFilm">
+      <div style="border-top:1px solid var(--border);padding-top:16px;margin-bottom:14px;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;">📹 Source Videyo</div>
+
+      <!-- Bunny warning if not configured -->
+      <div class="bunny-warning" id="bunnyWarningModal">
+        ⚠️ Bunny.net pa konfigire encore. <a href="javascript:void(0)" onclick="closeModal();switchPanel('bunny',null)">Ale nan panèl Bunny</a> pou ajoute Library ID ak API Key ou a.
+      </div>
+
+      <div class="tab-bar" id="srcTabs">
+        <button class="tab-btn active-bunny active" onclick="switchSrc('bunny')">🐰 Bunny</button>
+        <button class="tab-btn" onclick="switchSrc('archive')">Archive.org</button>
+        <button class="tab-btn" onclick="switchSrc('drive')">Google Drive</button>
+        <button class="tab-btn" onclick="switchSrc('catbox')">Catbox</button>
+        <button class="tab-btn" onclick="switchSrc('custom')">URL Pèsonèl</button>
+      </div>
+      <input type="hidden" id="fSrcType" value="bunny">
+
+      <!-- BUNNY fields -->
+      <div class="field" id="srcBunnyField">
+        <label>Bunny Video ID</label>
+        <input type="text" id="fBunnyId" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
+        <div class="field-hint">UUID retounen apre upload. Jwenn li nan panèl Bunny Upload a tou.</div>
+        <div style="margin-top:10px;">
+          <label>URL MP4 Dirèk (opsyonèl — pou playback)</label>
+          <input type="url" id="fBunnyUrl" placeholder="https://vz-xxx.b-cdn.net/VIDEO_ID/play_720p.mp4">
+          <div class="field-hint">Si vid blank, app la ap sèvi ak Bunny iframe embed otomatikman.</div>
+        </div>
+        <div style="margin-top:8px;">
+          <button class="btn btn-sm" style="background:var(--bunny-dim);color:var(--bunny);border:1px solid rgba(255,107,53,0.3);" onclick="pasteLastBunnyUpload()">📋 Kole dènye upload Bunny a</button>
+        </div>
+      </div>
+
+      <!-- Archive fields -->
+      <div class="field" id="srcArchiveField" style="display:none">
+        <label>Archive.org ID</label>
+        <input type="text" id="fArchiveId" placeholder="steamboat-willie_1928">
+        <div class="field-hint">URL: archive.org/details/<strong>ID</strong></div>
+      </div>
+      <div class="field" id="srcDriveField" style="display:none">
+        <label>Google Drive File ID</label>
+        <input type="text" id="fDriveId" placeholder="1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgVE2upms">
+        <div class="field-hint">Soti nan URL drive.google.com/file/d/<strong>ID</strong>/view</div>
+      </div>
+      <div class="field" id="srcCatboxField" style="display:none">
+        <label>Catbox URL</label>
+        <input type="url" id="fCatboxUrl" placeholder="https://files.catbox.moe/XXXXX.mp4">
+      </div>
+      <div class="field" id="srcCustomField" style="display:none">
+        <label>URL Videyo Dirèk</label>
+        <input type="url" id="fCustomUrl" placeholder="https://example.com/video.mp4">
+      </div>
+    </div>
+
+    <!-- SOURCE (Seri) -->
+    <div id="sourceSeries" style="display:none">
+      <div style="border-top:1px solid var(--border);padding-top:16px;margin-bottom:14px;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;">📺 Episòd (Sezon 1)</div>
+      <div id="episodesList" class="episodes-list"></div>
+      <button class="btn btn-secondary btn-sm" style="margin-top:8px;width:100%" onclick="addEpisode()">+ Ajoute Episòd</button>
+    </div>
+
+    <div style="display:flex;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid var(--border);">
+      <button class="btn btn-primary" style="flex:1" id="saveBtn" onclick="saveFilm()">💾 Sove</button>
+      <button class="btn btn-secondary" onclick="closeModal()">Anile</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────
+let catalog  = JSON.parse(localStorage.getItem('df_catalog')  || '[]');
+let settings = JSON.parse(localStorage.getItem('df_settings') || '{"supabase":"https://sviymzflfhyvqlyxkabq.supabase.co","site":"https://doberto-flix.vercel.app"}');
+let bunnyConfig = JSON.parse(localStorage.getItem('df_bunny') || '{"libraryId":"","apiKey":"","hostname":""}');
+let editingId  = null;
+let epCounter  = 0;
+let lastBunnyUpload = null; // { videoId, directUrl, hlsUrl, title }
+let uploadHistory = [];
+
+// ─────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────
+(function init() {
+  updateStats();
+  renderTable();
+  renderExport();
+  document.getElementById('cfg-supabase').value = settings.supabase;
+  document.getElementById('cfg-site').value     = settings.site;
+  // Load bunny config
+  if (bunnyConfig.libraryId) document.getElementById('bLibId').value      = bunnyConfig.libraryId;
+  if (bunnyConfig.apiKey)    document.getElementById('bApiKey').value     = bunnyConfig.apiKey;
+  if (bunnyConfig.hostname)  document.getElementById('bHostname').value   = bunnyConfig.hostname;
+})();
+
+// ─────────────────────────────────────────────
+// NAV
+// ─────────────────────────────────────────────
+function switchPanel(id, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  if (el) el.classList.add('active');
+  const titles = {
+    films:   '🎬 Gestion Films & Séries',
+    export:  '📦 Exporter Code',
+    bunny:   '🐰 Bunny Stream — Upload',
+    push:    '🔔 Push Notifications',
+    settings:'⚙️ Paramètres'
+  };
+  document.getElementById('topbarTitle').textContent = titles[id] || '';
+  document.getElementById('topbarActions').style.display = id === 'films' ? 'flex' : 'none';
+  if (id === 'export') renderExport();
+}
+
+// ─────────────────────────────────────────────
+// STATS
+// ─────────────────────────────────────────────
+function updateStats() {
+  const total   = catalog.length;
+  const movies  = catalog.filter(x => x.type !== 'tv').length;
+  const series  = catalog.filter(x => x.type === 'tv').length;
+  const bunnies = catalog.filter(x => x.bunnyVideoId || x.bunnyUrl).length;
+  document.getElementById('stat-total').textContent  = total;
+  document.getElementById('stat-movies').textContent = movies;
+  document.getElementById('stat-series').textContent = series;
+  document.getElementById('stat-bunny').textContent  = bunnies;
+  document.getElementById('contentCount').textContent = total + ' tit' + (total > 1 ? 'res' : 're');
+}
+
+// ─────────────────────────────────────────────
+// TABLE
+// ─────────────────────────────────────────────
+function renderTable() {
+  const q  = document.getElementById('searchInput').value.toLowerCase();
+  const tf = document.getElementById('filterType').value;
+  const filtered = catalog.filter(v => {
+    const matchQ = !q || v.title.toLowerCase().includes(q);
+    const matchT = !tf || (tf === 'movie' ? v.type !== 'tv' : v.type === 'tv');
+    return matchQ && matchT;
+  });
+
+  const tbody = document.getElementById('tableBody');
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6"><div class="empty"><div class="icon">${catalog.length === 0 ? '🎬' : '🔍'}</div><p>${catalog.length === 0 ? 'Pa gen fim encore. Klike "+ Ajoute Tit"!' : 'Pa gen rezilta pou rechèch sa.'}</p></div></td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(v => {
+    let srcLabel = '❓';
+    if (v.bunnyVideoId || v.bunnyUrl) srcLabel = '<span class="tag tag-bunny">🐰 Bunny</span>';
+    else if (v.archiveId) srcLabel = '🏛️ Archive';
+    else if (v.driveId)   srcLabel = '📁 Drive';
+    else if (v.catboxUrl) srcLabel = '📦 Catbox';
+    else if (v.customUrl) srcLabel = '🔗 URL';
+    return `<tr>
+      <td>${v.poster ? `<img class="td-poster" src="${esc(v.poster)}" onerror="this.style.display='none';this.nextSibling.style.display='flex'"><div class="td-poster-ph" style="display:none">🎬</div>` : `<div class="td-poster-ph">🎬</div>`}</td>
+      <td><div class="td-title">${esc(v.title)}</div><div class="td-meta">${v.description ? v.description.slice(0,60)+'…' : 'Pa gen deskripsyon'}</div></td>
+      <td><span class="tag ${v.type==='tv'?'tag-tv':'tag-movie'}">${v.type==='tv'?'SÉRIE':'FILM'}</span></td>
+      <td>${v.year||'—'}</td>
+      <td style="font-size:11px;color:var(--muted)">${srcLabel}</td>
+      <td><div class="actions">
+        <button class="btn btn-secondary btn-sm" onclick="editFilm('${v.id}')">✏️</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteFilm('${v.id}')">🗑️</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ─────────────────────────────────────────────
+// MODAL
+// ─────────────────────────────────────────────
+function openAddModal() {
+  editingId = null;
+  document.getElementById('modalTitleText').textContent = 'Ajoute Tit Nouvo';
+  document.getElementById('modalIcon').textContent = '🎬';
+  clearForm();
+  switchType('movie');
+  checkBunnyWarning();
+  document.getElementById('filmModal').classList.add('open');
+}
+
+function openAddModalFromBunny() {
+  openAddModal();
+  if (lastBunnyUpload) {
+    document.getElementById('fTitle').value    = lastBunnyUpload.title || '';
+    document.getElementById('fBunnyId').value  = lastBunnyUpload.videoId || '';
+    document.getElementById('fBunnyUrl').value = lastBunnyUpload.directUrl || '';
+  }
+  switchSrc('bunny');
+}
+
+function editFilm(id) {
+  const v = catalog.find(x => x.id === id);
+  if (!v) return;
+  editingId = id;
+  document.getElementById('modalTitleText').textContent = 'Modifye — ' + v.title;
+  document.getElementById('modalIcon').textContent = '✏️';
+  document.getElementById('fTitle').value       = v.title || '';
+  document.getElementById('fYear').value        = v.year || '';
+  document.getElementById('fRating').value      = v.rating || '';
+  document.getElementById('fGenre').value       = v.genre || '';
+  document.getElementById('fPoster').value      = v.poster || '';
+  document.getElementById('fDesc').value        = v.description || '';
+  document.getElementById('fTmdbId').value      = v.tmdbId || '';
+  checkBunnyWarning();
+
+  if (v.type === 'tv') {
+    switchType('tv');
+    (v.episodes||[]).forEach(ep => addEpisode(ep));
+  } else {
+    switchType('movie');
+    if (v.bunnyVideoId || v.bunnyUrl) {
+      switchSrc('bunny');
+      document.getElementById('fBunnyId').value  = v.bunnyVideoId || '';
+      document.getElementById('fBunnyUrl').value = v.bunnyUrl || '';
+    } else if (v.archiveId)  { switchSrc('archive'); document.getElementById('fArchiveId').value = v.archiveId; }
+    else if (v.driveId)      { switchSrc('drive');   document.getElementById('fDriveId').value   = v.driveId; }
+    else if (v.catboxUrl)    { switchSrc('catbox');  document.getElementById('fCatboxUrl').value  = v.catboxUrl; }
+    else if (v.customUrl)    { switchSrc('custom');  document.getElementById('fCustomUrl').value  = v.customUrl; }
+    else switchSrc('bunny');
+  }
+  document.getElementById('filmModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('filmModal').classList.remove('open');
+  editingId = null;
+}
+
+function clearForm() {
+  ['fTitle','fYear','fRating','fGenre','fPoster','fDesc','fArchiveId','fDriveId',
+   'fCatboxUrl','fCustomUrl','fTmdbId','fBunnyId','fBunnyUrl'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  document.getElementById('episodesList').innerHTML = '';
+  epCounter = 0;
+  switchSrc('bunny');
+}
+
+function checkBunnyWarning() {
+  const warn = document.getElementById('bunnyWarningModal');
+  if (!bunnyConfig.libraryId || !bunnyConfig.apiKey) {
+    warn.classList.add('show');
+  } else {
+    warn.classList.remove('show');
+  }
+}
+
+function switchType(type) {
+  document.getElementById('editType').value = type;
+  document.querySelectorAll('#typeTabs .tab-btn').forEach((b,i) => b.classList.toggle('active', (type==='movie'&&i===0)||(type==='tv'&&i===1)));
+  document.getElementById('sourceFilm').style.display   = type === 'movie' ? 'block' : 'none';
+  document.getElementById('sourceSeries').style.display = type === 'tv'    ? 'block' : 'none';
+}
+
+function switchSrc(src) {
+  document.getElementById('fSrcType').value = src;
+  const srcList = ['bunny','archive','drive','catbox','custom'];
+  document.querySelectorAll('#srcTabs .tab-btn').forEach((b, i) => {
+    b.classList.remove('active', 'active-bunny');
+    if (srcList[i] === src) {
+      b.classList.add('active');
+      if (src === 'bunny') b.classList.add('active-bunny');
+    }
+  });
+  srcList.forEach(s => {
+    const el = document.getElementById('src' + s.charAt(0).toUpperCase() + s.slice(1) + 'Field');
+    if (el) el.style.display = s === src ? '' : 'none';
+  });
+}
+
+function pasteLastBunnyUpload() {
+  if (!lastBunnyUpload) { showToast('Pa gen upload Bunny resan pou kole.', 'info'); return; }
+  document.getElementById('fBunnyId').value  = lastBunnyUpload.videoId  || '';
+  document.getElementById('fBunnyUrl').value = lastBunnyUpload.directUrl || '';
+  if (lastBunnyUpload.title && !document.getElementById('fTitle').value)
+    document.getElementById('fTitle').value = lastBunnyUpload.title;
+  showToast('✅ Bunny upload derye a kole!', 'ok');
+}
+
+// Episodes
+function addEpisode(ep) {
+  epCounter++;
+  const n = epCounter;
+  const div = document.createElement('div');
+  div.className = 'ep-row';
+  div.id = 'ep-' + n;
+  div.innerHTML = `
+    <span class="ep-num">E${n}</span>
+    <input type="text" placeholder="Non episòd" value="${esc(ep?.title||'')}" style="flex:1">
+    <input type="text" placeholder="Archive/Drive ID oswa Bunny ID" value="${esc(ep?.archiveId||ep?.driveId||ep?.bunnyId||'')}" style="flex:1.4">
+    <button class="ep-del" onclick="document.getElementById('ep-${n}').remove()">✕</button>
+  `;
+  document.getElementById('episodesList').appendChild(div);
+}
+
+// Save
+function saveFilm() {
+  const title = document.getElementById('fTitle').value.trim();
+  if (!title) { showToast('❌ Tit obligatwa!', 'err'); return; }
+
+  const type = document.getElementById('editType').value;
+  const id   = editingId || ('local_' + Date.now());
+
+  const v = {
+    id, title, type,
+    year:        document.getElementById('fYear').value.trim(),
+    rating:      document.getElementById('fRating').value.trim() || '7.0',
+    genre:       document.getElementById('fGenre').value.trim() || 'Film',
+    poster:      document.getElementById('fPoster').value.trim(),
+    description: document.getElementById('fDesc').value.trim(),
+  };
+  if (document.getElementById('fTmdbId').value.trim()) v.tmdbId = document.getElementById('fTmdbId').value.trim();
+
+  if (type === 'tv') {
+    const rows = document.querySelectorAll('#episodesList .ep-row');
+    v.seasons = [{ season: 1, episodes: Array.from(rows).map((row, i) => {
+      const inputs = row.querySelectorAll('input');
+      return { season:1, episode:i+1, title: inputs[0].value.trim()||('Episòd '+(i+1)), archiveId: inputs[1].value.trim() };
+    })}];
+  } else {
+    const src = document.getElementById('fSrcType').value;
+    if (src === 'bunny') {
+      const bid = document.getElementById('fBunnyId').value.trim();
+      const burl = document.getElementById('fBunnyUrl').value.trim();
+      if (bid)  v.bunnyVideoId = bid;
+      if (burl) v.bunnyUrl     = burl;
+    } else if (src === 'archive') v.archiveId = document.getElementById('fArchiveId').value.trim();
+    else if (src === 'drive')   v.driveId   = document.getElementById('fDriveId').value.trim();
+    else if (src === 'catbox')  v.catboxUrl = document.getElementById('fCatboxUrl').value.trim();
+    else if (src === 'custom')  v.customUrl = document.getElementById('fCustomUrl').value.trim();
+  }
+
+  if (editingId) {
+    const idx = catalog.findIndex(x => x.id === editingId);
+    catalog[idx] = v;
+    showToast('✅ Fim mete ajou!', 'ok');
+  } else {
+    catalog.push(v);
+    showToast('✅ Fim ajoute!', 'ok');
+  }
+
+  saveCatalog();
+  closeModal();
+  renderTable();
+  updateStats();
+  renderExport();
+}
+
+function deleteFilm(id) {
+  const v = catalog.find(x => x.id === id);
+  if (!v) return;
+  if (!confirm(`Efase "${v.title}"?`)) return;
+  catalog = catalog.filter(x => x.id !== id);
+  saveCatalog(); renderTable(); updateStats(); renderExport();
+  showToast('🗑️ Efase!', 'info');
+}
+
+function saveCatalog() { localStorage.setItem('df_catalog', JSON.stringify(catalog)); }
+
+// ─────────────────────────────────────────────
+// BUNNY UPLOAD
+// ─────────────────────────────────────────────
+let selectedFile = null;
+let activeXHR    = null;
+
+function saveBunnyConfig() {
+  bunnyConfig.libraryId = document.getElementById('bLibId').value.trim();
+  bunnyConfig.apiKey    = document.getElementById('bApiKey').value.trim();
+  bunnyConfig.hostname  = document.getElementById('bHostname').value.trim().replace(/\/$/, '');
+  localStorage.setItem('df_bunny', JSON.stringify(bunnyConfig));
+  const st = document.getElementById('bunnyConfigStatus');
+  st.textContent = '✅ Sove!';
+  st.style.color = 'var(--green)';
+  setTimeout(() => { st.textContent = ''; }, 3000);
+  showToast('✅ Konfigirasyon Bunny sove!', 'ok');
+}
+
+function handleDragOver(e) {
+  e.preventDefault();
+  document.getElementById('dropZone').classList.add('drag-over');
+}
+function handleDragLeave(e) {
+  document.getElementById('dropZone').classList.remove('drag-over');
+}
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('dropZone').classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file) setFile(file);
+}
+function handleFileSelect(e) {
+  const file = e.target.files[0];
+  if (file) setFile(file);
+}
+function setFile(file) {
+  selectedFile = file;
+  const nameEl = document.getElementById('dzFileName');
+  nameEl.style.display = 'block';
+  const mb = (file.size / 1024 / 1024).toFixed(1);
+  nameEl.textContent = `📎 ${file.name} (${mb} MB)`;
+  document.getElementById('dropZone').querySelector('.dz-icon').textContent = '✅';
+  // Auto-fill title if empty
+  if (!document.getElementById('bUploadTitle').value) {
+    const name = file.name.replace(/\.[^.]+$/, '').replace(/[-_.]/g, ' ');
+    document.getElementById('bUploadTitle').value = name;
+  }
+}
+
+async function startUpload() {
+  if (!bunnyConfig.libraryId || !bunnyConfig.apiKey) {
+    showToast('❌ Konfigire Bunny Library ID ak API Key anvan!', 'err'); return;
+  }
+  if (!selectedFile) {
+    showToast('❌ Chwazi yon fichye videyo anvan!', 'err'); return;
+  }
+
+  const title = document.getElementById('bUploadTitle').value.trim() || selectedFile.name;
+  const btn   = document.getElementById('bUploadBtn');
+
+  btn.disabled = true;
+  btn.textContent = '⏳ Ap upload...';
+  document.getElementById('bunnyResult').classList.remove('show');
+  showProgress(true);
+  setProgress(0, 'Etap 1/2 — Ap kreye video object...');
+
+  try {
+    // Step 1: Create video object
+    const createRes = await fetch(
+      `https://video.bunnycdn.com/library/${bunnyConfig.libraryId}/videos`,
+      {
+        method: 'POST',
+        headers: {
+          'AccessKey': bunnyConfig.apiKey,
+          'Content-Type': 'application/json',
+          'accept': 'application/json'
+        },
+        body: JSON.stringify({ title })
+      }
+    );
+
+    if (!createRes.ok) {
+      const err = await createRes.text();
+      throw new Error(`Kreye video echwe (${createRes.status}): ${err}`);
+    }
+
+    const videoData = await createRes.json();
+    const videoId   = videoData.guid || videoData.videoId || videoData.id;
+    if (!videoId) throw new Error('Bunny pa retounen yon video ID. Verifye Library ID ak API Key ou a.');
+
+    setProgress(5, 'Etap 2/2 — Ap upload fichye a...');
+
+    // Step 2: Upload file with XHR (for progress)
+    await new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      activeXHR = xhr;
+
+      xhr.upload.addEventListener('progress', e => {
+        if (e.lengthComputable) {
+          const pct = Math.round((e.loaded / e.total) * 93) + 5;
+          const mb  = (e.loaded / 1024 / 1024).toFixed(1);
+          const tot = (e.total  / 1024 / 1024).toFixed(1);
+          setProgress(pct, `Upload: ${mb} MB / ${tot} MB`);
+        }
+      });
+
+      xhr.addEventListener('load', () => {
+        if (xhr.status >= 200 && xhr.status < 300) resolve();
+        else reject(new Error(`Upload echwe (${xhr.status}): ${xhr.responseText}`));
+      });
+      xhr.addEventListener('error', () => reject(new Error('Erè rezo pandan upload.')));
+      xhr.addEventListener('abort', () => reject(new Error('Upload anile.')));
+
+      xhr.open(
+        'PUT',
+        `https://video.bunnycdn.com/library/${bunnyConfig.libraryId}/videos/${videoId}`
+      );
+      xhr.setRequestHeader('AccessKey', bunnyConfig.apiKey);
+      xhr.setRequestHeader('Content-Type', 'application/octet-stream');
+      xhr.send(selectedFile);
+    });
+
+    setProgress(100, 'Upload Konplè ✅');
+
+    // Build URLs
+    const hostname    = bunnyConfig.hostname;
+    const directUrl   = hostname ? `https://${hostname}/${videoId}/play_720p.mp4` : '';
+    const hlsUrl      = hostname ? `https://${hostname}/${videoId}/playlist.m3u8` : '';
+
+    // Store last upload
+    lastBunnyUpload = { videoId, directUrl, hlsUrl, title };
+    addToUploadHistory(title, videoId, 'done');
+
+    // Show result
+    document.getElementById('resVideoId').value   = videoId;
+    document.getElementById('resDirectUrl').value = directUrl;
+    document.getElementById('resHlsUrl').value    = hlsUrl;
+    document.getElementById('bunnyResult').classList.add('show');
+
+    showToast(`✅ "${title}" upload ak siksè!`, 'ok');
+
+  } catch (err) {
+    setProgress(0, '');
+    showProgress(false);
+    addToUploadHistory(title, '', 'err');
+    showToast('❌ ' + err.message, 'err');
+    console.error('[Bunny Upload]', err);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '🚀 Kòmanse Upload';
+    activeXHR = null;
+  }
+}
+
+function showProgress(show) {
+  document.getElementById('uploadProgress').classList.toggle('show', show);
+}
+function setProgress(pct, label) {
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressPct').textContent  = pct + '%';
+  document.getElementById('progressLabel').textContent = label;
+}
+
+function resetUpload() {
+  if (activeXHR) activeXHR.abort();
+  selectedFile = null;
+  document.getElementById('bFileInput').value   = '';
+  document.getElementById('bUploadTitle').value = '';
+  document.getElementById('dzFileName').style.display = 'none';
+  document.getElementById('dropZone').querySelector('.dz-icon').textContent = '🎬';
+  showProgress(false);
+  document.getElementById('bunnyResult').classList.remove('show');
+  document.getElementById('bUploadBtn').disabled = false;
+  document.getElementById('bUploadBtn').textContent = '🚀 Kòmanse Upload';
+}
+
+function addToUploadHistory(title, videoId, status) {
+  uploadHistory.unshift({ title, videoId, status, time: new Date() });
+  renderUploadQueue();
+}
+
+function renderUploadQueue() {
+  if (uploadHistory.length === 0) return;
+  const wrap = document.getElementById('uploadQueue');
+  wrap.style.display = 'block';
+  document.getElementById('queueList').innerHTML = uploadHistory.slice(0, 8).map(item => {
+    const isDone = item.status === 'done';
+    const timeStr = item.time.toLocaleTimeString('fr', {hour:'2-digit', minute:'2-digit'});
+    return `<div class="queue-item ${isDone ? 'qi-done' : ''}">
+      <span style="font-size:16px;">${isDone ? '✅' : '❌'}</span>
+      <span class="qi-name">${esc(item.title)}</span>
+      <span class="qi-status">${timeStr}</span>
+      ${isDone ? `<span class="qi-pct" style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;" title="${item.videoId}">${item.videoId.slice(0,8)}…</span>` : '<span class="qi-pct" style="color:var(--red)">Erè</span>'}
+    </div>`;
+  }).join('');
+}
+
+function copyField(inputId, btn) {
+  const val = document.getElementById(inputId).value;
+  if (!val) { showToast('Pa gen valè pou kopye.', 'info'); return; }
+  navigator.clipboard.writeText(val).then(() => {
+    btn.textContent = '✅';
+    setTimeout(() => btn.textContent = 'Kopye', 1500);
+  });
+}
+
+// ─────────────────────────────────────────────
+// EXPORT
+// ─────────────────────────────────────────────
+function renderExport() {
+  const el = document.getElementById('exportCode');
+  if (el) el.textContent = generateCode();
+}
+
+function generateCode() {
+  if (catalog.length === 0) return '    const LOCAL_VIDEOS = [\n      // Pa gen fim ajoute encore\n    ]; // Fèmen LOCAL_VIDEOS';
+  const entries = catalog.map(v => {
+    const lines = [`      {`];
+    lines.push(`        id: '${v.id}',`);
+    lines.push(`        title: "${v.title.replace(/"/g,'\\"')}",`);
+    lines.push(`        type: '${v.type}',`);
+    if (v.genre)       lines.push(`        genre: '${v.genre}',`);
+    if (v.year)        lines.push(`        year: '${v.year}',`);
+    if (v.rating)      lines.push(`        rating: '${v.rating}',`);
+    if (v.poster)      lines.push(`        poster: '${v.poster}',`);
+    if (v.description) lines.push(`        description: "${v.description.replace(/"/g,'\\"').slice(0,200)}",`);
+    if (v.tmdbId)      lines.push(`        tmdbId: '${v.tmdbId}',`);
+    // Bunny (priority)
+    if (v.bunnyVideoId) lines.push(`        bunnyVideoId: '${v.bunnyVideoId}',`);
+    if (v.bunnyUrl)     lines.push(`        bunnyUrl: '${v.bunnyUrl}',`);
+    // Legacy sources
+    if (v.archiveId)   lines.push(`        archiveId: '${v.archiveId}',`);
+    if (v.driveId)     lines.push(`        driveId: '${v.driveId}',`);
+    if (v.catboxUrl)   lines.push(`        catboxUrl: '${v.catboxUrl}',`);
+    if (v.customUrl)   lines.push(`        customUrl: '${v.customUrl}',`);
+    if (v.type === 'tv' && v.seasons) {
+      lines.push(`        seasons: [`);
+      v.seasons.forEach(s => {
+        lines.push(`          { season: ${s.season}, episodes: [`);
+        (s.episodes||[]).forEach(ep => {
+          lines.push(`            { season: ${ep.season}, episode: ${ep.episode}, title: "${ep.title}", archiveId: '${ep.archiveId||''}' },`);
+        });
+        lines.push(`          ]},`);
+      });
+      lines.push(`        ],`);
+    }
+    lines.push(`      },`);
+    return lines.join('\n');
+  }).join('\n');
+  return `    const LOCAL_VIDEOS = [\n${entries}\n    ]; // Fèmen LOCAL_VIDEOS`;
+}
+
+function copyCode() {
+  navigator.clipboard.writeText(generateCode()).then(() => showToast('✅ Kòd kopye! Kole l nan index.html', 'ok'));
+}
+
+// ─────────────────────────────────────────────
+// PUSH
+// ─────────────────────────────────────────────
+function fillPush(title, body) {
+  document.getElementById('pushTitle').value = title;
+  document.getElementById('pushBody').value  = body;
+}
+
+async function sendPush() {
+  const btn   = document.getElementById('pushBtn');
+  const stat  = document.getElementById('pushStatus');
+  const key   = document.getElementById('pushKey').value.trim();
+  const title = document.getElementById('pushTitle').value.trim();
+  const body  = document.getElementById('pushBody').value.trim();
+  const url   = document.getElementById('pushUrl').value.trim();
+  const image = document.getElementById('pushImg').value.trim();
+  stat.style.display = 'none';
+  if (!key)   { showStatus('❌ Kle admin manke!', 'err');   return; }
+  if (!title) { showStatus('❌ Tit obligatwa!', 'err');     return; }
+  if (!body)  { showStatus('❌ Mesaj obligatwa!', 'err');   return; }
+  btn.disabled = true; btn.textContent = '⏳ Ap voye...';
+  try {
+    const payload = { title, body };
+    if (url)   payload.url   = url;
+    if (image) payload.image = image;
+    const res  = await fetch(`${settings.supabase}/functions/v1/send-push`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Erreur serveur');
+    showStatus(`✅ Voye a ${data.sent} abònen!${data.failed ? ` (${data.failed} echwe)` : ''}`, 'ok');
+  } catch(e) {
+    showStatus('❌ Erè: ' + e.message, 'err');
+  } finally {
+    btn.disabled = false; btn.textContent = '🚀 Voye a tout abònen';
+  }
+  function showStatus(msg, type) {
+    stat.style.display = 'block'; stat.textContent = msg;
+    stat.style.background = type==='ok' ? 'rgba(29,185,84,0.1)' : 'rgba(229,9,20,0.1)';
+    stat.style.color  = type==='ok' ? '#1db954' : '#ff6b6b';
+    stat.style.border = `1px solid ${type==='ok' ? 'rgba(29,185,84,0.3)' : 'rgba(229,9,20,0.3)'}`;
+    stat.style.borderRadius = '8px';
+  }
+}
+
+// ─────────────────────────────────────────────
+// SETTINGS
+// ─────────────────────────────────────────────
+function saveSettings() {
+  settings.supabase = document.getElementById('cfg-supabase').value.trim();
+  settings.site     = document.getElementById('cfg-site').value.trim();
+  localStorage.setItem('df_settings', JSON.stringify(settings));
+  showToast('✅ Paramèt sove!', 'ok');
+}
+
+function clearData() {
+  if (!confirm('Efase TOUT fim yo nan katalòg la? (Aksyon sa pa ka defèt)')) return;
+  catalog = [];
+  saveCatalog(); renderTable(); updateStats(); renderExport();
+  showToast('🗑️ Tout fim efase.', 'info');
+}
+
+// ─────────────────────────────────────────────
+// TOAST
+// ─────────────────────────────────────────────
+function showToast(msg, type='info') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  setTimeout(() => t.className = 'toast ' + type, 3500);
+}
+
+// ─────────────────────────────────────────────
+// KEYBOARD
+// ─────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+  if (e.key === 'Enter' && e.ctrlKey && document.getElementById('filmModal').classList.contains('open')) saveFilm();
+});
+document.getElementById('filmModal').addEventListener('click', e => {
+  if (e.target === document.getElementById('filmModal')) closeModal();
+});
+</script>
+</body>
+</html>
