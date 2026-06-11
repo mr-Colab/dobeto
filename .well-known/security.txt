@@ -1,0 +1,4 @@
+Contact: mailto:dobertoflix@gmail.com
+Preferred-Languages: fr, en, ht
+Canonical: https://doberto-flix.vercel.app/.well-known/security.txt
+Policy: https://doberto-flix.vercel.app
