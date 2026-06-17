@@ -4909,6 +4909,32 @@
       // 
 
       {
+        id: 'local_mandalorian_grogu',
+        title: 'The Mandalorian and Grogu',
+        type: 'movie',
+        genre: 'Action · Aventure · Science-Fiction',
+        year: '2026',
+        sourceType: 'vimeo',
+        vimeoId: '1202153871',
+        poster: 'https://files.catbox.moe/lz9kcc.jpg',
+        description: "L'Empire maléfique est tombé et les seigneurs de guerre impériaux restent dispersés dans toute la galaxie. Alors que la nouvelle République naissante travaille pour protéger tout ce que la rébellion s'est battue, ils ont fait appel à Din Djarin et à son jeune apprenti Grogu.",
+        rating: '6.8',
+      },
+
+      {
+        id: 'local_the_passenger',
+        title: 'The Passenger',
+        type: 'movie',
+        genre: 'Thriller',
+        year: '2026',
+        sourceType: 'vimeo',
+        vimeoId: '1202156923',
+        poster: 'https://files.catbox.moe/mbn3ri.jpg',
+        description: "Hassan, un chauffeur de navette somalo-américain en difficulté à l'aéroport de Minneapolis, emmène illégalement un passager nommé Lloyd à Chicago afin qu'il puisse rendre visite à sa mère mourante. En route, Hassan découvre que Lloyd porte un gilet anti-bombes et avoue avoir déclenché une bombe à l'aéroport de Minneapolis qui a tué cinq personnes. Sous la menace d'une arme, Hassan est obligé de continuer à le conduire à Chicago, coincé dans un trajet terrifiant auquel il ne peut échapper.",
+        rating: '5.6',
+      },
+
+      {
         id: 'local_deadpool_wolverine',
         title: 'Deadpool & Wolverine',
         type: 'movie',
