@@ -15,6 +15,10 @@
     {
       "source": "/robots.txt",
       "destination": "/api/robots"
+    },
+    {
+      "source": "/((?!api/|sw\\.js|manifest\\.json|assets/|.*\\.(?:js|css|png|jpg|jpeg|svg|webp|ico|json|xml|txt|woff|woff2|ttf)$).*)",
+      "destination": "/index.html"
     }
   ],
   "headers": [
