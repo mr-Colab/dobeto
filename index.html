@@ -3072,7 +3072,7 @@
       <div style="display:flex;align-items:center;gap:14px;margin-bottom:32px;">
         <button onclick="showPage('homePage')" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);color:white;padding:8px 16px;border-radius:6px;font-size:13px;cursor:pointer;"> Retour</button>
         <h1 style="font-family:'Bebas Neue',Impact,sans-serif;font-size:32px;letter-spacing:2px;color:white;">
-          👥 <span style="color:#e50914;">Community</span>
+           <span style="color:#e50914;">Community</span>
         </h1>
       </div>
 
@@ -3317,17 +3317,17 @@
         <!-- Tri -->
         <select id="dlSort" onchange="renderDownloads()"
           style="background:#1a1a1a;border:1px solid rgba(255,255,255,0.1);color:white;padding:8px 12px;border-radius:8px;font-size:12px;outline:none;cursor:pointer;font-family:'DM Sans',sans-serif;">
-          <option value="date_desc">🆕 Plus récents</option>
-          <option value="date_asc">📅 Plus anciens</option>
-          <option value="title_asc">🔤 A → Z</option>
-          <option value="title_desc">🔤 Z → A</option>
-          <option value="year_desc">📆 Année ↓</option>
+          <option value="date_desc"> Plus récents</option>
+          <option value="date_asc"> Plus anciens</option>
+          <option value="title_asc"> A → Z</option>
+          <option value="title_desc"> Z → A</option>
+          <option value="year_desc"> Année ↓</option>
         </select>
         <!-- Efase tout -->
         <button id="dlClearBtn" onclick="dlClearAll()"
           style="background:rgba(229,9,20,0.08);border:1px solid rgba(229,9,20,0.2);color:#e50914;padding:8px 14px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;transition:all 0.2s;"
           onmouseover="this.style.background='rgba(229,9,20,0.18)'" onmouseout="this.style.background='rgba(229,9,20,0.08)'">
-          🗑 Tout effacer
+           Tout effacer
         </button>
       </div>
 
@@ -3339,7 +3339,7 @@
         <button id="dlExploreBtn" onclick="showPage('homePage')"
           style="background:#00c864;color:black;padding:12px 28px;border:none;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer;transition:all 0.2s;"
           onmouseover="this.style.background='#00e070'" onmouseout="this.style.background='#00c864'">
-          🎬 Explorer les films
+           Explorer les films
         </button>
       </div>
 
@@ -3485,7 +3485,7 @@
       <span class="auth-logo">DOBERTO-FLIX</span>
       <h2>Connexion</h2>
       <p class="auth-subtitle">Bon retour parmi nous</p>
-      <div class="success-msg" id="loginSuccess">✅ Connexion réussie! Bienvenue!</div>
+      <div class="success-msg" id="loginSuccess"> Connexion réussie! Bienvenue!</div>
       <div class="error-msg" id="loginError">⚠ Email ou mot de passe incorrect.</div>
       <form id="loginForm" onsubmit="handleLogin(event)">
         <div class="form-group">
@@ -3558,7 +3558,7 @@
       <div class="content-section">
         <div class="section-header">
           <div class="section-title">
-            🎬 <span class="accent">DOBERTO</span> EXCLUSIVE
+             <span class="accent">DOBERTO</span> EXCLUSIVE
             <span style="background:linear-gradient(135deg,#e50914,#ff4444);color:white;font-size:9px;padding:2px 8px;border-radius:3px;font-family:'DM Sans',sans-serif;font-weight:700;letter-spacing:1.5px">✦ DISPO</span>
           </div>
           <button class="section-more" onclick="showAllOriginals()">Voir plus →</button>
@@ -3606,7 +3606,7 @@
     <div class="content-section" id="homeWWESection" style="padding-top:8px;padding-bottom:8px">
       <div class="section-header" style="margin-bottom:10px">
         <div class="section-title" style="font-size:14px">
-          🤼 Netflix <span class="accent">WWE Live & Replay</span>
+           Netflix <span class="accent">WWE Live & Replay</span>
         </div>
         <button class="section-more" onclick="showMorePage('homeWWERow','WWE Live & Replay', async(p)=>(await tmdb('/search/tv','&query=WWE&page='+p)).results.map(m=>createMovieCard(m,'tv')).join(''))">Voir tout →</button>
       </div>
@@ -3645,7 +3645,7 @@
     <!-- FHF Trending / Populaire -->
     <div class="content-section" id="fhfTrendingSection">
       <div class="section-header">
-        <div class="section-title">🔥 Tendances <span class="accent">FHF</span></div>
+        <div class="section-title"> Tendances <span class="accent">FHF</span></div>
         <button class="section-more" onclick="loadFhfTrendingMore()">Voir plus →</button>
       </div>
       <div class="movies-row" id="fhfTrendingRow"></div>
@@ -3700,7 +3700,7 @@
       <script src="https://www.highperformanceformat.com/367bf7c13221e222b7d67695c41adc59/invoke.js"></script>
     </div>
 
-    <!-- 🎌 Anime [English Dubbed] -->
+    <!--  Anime [English Dubbed] -->
     <div class="content-section" id="animeDubbedSection">
       <div class="section-header">
         <div class="section-title">Anime<span class="accent">[English Dubbed]</span>
@@ -3711,7 +3711,7 @@
       <div class="movies-row" id="animeDubbedRow"></div>
     </div>
 
-    <!-- 🎌 Anime Populaires -->
+    <!--  Anime Populaires -->
     <div class="content-section" id="animeSection">
       <div class="section-header">
         <div class="section-title">Anime <span class="accent">Populaires</span></div>
@@ -3720,7 +3720,7 @@
       <div class="movies-row" id="animeRow"></div>
     </div>
 
-    <!-- 💕 Romance -->
+    <!--  Romance -->
     <div class="content-section" id="romanceSection">
       <div class="section-header">
         <div class="section-title"><span class="accent">Romance</span></div>
@@ -3729,7 +3729,7 @@
       <div class="movies-row" id="romanceRow"></div>
     </div>
 
-    <!-- 🇰🇷 K-Drama -->
+    <!--  K-Drama -->
     <div class="content-section" id="kDramaSection">
       <div class="section-header">
         <div class="section-title">K-<span class="accent">Drama</span></div>
@@ -3738,7 +3738,7 @@
       <div class="movies-row" id="kDramaRow"></div>
     </div>
 
-    <!-- 🇨🇳 C-Drama -->
+    <!--  C-Drama -->
     <div class="content-section" id="cDramaSection">
       <div class="section-header">
         <div class="section-title">C-<span class="accent">Drama</span></div>
@@ -3756,7 +3756,7 @@
       <div class="movies-row" id="fightersRow"></div>
     </div>
 
-    <!-- 🔥 Séries Courtes -->
+    <!--  Séries Courtes -->
     <div class="content-section" id="shortSeriesSection">
       <div class="section-header">
         <div class="section-title">Séries <span class="accent">Courtes</span></div>
@@ -3801,7 +3801,7 @@
       <div class="movies-row" id="combatShortsRow"></div>
     </div>
 
-    <!-- 🔥 Hot Short TV -->
+    <!--  Hot Short TV -->
     <div class="content-section" id="hotShortTVSection">
       <div class="section-header">
         <div class="section-title">Hot Short <span class="accent">TV</span>
@@ -3812,7 +3812,7 @@
       <div class="movies-row" id="hotShortTVRow"></div>
     </div>
 
-    <!-- 🧙 Fantasy World -->
+    <!--  Fantasy World -->
     <div class="content-section" id="fantasyWorldSection">
       <div class="section-header">
         <div class="section-title">Fantasy <span class="accent">World</span>
@@ -3834,7 +3834,7 @@
       <div class="movies-row" id="liveActionFantasyRow"></div>
     </div>
 
-    <!-- 🧟 Zombies Attacking! -->
+    <!--  Zombies Attacking! -->
     <div class="content-section" id="zombiesSection">
       <div class="section-header">
         <div class="section-title">Zombies <span class="accent">Attacking!</span>
@@ -3845,7 +3845,7 @@
       <div class="movies-row" id="zombiesRow"></div>
     </div>
 
-    <!-- 🚀 Marvel Movies -->
+    <!--  Marvel Movies -->
     <div class="content-section" id="marvelSection">
       <div class="section-header">
         <div class="section-title">Marvel <span class="accent">Movies</span>
@@ -3856,7 +3856,7 @@
       <div class="movies-row" id="marvelRow"></div>
     </div>
 
-    <!-- 🦇 DC Movies -->
+    <!--  DC Movies -->
     <div class="content-section" id="dcSection">
       <div class="section-header">
         <div class="section-title">DC <span class="accent">Movies</span>
@@ -3867,7 +3867,7 @@
       <div class="movies-row" id="dcRow"></div>
     </div>
 
-    <!-- 🧭 Adventure -->
+    <!--  Adventure -->
     <div class="content-section" id="adventureSection">
       <div class="section-header">
         <div class="section-title"><span class="accent">Adventure</span></div>
@@ -3876,7 +3876,7 @@
       <div class="movies-row" id="adventureRow"></div>
     </div>
 
-    <!-- 🗡 Epic Fantasy -->
+    <!-- Epic Fantasy -->
     <div class="content-section" id="epicFantasySection">
       <div class="section-header">
         <div class="section-title">Epic <span class="accent">Fantasy</span>
@@ -3887,7 +3887,7 @@
       <div class="movies-row" id="epicFantasyRow"></div>
     </div>
 
-    <!-- 🎄 Highest-Grossing Christmas Films -->
+    <!--  Highest-Grossing Christmas Films -->
     <div class="content-section" id="christmasSection">
       <div class="section-header">
         <div class="section-title">Highest-grossing <span class="accent">Christmas films</span></div>
@@ -4386,7 +4386,7 @@
           <button onclick="activateKidsMode()"
             style="flex:1;min-width:140px;background:rgba(0,180,216,0.1);border:1px solid rgba(0,180,216,0.25);color:#00b4d8;padding:10px 16px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;transition:all 0.2s;"
             onmouseover="this.style.background='rgba(0,180,216,0.18)'" onmouseout="this.style.background='rgba(0,180,216,0.1)'">
-            🧒 Mode Enfants
+             Mode Enfants
           </button>
         </div>
       </div>
