@@ -1,0 +1,21 @@
+User-agent: *
+Allow: /
+
+# Bloke paj ki pa gen valè SEO
+Disallow: /api/
+Disallow: /*?preview=1
+Disallow: /*?vip_success=1
+Disallow: /*?q=
+Disallow: /*?genre=
+Disallow: /*?country=
+
+# Pèmèt crawl paj fim ak seri (paj ki gen valè SEO)
+Allow: /*?movie=
+Allow: /*?show=
+Allow: /*?type=
+
+# Sitemap
+Sitemap: https://dobertoflix.com/api/sitemap.xml
+
+# Vitès crawl (pa surchaje sèvè a)
+Crawl-delay: 2
