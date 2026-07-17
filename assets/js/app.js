@@ -584,6 +584,23 @@
         const top10Html = topResults.slice(0,10).map((m,i) => createTop10Card(m,i,'movie')).join('');
         setTimeout(() => revealSection('top10Movies', top10Html), 450);
 
+      } catch(err) {
+        console.error('TMDB Error (premye chajman):', err);
+        DEMO_MODE = true;
+        hideSplash(); // Asire splash pa rete bloke si TMDB echwe
+        // Fallback konplè nan done statik pou seksyon prensipal yo
+        revealSection('popularMovies', DEMO_MOVIES.map(m => createMovieCard(m,'movie')).join(''));
+        revealSection('trendingSeries', DEMO_SERIES.map(m => createMovieCard(m,'tv')).join(''));
+        revealSection('top10Movies', DEMO_MOVIES.slice(0,8).map((m,i) => createTop10Card(m,i,'movie')).join(''));
+        revealSection('newMovies', [...DEMO_MOVIES].reverse().map(m => createMovieCard(m,'movie')).join(''));
+        renderLocalVideos();
+      }
+
+      // ── Tout lòt seksyon yo toujou chaje, kèlkeswa si premye rekèt la reyisi oswa echwe ──
+      // (chak fonksyon sa yo gen pwòp fallback demo pa yo si TMDB echwe)
+      try {
+        // Chaje vrè istwa gade itilizatè a
+        setTimeout(() => loadContinueWatchingSection(), 100);
         // Chaje Black Shows
         setTimeout(() => initBlackShowsSection(), 380);
         // Chaje Top 2024
@@ -634,23 +651,11 @@
         setTimeout(() => initSexLoveCrimeSection(), 3500);
         // Chaje Lurking Monsters
         setTimeout(() => initLurkingMonstersSection(), 3650);
-
-        // Chaje vrè istwa gade itilizatè a
-        setTimeout(() => loadContinueWatchingSection(), 100);
-
-      } catch(err) {
-        console.error('TMDB Error:', err);
-        _moviesLoading = false; // reset pou kite rechaje si nesesè
-        DEMO_MODE = true;
-        hideSplash(); // Asire splash pa rete bloke si TMDB echwe
-        // Fallback konplè nan done statik si API echwe
-        revealSection('popularMovies', DEMO_MOVIES.map(m => createMovieCard(m,'movie')).join(''));
-        revealSection('trendingSeries', DEMO_SERIES.map(m => createMovieCard(m,'tv')).join(''));
-        revealSection('top10Movies', DEMO_MOVIES.slice(0,8).map((m,i) => createTop10Card(m,i,'movie')).join(''));
-        revealSection('newMovies', [...DEMO_MOVIES].reverse().map(m => createMovieCard(m,'movie')).join(''));
-        revealSection('continueWatching', DEMO_MOVIES.slice(0,4).map(m => createProgressCard(m,'movie')).join(''));
-        renderLocalVideos();
+      } catch(err2) {
+        console.error('Erè chajman seksyon segondè:', err2);
       }
+
+      _moviesLoading = false; // reset pou kite rechaje si nesesè
     }
 
     // ─── FHF TRENDING ROW ───
