@@ -74,9 +74,6 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <!-- Social Bar Ad -->
-  <script src="https://pl29757594.effectivecpmnetwork.com/05/9d/62/059d62168460be21e5412f3e5efa75e1.js"></script>
-
   <link rel="manifest" href="manifest.json">
 
   <!-- Vercel Analytics -->
@@ -2980,39 +2977,6 @@
       </div>
     </div>
 
-    <!-- ===== PUB OVERLAY ===== -->
-    <!-- ===== PUB ANVAN VIDEO (Adsterra) ===== -->
-    <div id="adOverlay" style="display:none;position:fixed;inset:0;z-index:999998;
-      background:rgba(0,0,0,0.97);flex-direction:column;align-items:center;justify-content:center;
-      text-align:center;padding:20px;box-sizing:border-box;overflow-y:auto;">
-      <div style="position:absolute;top:14px;left:50%;transform:translateX(-50%);
-        font-size:10px;letter-spacing:2px;color:#555;text-transform:uppercase;">Publicité</div>
-
-      <!-- Adsterra banner zone pre-video -->
-      <div style="max-width:340px;width:100%;background:#111;border:1px solid rgba(255,255,255,0.08);
-        border-radius:16px;overflow:hidden;padding:22px 20px;margin-top:24px;">
-        <div id="adsterraBannerPre" style="min-height:120px;display:flex;align-items:center;justify-content:center;"></div>
-      </div>
-
-      <!-- Konte + bouton fermer -->
-      <div style="margin-top:14px;display:flex;flex-direction:column;align-items:center;gap:10px;">
-        <div id="adCountdown" style="font-size:13px;color:#555;">
-          Ferme dans <span id="adSecs" style="color:#aaa;font-weight:700;">8</span>s
-        </div>
-        <button id="adSkipBtn" onclick="closeAdOverlay()" style="display:none;background:#e50914;border:none;
-          color:white;padding:9px 24px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">
-          Fermer ✕ et regarder
-        </button>
-        <div style="background:rgba(245,197,24,0.08);border:1px solid rgba(245,197,24,0.2);
-          border-radius:10px;padding:10px 18px;max-width:300px;">
-          <div style="color:#f5c518;font-size:11px;font-weight:700;margin-bottom:4px;">Sans publicité</div>
-          <button onclick="closeAdOverlay();openVipModal()" style="background:linear-gradient(135deg,#f5c518,#ff9500);
-            color:#000;border:none;padding:7px 18px;border-radius:7px;font-weight:800;font-size:12px;cursor:pointer;">
-            Devni VIP — $5/mois
-          </button>
-        </div>
-      </div>
-    </div>
     <!-- Contrôles bas -->
     <div id="playerControls" style="padding:12px 20px;background:rgba(0,0,0,0.8);
       display:none;align-items:center;gap:16px">
@@ -3046,10 +3010,6 @@
         </button>
       </div>
       <div id="watchlistGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px"></div>
-
-      <!-- Adsterra 468x60 — anba watchlist -->
-      <div class="ad-lazy-slot" style="display:flex;justify-content:center;align-items:center;padding:20px 0;overflow:hidden;min-height:60px;"
-        data-ad-key="335c3e1a4331bbe2b2806ebfc6e8bded" data-ad-h="60" data-ad-w="468"></div>
     </div>
   </div>
   </div>
@@ -3511,12 +3471,6 @@
   <!-- ============================================================ -->
   <div id="homePage" class="page active">
 
-    <!-- Ad Banner 320x50 — anwo paj dakèy -->
-    <div style="display:flex;justify-content:center;align-items:center;padding:8px 0;overflow:hidden;min-height:58px;">
-      <script>atOptions={'key':'367bf7c13221e222b7d67695c41adc59','format':'iframe','height':50,'width':320,'params':{}};</script>
-      <script src="https://www.highperformanceformat.com/367bf7c13221e222b7d67695c41adc59/invoke.js"></script>
-    </div>
-
     <!-- Hero -->
     <div class="hero">
       <div class="hero-bg" id="heroBg" style="transition:opacity 0.5s"></div>
@@ -3535,7 +3489,7 @@
         </div>
         <p id="heroDesc">Les meilleures productions exclusives, disponibles uniquement sur DOBERTO-FLIX.</p>
         <div class="hero-buttons">
-          <button class="btn-play" id="heroWatchBtn" onclick="window.open('https://www.effectivecpmnetwork.com/z71sxr0k5?key=157e7f81287e757ecf6b58437128a822','_blank')">▶ Play Now</button>
+          <button class="btn-play" id="heroWatchBtn">▶ Play Now</button>
           <button class="btn-info" id="heroInfoBtn">ⓘ Details</button>
         </div>
         <!-- Pwen indikatè slideshow -->
@@ -3572,10 +3526,6 @@
       <button class="tab-btn"        data-tab="Francais" onclick="activateTab(this)">Fran&ccedil;ais</button>
       <button class="tab-btn"        data-tab="Top 10"   onclick="activateTab(this)">Top 10</button>
     </div>
-
-    <!-- Adsterra 300x250 — apre tabs, anvan Sports -->
-    <div class="ad-lazy-slot" style="display:flex;justify-content:center;align-items:center;padding:12px 20px;overflow:hidden;min-height:250px;"
-      data-ad-key="2b5f268221a2c769819e32b601b4cdfd" data-ad-h="250" data-ad-w="300"></div>
 
     <!--  LIVE SPORTS WIDGET  -->
     <div class="content-section" id="homeSportsSection" style="padding-top:8px;padding-bottom:8px">
@@ -3667,10 +3617,6 @@
       <div class="movies-row" id="blackShowsRow"></div>
     </div>
 
-    <!-- Adsterra Banner 728x90 — après Black Shows (lazy) -->
-    <div class="ad-lazy-slot" style="display:flex;justify-content:center;align-items:center;padding:16px 20px;overflow:hidden;min-height:90px;"
-      data-ad-key="604e77094120ae548c1a7443107e664a" data-ad-h="90" data-ad-w="728"></div>
-
     <!--  Top des meilleurs films de 2024 -->
     <div class="content-section" id="top2024Section">
       <div class="section-header">
@@ -3678,15 +3624,6 @@
         <button class="section-more" onclick="showMorePage('top2024Row','Top 2024', async(p)=>(await tmdb('/discover/movie','&primary_release_year=2024&sort_by=vote_average.desc&vote_count.gte=100&page='+p)).results.map(m=>createMovieCard(m,'movie')).join(''))">Voir tout →</button>
       </div>
       <div class="movies-row" id="top2024Row"></div>
-    </div>
-
-    <!-- Adsterra Banner 300x250 — après Top 2024 (lazy) -->
-    <div class="ad-lazy-slot" style="display:flex;justify-content:center;align-items:center;padding:16px 20px;overflow:hidden;min-height:250px;"
-      data-ad-key="ae1ca4ac6b348f28ca16f5c3bf63f254" data-ad-h="250" data-ad-w="300"></div>
-    <!-- Ad Banner 320x50 — anba lis fim -->
-    <div style="display:flex;justify-content:center;align-items:center;padding:8px 0;overflow:hidden;min-height:58px;">
-      <script>atOptions={'key':'367bf7c13221e222b7d67695c41adc59','format':'iframe','height':50,'width':320,'params':{}};</script>
-      <script src="https://www.highperformanceformat.com/367bf7c13221e222b7d67695c41adc59/invoke.js"></script>
     </div>
 
     <!-- Anime [English Dubbed] -->
@@ -3951,34 +3888,6 @@
 
       </div>
 
-      <!-- Adsterra Banner 728x90 -->
-      <div style="display:flex;justify-content:center;margin-bottom:20px;overflow:hidden;">
-        <script>
-          atOptions = {
-            'key' : '604e77094120ae548c1a7443107e664a',
-            'format' : 'iframe',
-            'height' : 90,
-            'width' : 728,
-            'params' : {}
-          };
-        </script>
-        <script src="https://www.highperformanceformat.com/604e77094120ae548c1a7443107e664a/invoke.js"></script>
-      </div>
-
-      <!-- Adsterra Banner 300x250 -->
-      <div style="display:flex;justify-content:center;margin-bottom:28px;">
-        <script>
-          atOptions = {
-            'key' : 'ae1ca4ac6b348f28ca16f5c3bf63f254',
-            'format' : 'iframe',
-            'height' : 250,
-            'width' : 300,
-            'params' : {}
-          };
-        </script>
-        <script src="https://www.highperformanceformat.com/ae1ca4ac6b348f28ca16f5c3bf63f254/invoke.js"></script>
-      </div>
-
       <!-- Publicité Contact -->
       <div style="background:#111;border:1px solid rgba(255,255,255,0.07);border-radius:12px;padding:20px;margin-bottom:48px;display:flex;align-items:center;gap:16px;">
         <div style="width:40px;height:40px;border-radius:10px;background:rgba(229,9,20,0.12);border:1px solid rgba(229,9,20,0.2);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;"></div>
@@ -4162,10 +4071,6 @@
     <div style="padding:20px;">
       <div id="dramaPageGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px;"></div>
 
-      <!-- Adsterra 160x300 — apre griy drama -->
-      <div class="ad-lazy-slot" style="display:flex;justify-content:center;align-items:center;padding:16px 0;overflow:hidden;min-height:300px;"
-        data-ad-key="052879ddbb244d08e53d79d3495550aa" data-ad-h="300" data-ad-w="160"></div>
-
       <div style="text-align:center;margin-top:24px;">
         <button id="dramaLoadMoreBtn" onclick="dramaPageLoadMore()" style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.15);color:white;padding:12px 36px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;transition:all 0.2s;"
           onmouseover="this.style.background='rgba(229,9,20,0.2)';this.style.borderColor='#e50914'"
@@ -4181,10 +4086,6 @@
 
   <!-- Footer -->
     <footer class="footer">
-
-      <!-- Adsterra 160x600 — anwo footer -->
-      <div class="ad-lazy-slot" style="display:flex;justify-content:center;align-items:center;padding:16px 20px;overflow:hidden;min-height:600px;"
-        data-ad-key="148e123f5b97b157923050b0e7672cef" data-ad-h="600" data-ad-w="160"></div>
 
       <!--  NEWSLETTER BANNER  -->
       <div id="newsletterBanner" style="background:linear-gradient(135deg,#1a0008,#0d0d0d);border-top:1px solid rgba(229,9,20,0.15);border-bottom:1px solid rgba(229,9,20,0.15);padding:28px 20px;text-align:center;">
@@ -5513,131 +5414,14 @@
 
   </script>
 
-  <!-- ===== SISTÈM PIBLISITÉ NAN VIDÉO ===== -->
-  <!-- ===== PUB PANDAN VIDEO (Adsterra) ===== -->
-  <div id="videoAdOverlay" style="display:none;position:fixed;inset:0;z-index:99000;background:rgba(0,0,0,0.96);
-    align-items:center;justify-content:center;flex-direction:column;padding:24px;text-align:center;">
-    <!-- Barre countdown anlè -->
-    <div style="position:absolute;top:0;left:0;right:0;height:4px;background:rgba(255,255,255,0.1);">
-      <div id="adCountdownBar" style="height:100%;background:#e50914;width:100%;transition:width 1s linear;"></div>
-    </div>
-    <div style="background:rgba(229,9,20,0.15);border:1px solid rgba(229,9,20,0.4);border-radius:20px;
-      padding:5px 16px;font-size:11px;color:#e50914;font-weight:700;letter-spacing:2px;
-      text-transform:uppercase;margin-bottom:20px;">Publicité</div>
-    <!-- Adsterra banner zone pandan video -->
-    <div id="adsterraBannerVideo" style="max-width:420px;width:100%;min-height:120px;
-      display:flex;align-items:center;justify-content:center;
-      background:#111;border-radius:12px;padding:16px;margin-bottom:16px;"></div>
-    <!-- Ad Banner 320x50 — anba player video -->
-    <div style="display:flex;justify-content:center;align-items:center;margin-bottom:12px;overflow:hidden;">
-      <script>atOptions={'key':'367bf7c13221e222b7d67695c41adc59','format':'iframe','height':50,'width':320,'params':{}};</script>
-      <script src="https://www.highperformanceformat.com/367bf7c13221e222b7d67695c41adc59/invoke.js"></script>
-    </div>
-    <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
-      <div id="adTimerText" style="color:rgba(255,255,255,0.4);font-size:13px;">
-        Publicité se ferme dans <span id="adSeconds" style="color:white;font-weight:700;">15</span>s
-      </div>
-      <div style="background:rgba(245,197,24,0.08);border:1px solid rgba(245,197,24,0.2);
-        border-radius:10px;padding:10px 18px;max-width:320px;">
-        <div style="color:#f5c518;font-size:11px;font-weight:700;margin-bottom:4px;">Evite tout publicité</div>
-        <button onclick="closeVideoAd();openVipModal()" style="background:linear-gradient(135deg,#f5c518,#ff9500);
-          color:#000;border:none;padding:7px 18px;border-radius:7px;font-weight:800;font-size:12px;cursor:pointer;">
-          Devni VIP — $5/mois
-        </button>
-      </div>
-      <button id="adCloseBtn" onclick="closeVideoAd()" style="display:none;background:rgba(255,255,255,0.08);
-        border:1px solid rgba(255,255,255,0.15);color:rgba(255,255,255,0.7);
-        padding:9px 24px;border-radius:8px;font-size:13px;cursor:pointer;">
-        ✕ Fermer la pub et continuer
-      </button>
-    </div>
-  </div>
-
   <script>
-  // ===== SISTÈM PUB ADSTERRA SÈLMAN =====
-  var _adInterval30=null, _adCountdownInterval=null;
-  var AD_DURATION = 15;
-
-  function _injectAdsterraNative(containerId) {
-    var el = document.getElementById(containerId);
-    if (!el || el.dataset.adLoaded) return;
-    el.dataset.adLoaded = '1';
-    el.innerHTML = '';
-    // Script
-    var s = document.createElement('script');
-    s.async = true;
-    s.setAttribute('data-cfasync','false');
-    s.src = 'https://pl29609690.effectivecpmnetwork.com/4affdf88e9fe12ed8698725433d1dcaf/invoke.js';
-    el.appendChild(s);
-    // Container div
-    var d = document.createElement('div');
-    d.id = 'container-4affdf88e9fe12ed8698725433d1dcaf';
-    el.appendChild(d);
-  }
-
-  function showVideoAd() {
-    if (isVIP()) return;
-    var vm = document.getElementById('videoModal');
-    if (!vm || vm.style.display === 'none') return;
-    var overlay = document.getElementById('videoAdOverlay');
-    overlay.style.display = 'flex';
-    _injectAdsterraNative('adsterraBannerVideo');
-    var secs = AD_DURATION;
-    document.getElementById('adSeconds').textContent = secs;
-    document.getElementById('adCloseBtn').style.display = 'none';
-    document.getElementById('adTimerText').style.display = 'block';
-    var bar = document.getElementById('adCountdownBar');
-    bar.style.transition = 'none'; bar.style.width = '100%';
-    setTimeout(function(){ bar.style.transition = 'width '+AD_DURATION+'s linear'; bar.style.width = '0%'; }, 50);
-    clearInterval(_adCountdownInterval);
-    _adCountdownInterval = setInterval(function(){
-      secs--;
-      var el = document.getElementById('adSeconds');
-      if (el) el.textContent = secs;
-      if (secs <= 0) {
-        clearInterval(_adCountdownInterval);
-        var cb = document.getElementById('adCloseBtn'); if (cb) cb.style.display = 'block';
-        var tt = document.getElementById('adTimerText'); if (tt) tt.style.display = 'none';
-      }
-    }, 1000);
-  }
-
-  function closeVideoAd() {
-    document.getElementById('videoAdOverlay').style.display = 'none';
-    clearInterval(_adCountdownInterval);
-    // Reset flag la pou pub la ka enjekte FRESH pwochen fwa (san sa, li pa parèt ankò)
-    var vAd = document.getElementById('adsterraBannerVideo');
-    if (vAd) { delete vAd.dataset.adLoaded; vAd.innerHTML = ''; }
-  }
-  function startVideoAdSchedule() {
-    // Pub pandan video dezaktive
-  }
-  function stopVideoAdSchedule() {
-    clearInterval(_adInterval30);
-    clearInterval(_adCountdownInterval);
-  }
-
   window.addEventListener('load', function(){
     // Detekte si sit la louvri nan APK Android
     if (navigator.userAgent.indexOf('DobertoFlixApp') !== -1) {
       document.body.classList.add('apk-mode');
     }
-    _injectAdsterraNative('adsterraBannerPre');
-    ['playWithFallback','playGoogleDrive','playEmbed','playVidsrcEp'].forEach(function(fn){
-      var orig = window[fn];
-      if (orig && !orig._adPatched) {
-        window[fn] = function(){ stopVideoAdSchedule(); orig.apply(this, arguments); startVideoAdSchedule(); };
-        window[fn]._adPatched = true;
-      }
-    });
-    var origClose = window.closePlayer;
-    if (origClose && !origClose._adPatched) {
-      window.closePlayer = function(){ stopVideoAdSchedule(); origClose.apply(this, arguments); };
-      window.closePlayer._adPatched = true;
-    }
   });
   </script>
-  <!-- ===== FIN SISTÈM PUB ADSTERRA ===== -->
 
   <script>
   // ===== SUBTITLE SYSTEM (OpenSubtitles via Vercel proxy) =====
@@ -8190,34 +7974,6 @@ function _renderHaitiGrid(videos) {
   }
   </script>
 
-  <!--  ADSTERRA ADS  -->
-  <script>
-    // Popunder scripts retire - yo te koz redirection
-
-    function loadAdSlot(slot) {
-      var key = slot.dataset.adKey;
-      var h = parseInt(slot.dataset.adH, 10);
-      var w = parseInt(slot.dataset.adW, 10);
-      var s1 = document.createElement('script');
-      s1.text = "atOptions = {'key':'" + key + "','format':'iframe','height':" + h + ",'width':" + w + ",'params':{}};";
-      var s2 = document.createElement('script');
-      s2.src = 'https://www.highperformanceformat.com/' + key + '/invoke.js';
-      slot.appendChild(s1);
-      slot.appendChild(s2);
-    }
-    var adObserver = new IntersectionObserver(function(entries, obs) {
-      entries.forEach(function(entry) {
-        if (entry.isIntersecting) {
-          loadAdSlot(entry.target);
-          obs.unobserve(entry.target);
-        }
-      });
-    }, { rootMargin: '200px 0px' });
-    document.querySelectorAll('.ad-lazy-slot').forEach(function(slot) {
-      adObserver.observe(slot);
-    });
-  </script>
-
   <script>
   // ===== FIX: blokaj defile apre yon klik sou pub (Adsterra) ki louvri yon nouvo tab =====
   // Lè yon pub redirije itilizatè a sou yon lòt onglet, kèk fwa yon overlay/iframe
@@ -8266,11 +8022,6 @@ function _renderHaitiGrid(videos) {
   });
   </script>
 
-  <!-- Native Banner Ad -->
-  <div style="width:100%;text-align:center;margin-top:8px;">
-    <script async="async" data-cfasync="false" src="https://pl29757595.effectivecpmnetwork.com/db1bc60d63419c19396f88bc6ef3bbda/invoke.js"></script>
-    <div id="container-db1bc60d63419c19396f88bc6ef3bbda"></div>
-  </div>
 
 </body>
 
