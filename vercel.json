@@ -1,18 +1,4 @@
 {
-  "redirects": [
-    {
-      "source": "/((?!maintenance\\.html|api/|sw\\.js|manifest\\.json|assets/|favicon|icon-|.*\\.(?:js|css|png|jpg|jpeg|svg|webp|ico|json|xml|txt|woff|woff2|ttf)$).*)",
-      "missing": [
-        {
-          "type": "query",
-          "key": "preview",
-          "value": "1"
-        }
-      ],
-      "destination": "/maintenance.html",
-      "permanent": false
-    }
-  ],
   "rewrites": [
     {
       "source": "/api/payment-webhook",
