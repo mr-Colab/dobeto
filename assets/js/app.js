@@ -5517,6 +5517,29 @@
     };
 
     // -- VidSrc Series Selector: chèche sezon/episod TMDB epi jwè via VidSrc --
+    var _vsSeasonsData = null, _vsTmdbId = null, _vsTitle = null;
+
+    function _renderVsSeasonEps(idx) {
+      if (!_vsSeasonsData || !_vsSeasonsData[idx]) return;
+      document.querySelectorAll('.vs-season-tab').forEach(function(btn) {
+        var active = parseInt(btn.dataset.idx, 10) === idx;
+        btn.style.background = active ? '#e50914' : 'rgba(255,255,255,0.08)';
+        btn.style.color = active ? '#fff' : 'rgba(255,255,255,0.5)';
+      });
+      var s = _vsSeasonsData[idx];
+      var html = '';
+      for (var ep = 1; ep <= s.episode_count; ep++) {
+        html += '<div onclick="_playVidSrcEpisode(' + _vsTmdbId + ',' + s.season_number + ',' + ep + ',\'' + _vsTitle.replace(/'/g,"\\'") + '\')" '
+          + 'style="display:flex;align-items:center;gap:14px;background:#141414;border-radius:10px;padding:12px 14px;cursor:pointer;margin-bottom:10px;transition:background 0.2s;" '
+          + 'onmouseover="this.style.background=\'#1e1e1e\'" onmouseout="this.style.background=\'#141414\'">'
+          + '<div style="width:40px;height:40px;background:#e50914;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff;font-weight:800;font-size:14px;">' + ep + '</div>'
+          + '<div style="flex:1;min-width:0;"><div style="color:#fff;font-weight:600;font-size:14px;">Episode ' + ep + '</div><div style="color:rgba(255,255,255,0.4);font-size:12px;margin-top:2px;">Saison ' + s.season_number + '</div></div>'
+          + '<span style="color:#e50914;font-size:18px;flex-shrink:0;">▶</span></div>';
+      }
+      var cont = document.getElementById('vsSeasonEpContainer');
+      if (cont) cont.innerHTML = html;
+    }
+
     async function _openVidSrcSeriesSelector(tmdbId, title, posterPath, year, rating) {
       // ── Limit 5 gratis, apre sa VIP (seri a konte kòm 1 sèl inite) ──
       if (!_checkFreeLimitGate('series_' + tmdbId)) return;
@@ -5538,6 +5561,7 @@
         + '<div style="font-size:12px;color:#888;margin-top:4px;">' + (year||'') + '</div></div>'
         + '<button onclick="document.getElementById(\'vidsrcSeriesModal\').remove()" style="margin-left:auto;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);color:white;width:32px;height:32px;border-radius:50%;font-size:16px;cursor:pointer;flex-shrink:0;">✕</button>'
         + '</div>'
+        + '<div id="vsSeasonTabs" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:14px;margin-bottom:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;"></div>'
         + '<div id="vsSeasonEpContainer" style="color:#aaa;text-align:center;padding:20px;">Chajman...</div>'
         + '</div>';
 
@@ -5548,22 +5572,19 @@
         var seasons = (data.seasons||[]).filter(function(s){ return s.season_number > 0; });
         if (!seasons.length) { modal.remove(); return; }
 
-        var html = '';
-        for (var si=0; si<seasons.length; si++) {
-          var s = seasons[si];
-          html += '<div style="margin-bottom:16px;">'
-            + '<div style="font-size:13px;font-weight:700;color:#e50914;margin-bottom:8px;">Sezon ' + s.season_number + '</div>'
-            + '<div style="display:flex;flex-wrap:wrap;gap:8px;">';
-          for (var ep=1; ep<=s.episode_count; ep++) {
-            var sn = s.season_number, epn = ep;
-            html += '<button onclick="_playVidSrcEpisode(' + tmdbId + ',' + sn + ',' + epn + ',\'' + title.replace(/'/g,"\\'") + '\')" '
-              + 'style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);color:white;padding:6px 10px;border-radius:6px;font-size:12px;cursor:pointer;font-weight:600;">EP ' + ep + '</button>';
-          }
-          html += '</div></div>';
-        }
+        _vsSeasonsData = seasons;
+        _vsTmdbId = tmdbId;
+        _vsTitle = title;
 
-        var cont = document.getElementById('vsSeasonEpContainer');
-        if (cont) cont.innerHTML = html;
+        var tabsHtml = seasons.map(function(s, idx) {
+          return '<button class="vs-season-tab" data-idx="' + idx + '" onclick="_renderVsSeasonEps(' + idx + ')" '
+            + 'style="background:' + (idx===0?'#e50914':'rgba(255,255,255,0.08)') + ';color:' + (idx===0?'#fff':'rgba(255,255,255,0.5)') + ';border:none;border-radius:20px;padding:8px 20px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:background 0.2s,color 0.2s;">'
+            + 'Sezon ' + s.season_number + '</button>';
+        }).join('');
+        var tabsEl = document.getElementById('vsSeasonTabs');
+        if (tabsEl) tabsEl.innerHTML = tabsHtml;
+
+        _renderVsSeasonEps(0);
       } catch(e) {
         var cont = document.getElementById('vsSeasonEpContainer');
         if (cont) cont.innerHTML = '<p style="color:#666;">Erè chajman sezon yo.</p>';
