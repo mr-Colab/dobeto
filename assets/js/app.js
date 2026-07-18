@@ -6077,6 +6077,19 @@
       }
     }
 
+    // ── Dènye kouch: si yon bagay eseye kite sit la pandan pleyè a louvri, mande konfimasyon ──
+    window.addEventListener('beforeunload', function(e) {
+      try {
+        const vidModal = document.getElementById('videoModal');
+        const visible = vidModal && vidModal.style.display !== 'none' && vidModal.style.display !== '';
+        if (visible) {
+          e.preventDefault();
+          e.returnValue = '';
+          return '';
+        }
+      } catch(err) {}
+    });
+
     function closePlayer(fromPopstate) {
       try {
         const video = document.getElementById('mainVideo');
