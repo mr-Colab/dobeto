@@ -61,6 +61,32 @@
       { id:11,    title:"Star Wars",           poster_path:"/6FfCtAuVAW8XJjZ7eWeLibRLWTw.jpg", vote_average:8.6, release_date:"1977-05-25", genre_ids:[878,28] },
       { id:238,   title:"The Godfather",       poster_path:"/3bhkrj58Vtu7enYsLLeHjXOo7Xp.jpg", vote_average:9.2, release_date:"1972-03-14", genre_ids:[18,80] },
       { id:278,   title:"The Shawshank Redemption", poster_path:"/q6y0Go1tsGEsmtFryDOJo3dEmqu.jpg", vote_average:8.7, release_date:"1994-09-23", genre_ids:[18] },
+      // ── Ajoute pou divèsite genre nan mòd demo ──
+      { id:9800,  title:"The Conjuring",       poster_path:"/wVYREutTvI2tmxr6ujrHT704wGF.jpg", vote_average:7.5, release_date:"2013-07-15", genre_ids:[27,9648,53] },
+      { id:419430,title:"Get Out",             poster_path:"/1SHNbTdIfyLPfCT0zRlgxJalMqE.jpg", vote_average:7.7, release_date:"2017-02-24", genre_ids:[27,9648,53] },
+      { id:11036, title:"The Notebook",        poster_path:"/rNzQyW4f8B8cQeg7Dgj3n6eT5k9.jpg", vote_average:7.8, release_date:"2004-06-25", genre_ids:[10749,18] },
+      { id:313369,title:"La La Land",          poster_path:"/uDO8zWDhfWwoFdKS4fzkUJt0Rf0.jpg", vote_average:8.0, release_date:"2016-11-29", genre_ids:[10749,18,10402] },
+      { id:671,   title:"Harry Potter à l'école des sorciers", poster_path:"/wuMc08IPKEatf9rnMNXvIDxqP4W.jpg", vote_average:7.9, release_date:"2001-11-16", genre_ids:[14,12] },
+      { id:527,   title:"Le Labyrinthe de Pan",poster_path:"/orCAVjvZoJUcU2apkE9RHmgLmZL.jpg", vote_average:8.2, release_date:"2006-10-11", genre_ids:[14,18,27] },
+      { id:85,    title:"Les Aventuriers de l'Arche Perdue", poster_path:"/ceG9VzoRAVGwivFU403Wc3AHRys.jpg", vote_average:7.9, release_date:"1981-06-12", genre_ids:[12,28] },
+      { id:329,   title:"Jurassic Park",       poster_path:"/oU7Oq2kFAAlGqbU4VoAE36g4hoI.jpg", vote_average:8.0, release_date:"1993-06-11", genre_ids:[12,878,28] },
+      { id:354912,title:"Coco",                poster_path:"/gGEsBPAijhVUFoiNpgZXqRVWJt2.jpg", vote_average:8.2, release_date:"2017-10-27", genre_ids:[16,10751,10402] },
+      { id:862,   title:"Toy Story",           poster_path:"/uXDfjJbdP4ijW5hWSBrPrlKpxab.jpg", vote_average:7.9, release_date:"1995-11-22", genre_ids:[16,10751,35] },
+      { id:157336,title:"Interstellar",        poster_path:"/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg", vote_average:8.4, release_date:"2014-11-05", genre_ids:[878,18] },
+      { id:603,   title:"The Matrix",          poster_path:"/f89U3ADr1oiB1s9GkdPOEpXUk5H.jpg", vote_average:8.2, release_date:"1999-03-31", genre_ids:[878,28] },
+      { id:299534,title:"Avengers: Endgame",   poster_path:"/or06FN3Dka5tukK1e9sl16pB3iy.jpg", vote_average:8.3, release_date:"2019-04-24", genre_ids:[12,878,28], _company:420 },
+      { id:118340,title:"Les Gardiens de la Galaxie", poster_path:"/r7vmZjiyZw9rpJMQJdXpjgiCOk9.jpg", vote_average:7.9, release_date:"2014-07-30", genre_ids:[12,878,28,35], _company:420 },
+      { id:297762,title:"Wonder Woman",        poster_path:"/gfJGlDaHuWimErCr5Ql0I8x9QSy.jpg", vote_average:7.4, release_date:"2017-05-30", genre_ids:[28,12,14], _company:9993 },
+      { id:297802,title:"Aquaman",             poster_path:"/xLPfcfnDitTGGpBFmXKtoyK9L0G.jpg", vote_average:6.9, release_date:"2018-12-21", genre_ids:[28,12,14], _company:9993 },
+      { id:349910,title:"The Wedding Party",   poster_path:"/9zM70n18gAk60OAAB2sAScoOhbe.jpg", vote_average:6.5, release_date:"2016-12-09", genre_ids:[35,10749], _country:"NG" },
+      { id:508883,title:"King of Boys",        poster_path:"/eA71IShTKKPweKAsjkfyOTQVrCU.jpg", vote_average:6.9, release_date:"2018-10-19", genre_ids:[80,18], _country:"NG" },
+      { id:771,   title:"Maman, j'ai raté l'avion !", poster_path:"/onTSipZ8R3bliBdKfPtsDuHTdlL.jpg", vote_average:7.4, release_date:"1990-11-16", genre_ids:[10751,35], _keywords:["christmas"] },
+      { id:5255,  title:"Le Pôle Express",     poster_path:"/lRUFhdCplykQEouu2fVIhLTSs4v.jpg", vote_average:6.6, release_date:"2004-11-10", genre_ids:[16,10751], _keywords:["christmas"] },
+      { id:72190, title:"World War Z",         poster_path:"/aRw4TafZAAhLTPFqZo0MyQK7Sx4.jpg", vote_average:7.0, release_date:"2013-06-20", genre_ids:[28,27,878], _keywords:["zombie"] },
+      { id:19908, title:"Bienvenue à Zombieland", poster_path:"/9dCwGRVWSTFDVDwbeI4egIeKuw3.jpg", vote_average:7.3, release_date:"2009-10-02", genre_ids:[35,27], _keywords:["zombie"] },
+      { id:693134,title:"Dune : Deuxième Partie", poster_path:"/8b8R8l88Qje9dn9OE8PY05Nxl1X.jpg", vote_average:8.4, release_date:"2024-02-27", genre_ids:[878,12] },
+      { id:533535,title:"Deadpool & Wolverine",poster_path:"/rV2TBTAdE3zwQmxJd93QwvebSJT.jpg", vote_average:7.8, release_date:"2024-07-24", genre_ids:[28,35,878] },
+      { id:76341, title:"Mad Max: Fury Road",  poster_path:"/hA2ple9q4qnwxp3hKVNhroipsir.jpg", vote_average:8.1, release_date:"2015-05-13", genre_ids:[28,878] },
     ];
     const DEMO_SERIES = [
       { id:1396,  name:"Breaking Bad",   poster_path:"/ggFHVNu6YYI5L9pCfOacjizRGt.jpg",   vote_average:9.5, first_air_date:"2008-01-20", genre_ids:[18,80,53] },
@@ -69,7 +95,43 @@
       { id:63174, name:"Lucifer",         poster_path:"/4EYPN5mVIhKLfxGruy7Dy41dTVn.jpg", vote_average:8.1, first_air_date:"2016-01-25", genre_ids:[18,9648,35] },
       { id:60625, name:"Rick and Morty",  poster_path:"/gdIrmf2DdY5mgN6ycVP0XlzKzbE.jpg", vote_average:9.2, first_air_date:"2013-12-02", genre_ids:[16,35,878] },
       { id:1418,  name:"The Big Bang Theory", poster_path:"/ooBGRQBdbGzBV6ZZ70rsFHjivkk.jpg", vote_average:8.1, first_air_date:"2007-09-24", genre_ids:[35] },
+      // ── Ajoute pou divèsite ──
+      { id:1429,  name:"Attack on Titan", poster_path:"/hTP1DtLGFamjfu8WqjnuYDP2n5N.jpg", vote_average:8.9, first_air_date:"2013-04-07", genre_ids:[16,10759,10765], _country:"JP" },
+      { id:85937, name:"Demon Slayer",    poster_path:"/xUfRZu2mi8jH5itc5uMFqLp1CTA.jpg", vote_average:8.7, first_air_date:"2019-04-06", genre_ids:[16,10759], _country:"JP" },
+      { id:87108, name:"Chernobyl",       poster_path:"/hlLXt2tOPT6RRnjiUmoxyG1LTFi.jpg", vote_average:9.4, first_air_date:"2019-05-06", genre_ids:[18,36], _miniseries:true },
+      { id:87739, name:"The Queen's Gambit", poster_path:"/34OGjFEbHj0E3lE7WwoI7HcBWDA.jpg", vote_average:8.6, first_air_date:"2020-10-23", genre_ids:[18], _miniseries:true },
+      { id:81356, name:"Crash Landing on You", poster_path:"/lgwd0AWuz3lVsWCLtVaSXTv4bhH.jpg", vote_average:8.7, first_air_date:"2019-12-14", genre_ids:[18,10749,35], _country:"KR" },
+      { id:93405, name:"Squid Game",      poster_path:"/dDlEmu3EZ0Pgg93K2SVNLCjCSvE.jpg", vote_average:7.8, first_air_date:"2021-09-17", genre_ids:[18,9648,10759], _country:"KR" },
+      { id:69050, name:"Nirvana in Fire", poster_path:"/2Nt1MzjZbXNPqVW7g2ZQnGRUAj7.jpg", vote_average:8.9, first_air_date:"2015-09-19", genre_ids:[18,10759], _country:"CN" },
     ];
+
+    // ── Filtraj demo pa genre/konpayi/peyi/mo kle — pou seksyon yo pa gen menm kontni ──
+    function _hasAny(arr, ids) { return Array.isArray(arr) && ids.some(id => arr.includes(id)); }
+    function demoByGenre(genreIds, pool) {
+      pool = pool || DEMO_MOVIES;
+      const list = pool.filter(m => _hasAny(m.genre_ids || [], genreIds));
+      return list.length >= 3 ? list : pool;
+    }
+    function demoByCompany(companyId, pool) {
+      pool = pool || DEMO_MOVIES;
+      const list = pool.filter(m => m._company === companyId);
+      return list.length ? list : pool;
+    }
+    function demoByCountry(cc, pool) {
+      pool = pool || DEMO_MOVIES;
+      const list = pool.filter(m => m._country === cc);
+      return list.length ? list : pool;
+    }
+    function demoByKeyword(kw, pool) {
+      pool = pool || DEMO_MOVIES;
+      const list = pool.filter(m => Array.isArray(m._keywords) && m._keywords.includes(kw));
+      return list.length ? list : pool;
+    }
+    function demoByYear(year, pool) {
+      pool = pool || DEMO_MOVIES;
+      const list = pool.filter(m => (m.release_date||'').startsWith(String(year)));
+      return list.length ? list : pool;
+    }
 
     // ─── LOAD MORE (Tout voir) ───
     const pageTracker = {};
@@ -658,10 +720,9 @@
       _moviesLoading = false; // reset pou kite rechaje si nesesè
     }
 
-    // ─── FHF TRENDING ROW ───
+    // ─── TENDANCES ROW (TMDB) ───
     let _fhfTrendingPage = 1;
     let _fhfTrendingItems = [];
-    let _fhfItemsById = {}; // cache: movieId → item brut FHF (fallback si /api/info echwe)
 
     async function loadFhfTrendingRow(reset) {
       const el = document.getElementById('fhfTrendingRow');
@@ -670,105 +731,22 @@
       else if (_fhfTrendingPage === 1) { el.innerHTML = skeletonCards ? skeletonCards() : ''; }
 
       try {
-        // Eseye /api/trending d'abord, fallback /api/homepage
-        let items = null;
-        const tryTrending = await fetch('https://apiv1.freehandyflix.online/api/trending');
-        if (tryTrending.ok) {
-          const d = await tryTrending.json();
-          items = Array.isArray(d) ? d : (d.results || d.movies || d.data || null);
-        }
-        if (!items || !items.length) {
-          const tryHome = await fetch('https://apiv1.freehandyflix.online/api/homepage');
-          if (tryHome.ok) {
-            const d = await tryHome.json();
-            // /api/homepage ka retounen { trending:[], popular:[], ... }
-            items = d.trending || d.popular || d.results || (Array.isArray(d) ? d : null);
-          }
-        }
-        if (!items || !items.length) {
-          // Fallback TMDB si FHF API pa disponib
-          try {
-            const tmdbFallback = DEMO_MODE
-              ? { results: DEMO_MOVIES }
-              : await tmdb('/trending/all/week');
-            if (tmdbFallback && tmdbFallback.results && tmdbFallback.results.length) {
-              const sec = document.getElementById('fhfTrendingSection');
-              const titleEl = sec && sec.querySelector('.section-title');
-              if (titleEl) titleEl.innerHTML = '🔥 Tendances <span class="accent">FHF</span>';
-              const fallbackHtml = tmdbFallback.results.slice(0, 12).map(m =>
-                createMovieCard(m, m.media_type || 'movie')
-              ).join('');
-              revealSection('fhfTrendingRow', fallbackHtml);
-            } else {
-              const sec = document.getElementById('fhfTrendingSection');
-              if (sec) sec.style.display = 'none';
-            }
-          } catch(fe) {
-            const sec = document.getElementById('fhfTrendingSection');
-            if (sec) sec.style.display = 'none';
-          }
-          return;
-        }
-        // Limite 12 premye sou la rangée inisyal
-        const slice = items.slice(0, 12);
-        _fhfTrendingItems = items;
-
-        // Kenbe item brit pou fallback openFhfMovieDetail
-        slice.forEach(item => {
-          const mid = item.id || item.movieId;
-          if (mid) _fhfItemsById[mid] = item;
-        });
-
-        const html = slice.map(item => {
-          const norm = _normalizeFhfItem(item);
-          const t    = norm.title || norm.name || '';
-          const y    = (norm.release_date || norm.first_air_date || '').slice(0, 4);
-          const p    = norm.poster_path
-            ? (norm.poster_path.startsWith('http') ? norm.poster_path : 'https://image.tmdb.org/t/p/w300' + norm.poster_path)
-            : '';
-          const mt   = norm.media_type || 'movie';
-          const r    = norm.vote_average ? Number(norm.vote_average).toFixed(1) : '—';
-          const badge = '';
-          const midEsc = String(norm.fhf_id || norm.id || '').replace(/\\/g,'\\\\').replace(/'/g,"\\'");
-          const action = midEsc ? `openFhfMovieDetail('${midEsc}')` : '';
-          return `<div onclick="${action}" style="cursor:pointer;transition:transform 0.2s"
-            onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform='scale(1)'">
-            <div style="position:relative;height:155px;border-radius:8px;overflow:hidden;background:#1a1a1a;margin-bottom:6px">
-              ${p ? `<img src="${p}" style="width:100%;height:100%;object-fit:cover" alt="${t}" loading="lazy">` : '<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:28px">🎬</div>'}
-              ${badge}
-              <div style="position:absolute;bottom:0;left:0;right:0;padding:6px;background:linear-gradient(transparent,rgba(0,0,0,0.9));">
-                <div style="color:rgba(255,255,255,0.5);font-size:9px;">${y}${y ? ' · ' : ''}${mt === 'tv' ? 'Série' : 'Film'}</div>
-                <div style="color:#f5c518;font-size:9px;font-weight:700;">⭐ ${r}</div>
-              </div>
-              <div style="position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(229,9,20,0);transition:background 0.2s;display:flex;align-items:center;justify-content:center;" class="card-hover-overlay">
-                <div style="opacity:0;transition:opacity 0.2s;width:36px;height:36px;background:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;padding-left:2px;" class="play-btn-inner">▶</div>
-              </div>
-            </div>
-            <p style="font-size:11px;font-weight:600;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3;color:white;">${t}</p>
-          </div>`;
-        }).join('');
-
-        revealSection('fhfTrendingRow', html);
-      } catch(e) {
-        console.warn('FHF Trending row error:', e);
-        // Fallback TMDB sou erè rezò
-        try {
-          const tmdbFallback = DEMO_MODE
-            ? { results: DEMO_MOVIES }
-            : await tmdb('/trending/all/week');
-          if (tmdbFallback && tmdbFallback.results && tmdbFallback.results.length) {
-            const fallbackHtml = tmdbFallback.results.slice(0, 12).map(m =>
-              createMovieCard(m, m.media_type || 'movie')
-            ).join('');
-            revealSection('fhfTrendingRow', fallbackHtml);
-          } else {
-            const sec = document.getElementById('fhfTrendingSection');
-            if (sec) sec.style.display = 'none';
-          }
-        } catch(fe2) {
+        const data = DEMO_MODE
+          ? { results: DEMO_MOVIES }
+          : await tmdb('/trending/all/week');
+        const items = (data && data.results) ? data.results : [];
+        if (!items.length) {
           const sec = document.getElementById('fhfTrendingSection');
           if (sec) sec.style.display = 'none';
+          return;
         }
+        _fhfTrendingItems = items;
+        const html = items.slice(0, 12).map(m => createMovieCard(m, m.media_type || 'movie')).join('');
+        revealSection('fhfTrendingRow', html);
+      } catch(e) {
+        console.warn('Tendances row error:', e);
+        const sec = document.getElementById('fhfTrendingSection');
+        if (sec) sec.style.display = 'none';
       }
     }
 
@@ -776,9 +754,8 @@
     async function loadFhfTrendingMore() {
       const el = document.getElementById('fhfTrendingRow');
       if (!el) return;
-      // Si FHF items pa disponib, itilize showMorePage ak TMDB
       if (!_fhfTrendingItems.length) {
-        showMorePage('Tendances FHF', 'Tendances FHF', async (p) => {
+        showMorePage('Tendances', 'Tendances', async (p) => {
           const d = DEMO_MODE ? { results: DEMO_MOVIES } : await tmdb('/trending/all/week', '&page=' + p);
           return (d.results || []).map(m => createMovieCard(m, m.media_type || 'movie')).join('');
         });
@@ -788,43 +765,8 @@
       const start = (_fhfTrendingPage - 1) * 12;
       const slice = _fhfTrendingItems.slice(start, start + 12);
       if (!slice.length) { _fhfTrendingPage = 1; loadFhfTrendingRow(true); return; }
-
-      // Kenbe item brit pou fallback
-      slice.forEach(item => {
-        const mid = item.id || item.movieId;
-        if (mid) _fhfItemsById[mid] = item;
-      });
-
-      const html = slice.map(item => {
-        const norm = _normalizeFhfItem(item);
-        const t    = norm.title || norm.name || '';
-        const y    = (norm.release_date || norm.first_air_date || '').slice(0, 4);
-        const p    = norm.poster_path
-          ? (norm.poster_path.startsWith('http') ? norm.poster_path : 'https://image.tmdb.org/t/p/w300' + norm.poster_path)
-          : '';
-        const mt   = norm.media_type || 'movie';
-        const r    = norm.vote_average ? Number(norm.vote_average).toFixed(1) : '—';
-        const badge = '';
-        const midEsc = String(norm.fhf_id || norm.id || '').replace(/\\/g,'\\\\').replace(/'/g,"\\'");
-        const action = midEsc ? `openFhfMovieDetail('${midEsc}')` : '';
-        return `<div onclick="${action}" style="cursor:pointer;transition:transform 0.2s"
-          onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform='scale(1)'">
-          <div style="position:relative;height:155px;border-radius:8px;overflow:hidden;background:#1a1a1a;margin-bottom:6px">
-            ${p ? `<img src="${p}" style="width:100%;height:100%;object-fit:cover" alt="${t}" loading="lazy">` : '<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:28px">🎬</div>'}
-            ${badge}
-            <div style="position:absolute;bottom:0;left:0;right:0;padding:6px;background:linear-gradient(transparent,rgba(0,0,0,0.9));">
-              <div style="color:rgba(255,255,255,0.5);font-size:9px;">${y}${y ? ' · ' : ''}${mt === 'tv' ? 'Série' : 'Film'}</div>
-              <div style="color:#f5c518;font-size:9px;font-weight:700;">⭐ ${r}</div>
-            </div>
-            <div style="position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(229,9,20,0);transition:background 0.2s;display:flex;align-items:center;justify-content:center;" class="card-hover-overlay">
-              <div style="opacity:0;transition:opacity 0.2s;width:36px;height:36px;background:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;padding-left:2px;" class="play-btn-inner">▶</div>
-            </div>
-          </div>
-          <p style="font-size:11px;font-weight:600;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3;color:white;">${t}</p>
-        </div>`;
-      }).join('');
-
-      revealSection('fhfTrendingRow', html);
+      const html = slice.map(m => createMovieCard(m, m.media_type || 'movie')).join('');
+      el.insertAdjacentHTML('beforeend', html);
     }
 
     // ─── ANIME SECTION ───
@@ -907,7 +849,7 @@
       _animePage++;
       try {
         const data = DEMO_MODE
-          ? { results: DEMO_SERIES }
+          ? { results: demoByGenre([16], DEMO_SERIES) }
           : await tmdb('/discover/tv', '&with_genres=16&with_origin_country=JP&sort_by=popularity.desc&page=' + _animePage);
         const list = data.results.length ? data.results : DEMO_SERIES;
         el.insertAdjacentHTML('beforeend', list.slice(0, 12).map(m => createMovieCard(m, 'tv')).join(''));
@@ -921,17 +863,19 @@
       if (kEl) kEl.innerHTML = skeletonCards();
       if (cEl) cEl.innerHTML = skeletonCards();
       try {
-        const [kDrama, cDrama] = await Promise.all([
-          tmdb('/discover/tv', '&with_genres=18&with_origin_country=KR&sort_by=popularity.desc'),
-          tmdb('/discover/tv', '&with_genres=18&with_origin_country=CN&sort_by=popularity.desc')
-        ]);
+        const [kDrama, cDrama] = DEMO_MODE
+          ? [{ results: demoByCountry('KR', DEMO_SERIES) }, { results: demoByCountry('CN', DEMO_SERIES) }]
+          : await Promise.all([
+              tmdb('/discover/tv', '&with_genres=18&with_origin_country=KR&sort_by=popularity.desc'),
+              tmdb('/discover/tv', '&with_genres=18&with_origin_country=CN&sort_by=popularity.desc')
+            ]);
         const kr = (kDrama.results||[]).filter(m=>m.poster_path).slice(0,12);
         const cn = (cDrama.results||[]).filter(m=>m.poster_path).slice(0,12);
         revealSection('kDramaRow', kr.length ? kr.map(m=>createMovieCard(m,'tv')).join('') : DEMO_SERIES.map(m=>createMovieCard(m,'tv')).join(''));
         setTimeout(()=>revealSection('cDramaRow', cn.length ? cn.map(m=>createMovieCard(m,'tv')).join('') : DEMO_SERIES.map(m=>createMovieCard(m,'tv')).join('')), 200);
       } catch(e) {
-        if(kEl) revealSection('kDramaRow', DEMO_SERIES.map(m=>createMovieCard(m,'tv')).join(''));
-        if(cEl) revealSection('cDramaRow', DEMO_SERIES.map(m=>createMovieCard(m,'tv')).join(''));
+        if(kEl) revealSection('kDramaRow', demoByCountry('KR', DEMO_SERIES).map(m=>createMovieCard(m,'tv')).join(''));
+        if(cEl) revealSection('cDramaRow', demoByCountry('CN', DEMO_SERIES).map(m=>createMovieCard(m,'tv')).join(''));
       }
     }
 
@@ -942,7 +886,7 @@
       el.innerHTML = skeletonCards();
       try {
         const data = DEMO_MODE
-          ? { results: DEMO_MOVIES }
+          ? { results: demoByCountry('NG') }
           : await tmdb('/discover/movie', '&with_origin_country=NG&sort_by=popularity.desc&vote_count.gte=5');
         const movies = (data.results || DEMO_MOVIES).filter(m => m.poster_path).slice(0, 14);
         revealSection('nollywoodRow', (movies.length ? movies : DEMO_MOVIES).map(m => createMovieCard(m, 'movie')).join(''));
@@ -977,7 +921,7 @@
     async function initHorrorSection() {
       try {
         const data = DEMO_MODE
-          ? { results: DEMO_MOVIES }
+          ? { results: demoByGenre([27]) }
           : await tmdb('/discover/movie', '&with_genres=27&sort_by=popularity.desc&vote_count.gte=100');
         revealSection('horrorRow', (data.results || []).slice(0, 14).map(m => createMovieCard(m, 'movie')).join(''));
       } catch(e) {
@@ -1005,7 +949,7 @@
       el.innerHTML = skeletonCards();
       try {
         const data = DEMO_MODE
-          ? { results: DEMO_MOVIES }
+          ? { results: demoByGenre([28]) }
           : await tmdb('/discover/movie', '&with_genres=28&sort_by=popularity.desc&vote_count.gte=200');
         revealSection('fightersRow', (data.results || DEMO_MOVIES).slice(0, 14).map(m => createMovieCard(m, 'movie')).join(''));
       } catch(e) {
@@ -1032,7 +976,7 @@
       el.innerHTML = skeletonCards();
       try {
         const data = DEMO_MODE
-          ? { results: DEMO_SERIES }
+          ? { results: DEMO_SERIES.filter(m => m._miniseries) }
           : await tmdb('/discover/tv', '&sort_by=popularity.desc&with_type=2&vote_count.gte=50');
         const list = (data.results || DEMO_SERIES).filter(m => m.poster_path).slice(0, 14);
         revealSection('shortSeriesRow', (list.length ? list : DEMO_SERIES).map(m => createMovieCard(m, 'tv')).join(''));
@@ -1060,7 +1004,7 @@
       el.innerHTML = skeletonCards();
       try {
         const [movies, series] = DEMO_MODE
-          ? [{ results: DEMO_MOVIES }, { results: DEMO_SERIES }]
+          ? [{ results: demoByGenre([16,35]) }, { results: demoByGenre([16], DEMO_SERIES) }]
           : await Promise.all([
               tmdb('/discover/movie', '&with_genres=16,35&sort_by=popularity.desc&certification_country=US&certification.lte=G'),
               tmdb('/discover/tv', '&with_genres=16,35&sort_by=popularity.desc&with_origin_country=US')
@@ -1263,7 +1207,7 @@
       el.innerHTML = skeletonCards();
       try {
         const data = DEMO_MODE
-          ? { results: DEMO_MOVIES }
+          ? { results: demoByGenre([28]) }
           : await tmdb('/discover/movie', '&with_genres=28&sort_by=popularity.desc&vote_count.gte=50&with_runtime.lte=60');
         const list = (data.results||DEMO_MOVIES).filter(m=>m.poster_path).slice(0,14);
         revealSection('combatShortsRow', (list.length?list:DEMO_MOVIES).map(m=>{
@@ -1352,7 +1296,7 @@
       el.innerHTML = skeletonCards();
       try {
         const data = DEMO_MODE
-          ? { results: DEMO_MOVIES }
+          ? { results: demoByGenre([10749]) }
           : await tmdb('/discover/movie', '&with_genres=10749&sort_by=popularity.desc&vote_count.gte=100');
         const list = (data.results || []).filter(m => m.poster_path).slice(0, 14);
         const html = (list.length ? list : DEMO_MOVIES).map(m => {
@@ -1399,7 +1343,7 @@
       el.innerHTML = skeletonCards();
       try {
         const data = DEMO_MODE
-          ? { results: DEMO_SERIES }
+          ? { results: demoByCountry('KR', DEMO_SERIES) }
           : await tmdb('/discover/tv', '&sort_by=popularity.desc&with_type=2&vote_count.gte=20&with_original_language=en|ko|zh');
         const list = (data.results || DEMO_SERIES).filter(m => m.poster_path).slice(0, 14);
         revealSection('hotShortTVRow', (list.length ? list : DEMO_SERIES).map(m => createMovieCard(m, 'tv')).join(''));
@@ -1426,7 +1370,7 @@
       el.innerHTML = skeletonCards();
       try {
         const data = DEMO_MODE
-          ? { results: DEMO_MOVIES }
+          ? { results: demoByGenre([14]) }
           : await tmdb('/discover/movie', '&with_genres=14&sort_by=popularity.desc&vote_count.gte=200');
         const list = (data.results || DEMO_MOVIES).filter(m => m.poster_path).slice(0, 14);
         revealSection('fantasyWorldRow', (list.length ? list : DEMO_MOVIES).map(m => createMovieCard(m, 'movie')).join(''));
@@ -1453,7 +1397,7 @@
       el.innerHTML = skeletonCards();
       try {
         const [mov, ser] = DEMO_MODE
-          ? [{ results: DEMO_MOVIES }, { results: DEMO_SERIES }]
+          ? [{ results: demoByGenre([14,16]) }, { results: demoByGenre([16], DEMO_SERIES) }]
           : await Promise.all([
               tmdb('/discover/movie', '&with_genres=14,16&sort_by=popularity.desc&vote_count.gte=100'),
               tmdb('/discover/tv', '&with_genres=10765,16&sort_by=popularity.desc&vote_count.gte=50')
@@ -1486,7 +1430,7 @@
       el.innerHTML = skeletonCards();
       try {
         const [mov, ser] = DEMO_MODE
-          ? [{ results: DEMO_MOVIES }, { results: DEMO_SERIES }]
+          ? [{ results: demoByKeyword('zombie') }, { results: DEMO_SERIES }]
           : await Promise.all([
               tmdb('/discover/movie', '&with_keywords=12377&sort_by=popularity.desc&vote_count.gte=20'),
               tmdb('/discover/tv', '&with_keywords=12377&sort_by=popularity.desc&vote_count.gte=10')
@@ -1528,7 +1472,7 @@
       el.innerHTML = skeletonCards();
       try {
         const data = DEMO_MODE
-          ? { results: DEMO_MOVIES }
+          ? { results: demoByCompany(420) }
           : await tmdb('/discover/movie', '&with_companies=420&sort_by=popularity.desc&vote_count.gte=200');
         const list = (data.results || DEMO_MOVIES).filter(m => m.poster_path).slice(0, 14);
         revealSection('marvelRow', (list.length ? list : DEMO_MOVIES).map(m => createMovieCard(m, 'movie')).join(''));
@@ -1555,7 +1499,7 @@
       el.innerHTML = skeletonCards();
       try {
         const data = DEMO_MODE
-          ? { results: DEMO_MOVIES }
+          ? { results: demoByCompany(9993) }
           : await tmdb('/discover/movie', '&with_companies=9993&sort_by=popularity.desc&vote_count.gte=200');
         const list = (data.results || DEMO_MOVIES).filter(m => m.poster_path).slice(0, 14);
         revealSection('dcRow', (list.length ? list : DEMO_MOVIES).map(m => createMovieCard(m, 'movie')).join(''));
@@ -1582,7 +1526,7 @@
       el.innerHTML = skeletonCards();
       try {
         const data = DEMO_MODE
-          ? { results: DEMO_MOVIES }
+          ? { results: demoByGenre([12]) }
           : await tmdb('/discover/movie', '&with_genres=12&sort_by=popularity.desc&vote_count.gte=200');
         const list = (data.results || DEMO_MOVIES).filter(m => m.poster_path).slice(0, 14);
         revealSection('adventureRow', (list.length ? list : DEMO_MOVIES).map(m => createMovieCard(m, 'movie')).join(''));
@@ -1610,7 +1554,7 @@
       try {
         // Fantasy = genre 14 (Fantasy), trie pa popularite, vote_count >= 200
         const data = DEMO_MODE
-          ? { results: DEMO_MOVIES }
+          ? { results: demoByGenre([14]) }
           : await tmdb('/discover/movie', '&with_genres=14&sort_by=popularity.desc&vote_count.gte=200');
         const list = (data.results || DEMO_MOVIES).filter(m => m.poster_path).slice(0, 14);
         revealSection('epicFantasyRow', (list.length ? list : DEMO_MOVIES).map(m => createMovieCard(m, 'movie')).join(''));
@@ -1638,7 +1582,7 @@
       try {
         // Rechèch: films Nwèl ak mo kle Christmas/Noël + genre Family/Comedy
         const data = DEMO_MODE
-          ? { results: DEMO_MOVIES }
+          ? { results: demoByKeyword('christmas') }
           : await tmdb('/search/movie', '&query=christmas&sort_by=revenue.desc&vote_count.gte=100');
         const list = (data.results || DEMO_MOVIES).filter(m => m.poster_path).slice(0, 14);
         const html = (list.length ? list : DEMO_MOVIES).map(m => {
@@ -1685,7 +1629,7 @@
       try {
         // Post-apaklips / apocalypse: genres Sci-Fi (878) + Action (28) + thriller (53)
         const data = DEMO_MODE
-          ? { results: DEMO_MOVIES }
+          ? { results: demoByKeyword('zombie') }
           : await tmdb('/discover/movie', '&with_genres=878,28&sort_by=popularity.desc&vote_count.gte=200&with_keywords=161168|210024|4292');
         let list = (data.results || []).filter(m => m.poster_path).slice(0, 14);
         if (!list.length) {
@@ -1718,7 +1662,7 @@
       try {
         // Romance (10749) + Thriller (53) + Crime (80)
         const data = DEMO_MODE
-          ? { results: DEMO_MOVIES }
+          ? { results: demoByGenre([10749,53]) }
           : await tmdb('/discover/movie', '&with_genres=10749,53&sort_by=popularity.desc&vote_count.gte=100');
         const list = (data.results || DEMO_MOVIES).filter(m => m.poster_path).slice(0, 14);
         const html = (list.length ? list : DEMO_MOVIES).map(m => {
@@ -1765,7 +1709,7 @@
       try {
         // Horror (27) + Thriller (53) trie pa popularite
         const [horror, scifi] = DEMO_MODE
-          ? [{ results: DEMO_MOVIES }, { results: DEMO_MOVIES }]
+          ? [{ results: demoByGenre([27]) }, { results: demoByGenre([27,878]) }]
           : await Promise.all([
               tmdb('/discover/movie', '&with_genres=27&sort_by=popularity.desc&vote_count.gte=100'),
               tmdb('/discover/movie', '&with_genres=27,878&sort_by=vote_average.desc&vote_count.gte=200')
@@ -1851,7 +1795,7 @@
       el.innerHTML = skeletonCards();
       try {
         const data = DEMO_MODE
-          ? { results: DEMO_MOVIES }
+          ? { results: demoByYear(2024) }
           : await tmdb('/discover/movie', '&primary_release_year=2024&sort_by=vote_average.desc&vote_count.gte=200');
         const movies = (data.results || DEMO_MOVIES).filter(m => m.poster_path).slice(0, 14);
         revealSection('top2024Row', movies.map(m => createMovieCard(m, 'movie')).join(''));
@@ -3825,121 +3769,13 @@
     }
     function closeSearch() {
       document.getElementById('searchOverlay').style.display = 'none';
-      _hideFhfAutocomplete();
       try { var u=new URL(window.location.href); u.searchParams.delete('q'); history.replaceState(null,'',u.toString()); } catch(e) {}
     }
 
-    // ── FreeHandyFlix API Config ──
-    const FHF_APIV1 = 'https://apiv1.freehandyflix.online';
-    // apii.freehandyflix.online pa itilize (mande API key) — sèlman apiv1
-    let   _fhfSuggestTimer  = null;
-    let   _fhfSearchSources = {}; // cache: movieId → sourceUrl
+    var _lastSearchResults2 = []; // (reserved)
 
-    // Autocomplete dropdown FHF
-    function _renderFhfAutocomplete(suggestions) {
-      let box = document.getElementById('fhfAutocompleteBox');
-      if (!box) {
-        box = document.createElement('div');
-        box.id = 'fhfAutocompleteBox';
-        box.style.cssText = `
-          position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:9999;
-          background:#111;border:1px solid rgba(255,255,255,0.12);border-radius:12px;
-          overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,0.7);`;
-        const inp = document.getElementById('searchInput');
-        if (inp && inp.parentElement) inp.parentElement.style.position = 'relative';
-        inp && inp.parentElement && inp.parentElement.appendChild(box);
-      }
-      if (!suggestions || !suggestions.length) { box.style.display = 'none'; return; }
-      box.style.display = 'block';
-      box.innerHTML = suggestions.slice(0, 6).map((s, i) => {
-        const title = s.title || s.name || s.query || String(s);
-        const year  = s.year ? ` <span style="color:rgba(255,255,255,0.3);font-size:11px;">${s.year}</span>` : '';
-        const type  = s.type === 'tv' ? '📺' : s.type === 'movie' ? '🎬' : '🔍';
-        return `<div onclick="document.getElementById('searchInput').value='${title.replace(/'/g,"\\'")}';_hideFhfAutocomplete();handleSearch('${title.replace(/'/g,"\\'")}');"
-          style="display:flex;align-items:center;gap:10px;padding:11px 16px;cursor:pointer;border-bottom:${i<5?'1px solid rgba(255,255,255,0.05)':'none'};transition:background 0.15s;"
-          onmouseover="this.style.background='rgba(229,9,20,0.1)'" onmouseout="this.style.background='transparent'">
-          <span style="font-size:14px;">${type}</span>
-          <span style="flex:1;font-size:13px;color:white;font-weight:500;">${title}${year}</span>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
-        </div>`;
-      }).join('');
-    }
-
-    function _hideFhfAutocomplete() {
-      const box = document.getElementById('fhfAutocompleteBox');
-      if (box) box.style.display = 'none';
-    }
-
-    // Fetch suggestions — apiv1 search (apii pa disponib)
-    async function _fetchFhfSuggest(query) {
-      try {
-        const res = await fetch(`${FHF_APIV1}/api/search/${encodeURIComponent(query)}`);
-        if (!res.ok) return null;
-        const data = await res.json();
-        const items = Array.isArray(data) ? data : (data.results || null);
-        if (!items) return null;
-        return items.slice(0, 6).map(i => ({
-          title: i.title || i.name || '',
-          year: i.year || '',
-          type: i.type || 'movie',
-        }));
-      } catch(e) { return null; }
-    }
-
-    // Fetch full search from FHF apiv1
-    async function _fetchFhfSearch(query) {
-      try {
-        const res = await fetch(`${FHF_APIV1}/api/search/${encodeURIComponent(query)}`);
-        if (!res.ok) return null;
-        const data = await res.json();
-        return Array.isArray(data) ? data : (data.results || null);
-      } catch(e) { return null; }
-    }
-
-    // Konvèti yon item FHF → fòma TMDB pou reutilize applySearchFilters
-    function _normalizeFhfItem(item) {
-      return {
-        id:              item.id || item.tmdb_id || item.movieId || item.imdb_id || null,
-        fhf_id:         item.id || item.movieId || null,
-        title:          item.title || item.name || '',
-        name:           item.title || item.name || '',
-        poster_path:    item.poster || item.poster_path || null,
-        backdrop_path:  item.backdrop || item.backdrop_path || null,
-        release_date:   item.year ? String(item.year) + '-01-01' : (item.release_date || ''),
-        first_air_date: item.year ? String(item.year) + '-01-01' : (item.first_air_date || ''),
-        vote_average:   item.rating || item.vote_average || 0,
-        popularity:     item.popularity || 0,
-        genre_ids:      item.genre_ids || [],
-        original_language: item.language || item.original_language || '',
-        origin_country: item.country ? [item.country] : (item.origin_country || []),
-        media_type:     item.type === 'series' ? 'tv' : (item.type || (item.title ? 'movie' : 'tv')),
-        _fhf_source:    item.streamUrl || item.proxyUrl || null,
-        _fhf_raw:       item,
-      };
-    }
-
-    // openFhfMovieDetail → redirijé vers TMDB openDetail (apii pa disponib)
-    function openFhfMovieDetail(movieId, normItem) {
-      // Si nou gen item FHF normalizé, itilize TMDB id a si disponib
-      const item = _fhfItemsById[movieId];
-      if (item) {
-        const norm = _normalizeFhfItem(item);
-        // Si TMDB id disponib, ouvri modal TMDB nòmal
-        if (norm.id && !isNaN(norm.id)) {
-          openDetail(norm.id, norm.media_type || 'movie');
-          return;
-        }
-        // Sinon, ouvri player dirèkteman ak titre a
-        openPlayer(norm.id || movieId, norm.title || norm.name || '', norm.poster_path || '', '', '');
-        return;
-      }
-      // Fallback: eseye ouvri player dirèkteman
-      openPlayer(movieId, '', '', '', '');
-    }
-
-        async function handleSearch(query) {
+    async function handleSearch(query) {
       clearTimeout(searchTimer);
-      clearTimeout(_fhfSuggestTimer);
       const clearBtn    = document.getElementById('searchClearBtn');
       const defaultView = document.getElementById('searchDefaultView');
       const resultsView = document.getElementById('searchResultsView');
@@ -3952,15 +3788,8 @@
         resultsView.style.display = 'none';
         const sf = document.getElementById('searchFilters');
         if (sf) sf.style.display = 'none';
-        _hideFhfAutocomplete();
         return;
       }
-
-      // ── Autocomplete FHF (200ms debounce) ──
-      _fhfSuggestTimer = setTimeout(async () => {
-        const suggestions = await _fetchFhfSuggest(query);
-        if (suggestions) _renderFhfAutocomplete(suggestions);
-      }, 200);
 
       defaultView.style.display = 'none';
       resultsView.style.display = 'block';
@@ -3976,34 +3805,11 @@
         </div>`).join('');
 
       searchTimer = setTimeout(async () => {
-        _hideFhfAutocomplete();
         try {
-          let items = [];
-          let usedFhf = false;
-
-          // ── Eseye FHF d'abòd ──
-          if (!DEMO_MODE) {
-            const fhfResults = await _fetchFhfSearch(query);
-            if (fhfResults && fhfResults.length) {
-              items = fhfResults.map(_normalizeFhfItem).slice(0, 36);
-              usedFhf = true;
-
-              // Badge "Source: FHF" nan banyè
-              const infoEl = document.getElementById('searchFilterInfo');
-              if (infoEl) {
-                infoEl.style.display = 'block';
-                infoEl.innerHTML = `<span style="color:#e50914;font-weight:700;">${items.length}</span> résultat(s) via <span style="color:#e50914;font-weight:700;">FreeHandyFlix</span> 🎯`;
-              }
-            }
-          }
-
-          // ── Fallback TMDB si FHF vide oswa DEMO_MODE ──
-          if (!items.length) {
-            const data = DEMO_MODE
-              ? { results: [...DEMO_MOVIES, ...DEMO_SERIES].filter(m => (m.title||m.name||'').toLowerCase().includes(query.toLowerCase())) }
-              : await tmdb('/search/multi', `&query=${encodeURIComponent(query)}`);
-            items = (data.results||[]).filter(m => m.media_type !== 'person').slice(0, 36);
-          }
+          const data = DEMO_MODE
+            ? { results: [...DEMO_MOVIES, ...DEMO_SERIES].filter(m => (m.title||m.name||'').toLowerCase().includes(query.toLowerCase())) }
+            : await tmdb('/search/multi', `&query=${encodeURIComponent(query)}`);
+          const items = (data.results||[]).filter(m => m.media_type !== 'person').slice(0, 36);
 
           _lastSearchResults = items;
 
@@ -4015,7 +3821,6 @@
 
           addRecentSearch(query);
           try { var u=new URL(window.location.href); u.searchParams.set('q',query); history.replaceState(null,'',u.toString()); } catch(e) {}
-
 
           applySearchFilters();
         } catch(e) {
@@ -4178,53 +3983,6 @@
           <p style="font-size:11px;font-weight:600;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3;color:white;">${t}</p>
         </div>`;
       }).join('');
-    }
-
-    // Jwe dirèkteman yon stream FHF (proxyUrl oswa m3u8/mp4)
-    function _playFhfDirect(streamUrl, title, year) {
-      // Detèmine si HLS oswa MP4
-      const isHls = streamUrl.includes('.m3u8') || streamUrl.includes('/hls') || streamUrl.includes('manifest');
-      // Reutilize modal video ekzistant
-      const modal = document.getElementById('videoModal');
-      if (modal) {
-        modal.style.display = 'flex';
-        const titleEl = document.getElementById('playerTitle');
-        const metaEl  = document.getElementById('playerMeta');
-        if (titleEl) titleEl.textContent = title;
-        if (metaEl)  metaEl.textContent  = year ? `${year} · FreeHandyFlix` : 'FreeHandyFlix';
-        // Retire player presedan
-        const existingVideo = modal.querySelector('video#fhfDirectVideo');
-        if (existingVideo) existingVideo.remove();
-        const existingFrame = modal.querySelector('iframe#fhfDirectIframe');
-        if (existingFrame) existingFrame.remove();
-        // Jwenn container player
-        let container = modal.querySelector('#playerContainer') || modal.querySelector('#iframeContainer') || modal;
-        if (isHls && window.Hls && Hls.isSupported()) {
-          const video = document.createElement('video');
-          video.id = 'fhfDirectVideo';
-          video.controls = true;
-          video.autoplay = true;
-          video.style.cssText = 'width:100%;height:100%;background:#000;position:absolute;inset:0;z-index:1;';
-          container.appendChild(video);
-          const hls = new Hls();
-          hls.loadSource(streamUrl);
-          hls.attachMedia(video);
-          // Pwopreman detache lè ferme
-          modal._fhfHls = hls;
-        } else {
-          // MP4 dirèk oswa HLS natif (Safari)
-          const video = document.createElement('video');
-          video.id = 'fhfDirectVideo';
-          video.controls = true;
-          video.autoplay = true;
-          video.src = streamUrl;
-          video.style.cssText = 'width:100%;height:100%;background:#000;position:absolute;inset:0;z-index:1;';
-          container.appendChild(video);
-        }
-      } else {
-        // Fallback: ouvri nan tab
-        window.open(streamUrl, '_blank');
-      }
     }
 
     function resetSearchFilters() {
