@@ -5233,6 +5233,7 @@
     }
 
     function _tryVidSrc(movieId, title, posterPath) {
+      _markPlayerOpened();
       if (_vidsrcIdx >= _VIDSRC_SOURCES.length) {
         playWithFallback(movieId, title, posterPath);
         return;
@@ -5531,6 +5532,7 @@
     }
 
     function _playVidSrcEpisode(tmdbId, season, episode, title) {
+      _markPlayerOpened();
       var oldModal = document.getElementById('vidsrcSeriesModal');
       if (oldModal) oldModal.remove();
 
@@ -6067,7 +6069,15 @@
     }
 
 
-    function closePlayer() {
+    var _playerHistoryPushed = false;
+    function _markPlayerOpened() {
+      if (!_playerHistoryPushed) {
+        try { history.pushState({ videoPlayerOpen: true }, ''); } catch(e) {}
+        _playerHistoryPushed = true;
+      }
+    }
+
+    function closePlayer(fromPopstate) {
       try {
         const video = document.getElementById('mainVideo');
         if (video) {
@@ -6110,7 +6120,17 @@
           screen.orientation.lock('portrait').catch(() => {});
         }
       } catch(e) {}
+
+      // Senkronize pile istwa a: si nou te ajoute yon etap lè pleyè a te louvri,
+      // retire l kounye a (sof si closePlayer rele DEPI yon popstate, pou evite bouk enfini)
+      if (_playerHistoryPushed) {
+        _playerHistoryPushed = false;
+        if (!fromPopstate) {
+          try { history.back(); } catch(e) {}
+        }
+      }
     }
+
 
     // ─── MA LISTE PAGE ───
     function showWatchlistPage() {
@@ -7753,7 +7773,7 @@
       // Si pleyè videyo a louvri, fèmen l olye navige (evite bug overlap)
       const vidModal = document.getElementById('videoModal');
       if (vidModal && vidModal.style.display !== 'none' && vidModal.style.display !== '') {
-        closePlayer();
+        closePlayer(true);
         return;
       }
       // If match modal is open, close it instead of navigating
