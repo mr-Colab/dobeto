@@ -2193,7 +2193,7 @@
 
           <!-- Boutons action -->
           <div style="display:flex;gap:12px;padding:0 28px 24px;flex-wrap:wrap">
-            <button onclick="closeModal();(type==='tv'?openVidsrcSeries:openPlayer)(${id},'${title.replace(/'/g,"\\'").replace(/"/g,'\\"')}','${movie.poster_path||''}','${year}','${rating}')"
+            <button onclick="closeModal();${type==='tv'?'openVidsrcSeries':'openPlayer'}(${id},'${title.replace(/'/g,"\\'").replace(/"/g,'\\"')}','${movie.poster_path||''}','${year}','${rating}')"
               style="background:white;color:black;padding:11px 28px;border-radius:4px;font-weight:700;font-size:15px;border:none;cursor:pointer;display:flex;align-items:center;gap:8px">
               ▶ Regarder
             </button>
