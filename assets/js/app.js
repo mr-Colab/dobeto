@@ -7746,6 +7746,12 @@
 
     // Koute bouton Back / Forward navigatè a
     window.addEventListener('popstate', function(e) {
+      // Si pleyè videyo a louvri, fèmen l olye navige (evite bug overlap)
+      const vidModal = document.getElementById('videoModal');
+      if (vidModal && vidModal.style.display !== 'none' && vidModal.style.display !== '') {
+        closePlayer();
+        return;
+      }
       // If match modal is open, close it instead of navigating
       const matchModal = document.getElementById('matchDetailModal');
       if (matchModal && matchModal.classList.contains('md-open')) {
