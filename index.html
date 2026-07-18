@@ -3510,6 +3510,15 @@
       </div>
     </div>
 
+    <!-- Trending Movie -->
+    <div class="content-section" id="trendingMovieSection">
+      <div class="section-header">
+        <div class="section-title">Trending <span class="accent">Movie</span></div>
+        <button class="section-more" onclick="showMorePage('trendingMovieRow','Trending Movie', async(p)=>(await tmdb('/trending/movie/week','&page='+p)).results.filter(m=>m.poster_path).map(m=>createMovieCard(m,'movie')).join(''))">Plus →</button>
+      </div>
+      <div class="movies-row" id="trendingMovieRow"></div>
+    </div>
+
     <!-- Genre Tabs -->
     <div class="genre-tabs" id="mainGenreTabs">
       <button class="tab-btn active" data-tab="Tout"    onclick="activateTab(this)">Tout</button>
@@ -3680,6 +3689,15 @@
         <button class="section-more" onclick="showMorePage('nollywoodRow','Popular Nollywood', async(p)=>(await tmdb('/discover/movie','&with_origin_country=NG&sort_by=popularity.desc&vote_count.gte=5&page='+p)).results.filter(m=>m.poster_path).map(m=>createMovieCard(m,'movie')).join(''))">Voir tout →</button>
       </div>
       <div class="movies-row" id="nollywoodRow"></div>
+    </div>
+
+    <!-- 🇳🇬 2026 Nollywood Movie -->
+    <div class="content-section" id="nollywood2026Section">
+      <div class="section-header">
+        <div class="section-title">2026 <span class="accent">Nollywood Movie</span></div>
+        <button class="section-more" onclick="showMorePage('nollywood2026Row','2026 Nollywood Movie', async(p)=>(await tmdb('/discover/movie','&with_origin_country=NG&primary_release_year=2026&sort_by=popularity.desc&page='+p)).results.filter(m=>m.poster_path).map(m=>createMovieCard(m,'movie')).join(''))">Plus →</button>
+      </div>
+      <div class="movies-row" id="nollywood2026Row"></div>
     </div>
 
     <!-- Fighters on Screen -->
