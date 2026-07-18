@@ -671,8 +671,12 @@
         setTimeout(() => loadAnimeSection(), 500);
         // Chaje seksyon Drama
         setTimeout(() => loadDramaSection(), 650);
+        // Chaje seksyon Trending Movie
+        setTimeout(() => loadTrendingMovieSection(), 720);
         // Chaje seksyon Nollywood
         setTimeout(() => loadNollywoodSection(), 750);
+        // Chaje seksyon 2026 Nollywood Movie
+        setTimeout(() => loadNollywood2026Section(), 770);
         // Chaje seksyon Òrè
         setTimeout(() => initHorrorSection(), 800);
         // Chaje seksyon Fighters on Screen
@@ -892,6 +896,44 @@
         revealSection('nollywoodRow', (movies.length ? movies : DEMO_MOVIES).map(m => createMovieCard(m, 'movie')).join(''));
       } catch(e) {
         revealSection('nollywoodRow', DEMO_MOVIES.map(m => createMovieCard(m, 'movie')).join(''));
+      }
+    }
+
+    // ─── TRENDING MOVIE SECTION ───
+    async function loadTrendingMovieSection() {
+      const el = document.getElementById('trendingMovieRow');
+      if (!el) return;
+      el.innerHTML = skeletonCards();
+      try {
+        const data = DEMO_MODE
+          ? { results: DEMO_MOVIES }
+          : await tmdb('/trending/movie/week', '');
+        const movies = (data.results || DEMO_MOVIES).filter(m => m.poster_path).slice(0, 14);
+        revealSection('trendingMovieRow', (movies.length ? movies : DEMO_MOVIES).map(m => createMovieCard(m, 'movie')).join(''));
+      } catch(e) {
+        revealSection('trendingMovieRow', DEMO_MOVIES.map(m => createMovieCard(m, 'movie')).join(''));
+      }
+    }
+
+    // ─── 2026 NOLLYWOOD MOVIE SECTION ───
+    async function loadNollywood2026Section() {
+      const el = document.getElementById('nollywood2026Row');
+      if (!el) return;
+      el.innerHTML = skeletonCards();
+      try {
+        const data = DEMO_MODE
+          ? { results: demoByCountry('NG') }
+          : await tmdb('/discover/movie', '&with_origin_country=NG&primary_release_year=2026&sort_by=popularity.desc');
+        const movies = (data.results || []).filter(m => m.poster_path).slice(0, 14);
+        if (movies.length) {
+          revealSection('nollywood2026Row', movies.map(m => createMovieCard(m, 'movie')).join(''));
+        } else {
+          const sec = document.getElementById('nollywood2026Section');
+          if (sec) sec.style.display = 'none';
+        }
+      } catch(e) {
+        const sec = document.getElementById('nollywood2026Section');
+        if (sec) sec.style.display = 'none';
       }
     }
 
