@@ -5278,11 +5278,18 @@
       wrap.appendChild(iframe);
 
       // Bouclye pou anpeche klike sou iframe voye moun sou lòt sit (popunder/redirect)
+      // Re-aparèt otomatikman apre chak tap, pou iframe a pa janm gen yon fenèt san limit
       var shield = document.createElement('div');
       shield.id = 'iframeShield';
       shield.style.cssText = 'position:absolute;inset:0;z-index:3;cursor:pointer;';
       shield.title = 'Klike pou jwe videyo a';
-      shield.onclick = function() { shield.remove(); };
+      shield.onclick = function() {
+        shield.style.display = 'none';
+        clearTimeout(shield._rearmTimer);
+        shield._rearmTimer = setTimeout(function() {
+          if (document.body.contains(shield)) shield.style.display = 'block';
+        }, 700);
+      };
       wrap.appendChild(shield);
     }
 
@@ -5568,11 +5575,18 @@
       wrap.appendChild(iframe);
 
       // Bouclye pou anpeche klike sou iframe voye moun sou lòt sit (popunder/redirect)
+      // Re-aparèt otomatikman apre chak tap, pou iframe a pa janm gen yon fenèt san limit
       var shield = document.createElement('div');
       shield.id = 'iframeShield';
       shield.style.cssText = 'position:absolute;inset:0;z-index:3;cursor:pointer;';
       shield.title = 'Klike pou jwe videyo a';
-      shield.onclick = function() { shield.remove(); };
+      shield.onclick = function() {
+        shield.style.display = 'none';
+        clearTimeout(shield._rearmTimer);
+        shield._rearmTimer = setTimeout(function() {
+          if (document.body.contains(shield)) shield.style.display = 'block';
+        }, 700);
+      };
       wrap.appendChild(shield);
     }
 
