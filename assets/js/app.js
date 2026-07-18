@@ -5111,7 +5111,8 @@
       if (!modal) return;
       modal.style.display = 'flex';
       modal.style.flexDirection = 'column';
-      document.body.style.overflow = 'hidden';
+      // Pa bloke scroll body a — modal la deja fixed+inset:0, li kouvri tout ekran an pou kont li.
+      // (Anvan, sa te lakòz scroll "kole" pou tout tan si yon redirect ekstèn t ap eskape avan closePlayer())
 
       currentMovieData = { movieId, title, posterPath, year, rating };
 
@@ -5577,7 +5578,7 @@
       var wrap = document.getElementById('videoModal') || document.getElementById('videoPlayerModal') || document.getElementById('playerOverlay');
       if (!wrap) return;
       wrap.style.display = 'flex';
-      document.body.style.overflow = 'hidden';
+      // Pa bloke scroll body a — modal la deja fixed+inset:0, li kouvri tout ekran an pou kont li.
       try { document.getElementById('switchSourceBtn').style.display = 'inline-block'; } catch(e) {}
 
       var video    = document.getElementById('mainVideo');
@@ -7155,7 +7156,7 @@
       if (!vModal) return;
       vModal.style.display = 'flex';
       vModal.style.flexDirection = 'column';
-      document.body.style.overflow = 'hidden';
+      // Pa bloke scroll body a — modal la deja fixed+inset:0, li kouvri tout ekran an pou kont li.
       currentMovieData = { movieId: mediaId, title, posterPath: poster, year, rating };
       try { closeTrailerModal(); } catch(e) {}
       try {
