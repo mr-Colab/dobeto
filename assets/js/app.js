@@ -5221,9 +5221,9 @@
 
     // -- VidSrc chain: vidsrc.to => vidsrc.me => 2embed --
     var _VIDSRC_SOURCES = [
-      function(id) { return 'https://vidsrc.to/embed/movie/' + id; },
       function(id) { return 'https://vidsrc.me/embed/movie?tmdb=' + id; },
-      function(id) { return 'https://www.2embed.cc/embed/' + id; }
+      function(id) { return 'https://www.2embed.cc/embed/' + id; },
+      function(id) { return 'https://vidsrc.to/embed/movie/' + id; }
     ];
     var _vidsrcIdx = 0;
     var _vidsrcCurrentMovie = null; // { movieId, title, posterPath } — pou bouton "Lòt sous"
@@ -5543,9 +5543,9 @@
 
     // -- VidSrc chain pou EPISÒD (menm 3 sous ak fim yo): vidsrc.to => vidsrc.me => 2embed --
     var _VIDSRC_TV_SOURCES = [
-      function(id,s,e) { return 'https://vidsrc.to/embed/tv/' + id + '/' + s + '/' + e; },
       function(id,s,e) { return 'https://vidsrc.me/embed/tv?tmdb=' + id + '&season=' + s + '&episode=' + e; },
-      function(id,s,e) { return 'https://www.2embed.cc/embed/tv/' + id + '/' + s + '/' + e; }
+      function(id,s,e) { return 'https://www.2embed.cc/embed/tv/' + id + '/' + s + '/' + e; },
+      function(id,s,e) { return 'https://vidsrc.to/embed/tv/' + id + '/' + s + '/' + e; }
     ];
     var _vidsrcTvIdx = 0;
     var _vidsrcTvCurrent = null; // { tmdbId, season, episode, title } — pou bouton "Lòt sous"
@@ -7859,20 +7859,29 @@
     });
 
     // ── Filè sekirite: si yon pub/redirect vòlè paj la pandan videyo a t ap jwe,
-    //    lè itilizatè a retounen (bfcache / back), verifye scroll la pa rete bloke pou gremesi ──
+    //    verifye REGULYÈMAN (pa sèlman lè yon evènman navigatè fyab deklanche)
+    //    ke scroll la pa rete bloke pou gremesi ──
     function _unstickPageIfNeeded() {
       try {
-        const vidModal = document.getElementById('videoModal');
-        const visible = vidModal && vidModal.style.display !== 'none' && vidModal.style.display !== '';
-        if (!visible && document.body.style.overflow === 'hidden') {
+        const vidModal   = document.getElementById('videoModal');
+        const movieModal = document.getElementById('movieModal');
+        const trailerModal = document.getElementById('trailerModal');
+        const vidOpen    = vidModal && vidModal.style.display !== 'none' && vidModal.style.display !== '';
+        const movieOpen  = movieModal && movieModal.style.display !== 'none' && movieModal.style.display !== '';
+        const trailerOpen = trailerModal && trailerModal.classList.contains('open');
+        const anyOpen = vidOpen || movieOpen || trailerOpen;
+        if (!anyOpen && document.body.style.overflow === 'hidden') {
           document.body.style.overflow = '';
         }
       } catch(e) {}
     }
     window.addEventListener('pageshow', _unstickPageIfNeeded);
+    window.addEventListener('focus', _unstickPageIfNeeded);
     document.addEventListener('visibilitychange', function() {
       if (document.visibilityState === 'visible') _unstickPageIfNeeded();
     });
+    // Verifikasyon regilye — pa depann de okenn evènman, mache kèlkeswa jan redirect la rive
+    setInterval(_unstickPageIfNeeded, 1500);
 
     // ─── LANGUAGE SYSTEM ───
     let currentLang = localStorage.getItem('dob_lang') || 'fr';
