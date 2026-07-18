@@ -5226,9 +5226,11 @@
       function(id) { return 'https://www.2embed.cc/embed/' + id; }
     ];
     var _vidsrcIdx = 0;
+    var _vidsrcCurrentMovie = null; // { movieId, title, posterPath } — pou bouton "Lòt sous"
 
     function _playVidSrcChain(movieId, title, posterPath, year, rating) {
       _vidsrcIdx = 0;
+      _vidsrcCurrentMovie = { movieId: movieId, title: title, posterPath: posterPath };
       _tryVidSrc(movieId, title, posterPath);
     }
 
@@ -5254,6 +5256,7 @@
 
       var wrap = document.getElementById('videoPlayerModal') || document.getElementById('playerOverlay');
       if (!wrap) { playWithFallback(movieId, title, posterPath); return; }
+      try { document.getElementById('switchSourceBtn').style.display = 'inline-block'; } catch(e) {}
 
       var iframe = document.createElement('iframe');
       iframe.id  = 'driveFrame';
@@ -5538,17 +5541,44 @@
       }
     }
 
+    // -- VidSrc chain pou EPISÒD (menm 3 sous ak fim yo): vidsrc.to => vidsrc.me => 2embed --
+    var _VIDSRC_TV_SOURCES = [
+      function(id,s,e) { return 'https://vidsrc.to/embed/tv/' + id + '/' + s + '/' + e; },
+      function(id,s,e) { return 'https://vidsrc.me/embed/tv?tmdb=' + id + '&season=' + s + '&episode=' + e; },
+      function(id,s,e) { return 'https://www.2embed.cc/embed/tv/' + id + '/' + s + '/' + e; }
+    ];
+    var _vidsrcTvIdx = 0;
+    var _vidsrcTvCurrent = null; // { tmdbId, season, episode, title } — pou bouton "Lòt sous"
+
+    function _switchCurrentVidSrcSource() {
+      if (_vidsrcTvCurrent) {
+        _vidsrcTvIdx++;
+        _playVidSrcEpisode(_vidsrcTvCurrent.tmdbId, _vidsrcTvCurrent.season, _vidsrcTvCurrent.episode, _vidsrcTvCurrent.title);
+      } else if (_vidsrcCurrentMovie) {
+        _vidsrcIdx++;
+        _tryVidSrc(_vidsrcCurrentMovie.movieId, _vidsrcCurrentMovie.title, _vidsrcCurrentMovie.posterPath);
+      }
+    }
+
     function _playVidSrcEpisode(tmdbId, season, episode, title) {
       _markPlayerOpened();
       var oldModal = document.getElementById('vidsrcSeriesModal');
       if (oldModal) oldModal.remove();
 
-      var url = 'https://vidsrc.to/embed/tv/' + tmdbId + '/' + season + '/' + episode;
+      // Si se yon nouvo episòd (diferan de dènye a), rekòmanse chèn sous la de zewo
+      var isNew = !_vidsrcTvCurrent || _vidsrcTvCurrent.tmdbId != tmdbId || _vidsrcTvCurrent.season != season || _vidsrcTvCurrent.episode != episode;
+      if (isNew) _vidsrcTvIdx = 0;
+      if (_vidsrcTvIdx >= _VIDSRC_TV_SOURCES.length) _vidsrcTvIdx = 0; // boukle si tout sous fin eseye
+      _vidsrcTvCurrent = { tmdbId: tmdbId, season: season, episode: episode, title: title };
+
+      var url = _VIDSRC_TV_SOURCES[_vidsrcTvIdx](tmdbId, season, episode);
+      var _thisIdx = _vidsrcTvIdx;
 
       var wrap = document.getElementById('videoModal') || document.getElementById('videoPlayerModal') || document.getElementById('playerOverlay');
       if (!wrap) return;
       wrap.style.display = 'flex';
       document.body.style.overflow = 'hidden';
+      try { document.getElementById('switchSourceBtn').style.display = 'inline-block'; } catch(e) {}
 
       var video    = document.getElementById('mainVideo');
       var noScreen = document.getElementById('noVideoScreen');
@@ -5573,6 +5603,15 @@
       iframe.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:none;background:#000;z-index:2;';
       wrap.style.position = 'relative';
       wrap.appendChild(iframe);
+
+      // Si iframe pa chaje nan 8s, eseye pwochen sous otomatikman
+      var tvTimer = setTimeout(function() {
+        if (document.getElementById('driveFrame') === iframe && _vidsrcTvIdx === _thisIdx) {
+          _vidsrcTvIdx++;
+          _playVidSrcEpisode(tmdbId, season, episode, title);
+        }
+      }, 8000);
+      iframe.onload = function() { clearTimeout(tvTimer); };
 
       // Bouclye pou anpeche klike sou iframe voye moun sou lòt sit (popunder/redirect)
       // Re-aparèt otomatikman apre chak tap, pou iframe a pa janm gen yon fenèt san limit
@@ -6137,6 +6176,7 @@
 
       try { document.getElementById('videoModal').style.display = 'none'; } catch(e) {}
       try { document.getElementById('adOverlay').style.display = 'none'; } catch(e) {}
+      try { document.getElementById('switchSourceBtn').style.display = 'none'; } catch(e) {}
       document.body.style.overflow = '';
       if (_adInterval) { clearInterval(_adInterval); _adInterval = null; }
       if (_adTimer) { clearInterval(_adTimer); _adTimer = null; }
