@@ -5273,6 +5273,14 @@
 
       wrap.style.position = 'relative';
       wrap.appendChild(iframe);
+
+      // Bouclye pou anpeche klike sou iframe voye moun sou lòt sit (popunder/redirect)
+      var shield = document.createElement('div');
+      shield.id = 'iframeShield';
+      shield.style.cssText = 'position:absolute;inset:0;z-index:3;cursor:pointer;';
+      shield.title = 'Klike pou jwe videyo a';
+      shield.onclick = function() { shield.remove(); };
+      wrap.appendChild(shield);
     }
 
     // Montre yon ti spinner "Recherche d'une source..." pandan n ap tcheke apii FHF
@@ -5552,6 +5560,14 @@
       iframe.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:none;background:#000;z-index:2;';
       wrap.style.position = 'relative';
       wrap.appendChild(iframe);
+
+      // Bouclye pou anpeche klike sou iframe voye moun sou lòt sit (popunder/redirect)
+      var shield = document.createElement('div');
+      shield.id = 'iframeShield';
+      shield.style.cssText = 'position:absolute;inset:0;z-index:3;cursor:pointer;';
+      shield.title = 'Klike pou jwe videyo a';
+      shield.onclick = function() { shield.remove(); };
+      wrap.appendChild(shield);
     }
 
     async function openVidsrcSeries(tmdbId, title, posterPath, year, rating) {
