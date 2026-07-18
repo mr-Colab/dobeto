@@ -5166,9 +5166,9 @@
 
       // OPSYON C (apii) retire — pa gen API key — ale dirèk nan VidSrc
 
-      // -- 5. VidSrc fallback chain (TMDB ID requis) --
+      // -- 5. VidSrc = sous prensipal (TMDB ID requis, pa depann de DEMO_MODE) --
       // Si movieId se yon TMDB ID nimerik, eseye VidSrc => vidsrc.me => 2embed
-      if (!DEMO_MODE && movieId && /^\d+$/.test(String(movieId))) {
+      if (movieId && /^\d+$/.test(String(movieId))) {
         _playVidSrcChain(movieId, title, posterPath, year, rating);
         return;
       }
