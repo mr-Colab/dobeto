@@ -5259,6 +5259,8 @@
       iframe.src = url;
       iframe.setAttribute('allowfullscreen', '');
       iframe.setAttribute('allow', 'autoplay; fullscreen; encrypted-media');
+      // Sandbox: anpeche iframe a redirije paj la oswa louvri popup/nouvo fenèt
+      iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-presentation allow-orientation-lock');
       iframe.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:none;background:#000;z-index:2;';
 
       // Timeout: si iframe pa chaje nan 8s eseye prochain source
@@ -5557,6 +5559,8 @@
       iframe.src = url;
       iframe.setAttribute('allowfullscreen', '');
       iframe.setAttribute('allow', 'autoplay; fullscreen; encrypted-media');
+      // Sandbox: anpeche iframe a redirije paj la oswa louvri popup/nouvo fenèt
+      iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-presentation allow-orientation-lock');
       iframe.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:none;background:#000;z-index:2;';
       wrap.style.position = 'relative';
       wrap.appendChild(iframe);
@@ -7765,6 +7769,22 @@
         const user = JSON.parse(localStorage.getItem('currentUser') || 'null');
         showPage('homePage', false);
       }
+    });
+
+    // ── Filè sekirite: si yon pub/redirect vòlè paj la pandan videyo a t ap jwe,
+    //    lè itilizatè a retounen (bfcache / back), verifye scroll la pa rete bloke pou gremesi ──
+    function _unstickPageIfNeeded() {
+      try {
+        const vidModal = document.getElementById('videoModal');
+        const visible = vidModal && vidModal.style.display !== 'none' && vidModal.style.display !== '';
+        if (!visible && document.body.style.overflow === 'hidden') {
+          document.body.style.overflow = '';
+        }
+      } catch(e) {}
+    }
+    window.addEventListener('pageshow', _unstickPageIfNeeded);
+    document.addEventListener('visibilitychange', function() {
+      if (document.visibilityState === 'visible') _unstickPageIfNeeded();
     });
 
     // ─── LANGUAGE SYSTEM ───
