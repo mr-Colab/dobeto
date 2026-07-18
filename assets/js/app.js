@@ -5090,6 +5090,30 @@
 
 
 
+    // ─────────────────────────────────────────────────────────────
+    // ── LIMIT GRATIS: 5 fim/seri gratis, apre sa → mande VIP ──
+    // contentKey dwe yon idantifyan inik pou chak fim/seri (pa chak episòd),
+    // konsa rejwe menm kontni an pa konte de fwa.
+    function _checkFreeLimitGate(contentKey) {
+      try {
+        if (typeof isVIP === 'function' && isVIP()) return true;
+        var watched = JSON.parse(localStorage.getItem('dob_free_watched') || '[]');
+        var key = String(contentKey);
+        if (watched.indexOf(key) !== -1) return true; // deja gade — rejwe gratis
+        if (watched.length >= 5) {
+          if (typeof showToast === 'function') showToast('🔒 Ou fin gade 5 kontni gratis ou yo. Vin VIP pou aksè san limit!');
+          if (typeof openVipModal === 'function') openVipModal();
+          return false;
+        }
+        watched.push(key);
+        localStorage.setItem('dob_free_watched', JSON.stringify(watched));
+        return true;
+      } catch (e) {
+        return true; // an ka erè, pa bloke aksè a
+      }
+    }
+    // ─────────────────────────────────────────────────────────────
+
     function openPlayer(movieId, title, posterPath, year, rating) {
       try {
         // ── Auth gate: si pa konekte → montre modal login/register ──
@@ -5098,6 +5122,8 @@
           const _t = !!localStorage.getItem('dob_token');
           if (!(_u && _u.name) && !_t) { _showAuthGate(); return; }
         } catch(e) {}
+        // ── Limit 5 gratis, apre sa VIP ──
+        if (!_checkFreeLimitGate(movieId)) return;
         _openPlayerDirect(movieId, title, posterPath, year, rating);
       } catch(e) {
         console.error('Erè openPlayer:', e);
@@ -5492,6 +5518,8 @@
 
     // -- VidSrc Series Selector: chèche sezon/episod TMDB epi jwè via VidSrc --
     async function _openVidSrcSeriesSelector(tmdbId, title, posterPath, year, rating) {
+      // ── Limit 5 gratis, apre sa VIP (seri a konte kòm 1 sèl inite) ──
+      if (!_checkFreeLimitGate('series_' + tmdbId)) return;
       var oldModal = document.getElementById('vidsrcSeriesModal');
       if (oldModal) oldModal.remove();
 
@@ -7054,6 +7082,8 @@
     function openSeriesPage(seriesId) {
       const series = LOCAL_VIDEOS.find(v => v.id === seriesId);
       if (!series || !series.seasons) return;
+      // ── Limit 5 gratis, apre sa VIP (seri a konte kòm 1 sèl inite, tout episòd gratis apre) ──
+      if (!_checkFreeLimitGate('series_' + seriesId)) return;
 
       // Remove any existing modal
       const old = document.getElementById('seriesModal');
