@@ -2278,7 +2278,7 @@
             <h4 style="font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#888;margin-bottom:14px">Saisons</h4>
             <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none;-webkit-overflow-scrolling:touch;">
               ${movie.seasons.filter(s=>s.season_number>0).map(s => `
-                <div onclick="closeModal();openVidsrcSeries(${movie.id},'${title.replace(/'/g,"\'").replace(/"/g,'\"')}','${movie.poster_path||''}','${year}','${rating}')" style="flex-shrink:0;width:120px;cursor:pointer;transition:transform 0.2s" onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform='scale(1)'">
+                <div onclick="closeModal();openVidsrcSeries(${movie.id},'${title.replace(/'/g,"\\'").replace(/"/g,'\\"')}','${movie.poster_path||''}','${year}','${rating}')" style="flex-shrink:0;width:120px;cursor:pointer;transition:transform 0.2s" onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform='scale(1)'">
                   <div style="position:relative;height:70px;border-radius:8px;overflow:hidden;background:linear-gradient(135deg,#1a1a2e,#333);margin-bottom:6px;display:flex;align-items:center;justify-content:center;">
                     ${s.poster_path ? `<img src="https://image.tmdb.org/t/p/w185${s.poster_path}" style="width:100%;height:100%;object-fit:cover">` : `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"><rect x="2" y="7" width="20" height="15" rx="2"/><polyline points="17 2 12 7 7 2"/></svg>`}
                     <div style="position:absolute;inset:0;background:rgba(0,0,0,0.35);display:flex;align-items:center;justify-content:center;">
@@ -2290,7 +2290,7 @@
                 </div>
               `).join('')}
             </div>
-            <button onclick="closeModal();openVidsrcSeries(${movie.id},'${title.replace(/'/g,"\'").replace(/"/g,'\"')}','${movie.poster_path||''}','${year}','${rating}')"
+            <button onclick="closeModal();openVidsrcSeries(${movie.id},'${title.replace(/'/g,"\\'").replace(/"/g,'\\"')}','${movie.poster_path||''}','${year}','${rating}')"
               style="width:100%;margin-top:8px;padding:11px;border-radius:8px;border:1px solid rgba(229,9,20,0.35);background:rgba(229,9,20,0.1);color:#e50914;font-size:13px;font-weight:700;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:8px"
               onmouseover="this.style.background='rgba(229,9,20,0.22)'" onmouseout="this.style.background='rgba(229,9,20,0.1)'">
               Voir tous les épisodes →
@@ -3767,7 +3767,7 @@
       if (recents.length && recentSec && recentList) {
         recentSec.style.display = 'block';
         recentList.innerHTML = recents.map(r => `
-          <div onclick="document.getElementById('searchInput').value='${r.replace(/'/g,"\'")}';handleSearch('${r.replace(/'/g,"\'")}');"
+          <div onclick="document.getElementById('searchInput').value='${r.replace(/'/g,"\\'")}';handleSearch('${r.replace(/'/g,"\\'")}');"
             style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);
             border-radius:20px;padding:7px 14px;cursor:pointer;transition:background 0.2s;font-size:13px;color:rgba(255,255,255,0.8);"
             onmouseover="this.style.background='rgba(255,255,255,0.12)'" onmouseout="this.style.background='rgba(255,255,255,0.07)'">
@@ -6985,7 +6985,7 @@
       modal.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#0a0a0a;overflow-y:auto;-webkit-overflow-scrolling:touch;';
       const cards = LOCAL_VIDEOS.map(v => {
         const isSeries = v.type === 'tv' && v.seasons;
-        const safeTitle = v.title.replace(/'/g, "\'");
+        const safeTitle = v.title.replace(/'/g, "\\'");
         const onclick = isSeries
           ? `openSeriesPage('${v.id}')`
           : `openPlayer('${v.archiveId||v.driveId||v.id}','${safeTitle}','${v.poster||''}','${v.year}','${v.rating}')`;
