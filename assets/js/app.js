@@ -5046,6 +5046,45 @@
         rating: '4.5',
       },
 
+      {
+        id: 'local_video_D2NnL3iSJhI',
+        title: "Film d'Action Complet",
+        type: 'movie',
+        genre: 'Action · Aventure',
+        year: '2026',
+        sourceType: 'youtube',
+        youtubeId: 'D2NnL3iSJhI',
+        poster: 'https://i.ytimg.com/vi/D2NnL3iSJhI/hqdefault.jpg',
+        description: "Film complet en français, plein d'action et de rebondissements.",
+        rating: '4.5',
+      },
+
+      {
+        id: 'local_video_RSpfg2uwiXY',
+        title: "Film d'Action Complet",
+        type: 'movie',
+        genre: 'Action · Aventure',
+        year: '2026',
+        sourceType: 'youtube',
+        youtubeId: 'RSpfg2uwiXY',
+        poster: 'https://i.ytimg.com/vi/RSpfg2uwiXY/hqdefault.jpg',
+        description: "Film complet en français, plein d'action et de rebondissements.",
+        rating: '4.5',
+      },
+
+      {
+        id: 'local_video_1djb9vwKtoA',
+        title: "Film d'Action Complet",
+        type: 'movie',
+        genre: 'Action · Aventure',
+        year: '2026',
+        sourceType: 'youtube',
+        youtubeId: '1djb9vwKtoA',
+        poster: 'https://i.ytimg.com/vi/1djb9vwKtoA/hqdefault.jpg',
+        description: "Film complet en français, plein d'action et de rebondissements.",
+        rating: '4.5',
+      },
+
     ]; // Fèmen LOCAL_VIDEOS
 
     function getArchiveEmbedUrl(archiveId) {
