@@ -5033,6 +5033,19 @@
         rating: '5.4',
       },
 
+      {
+        id: 'local_trahi_copine_chat_rang_f_2026',
+        title: 'Trahi par sa copine : son chat de rang F devient une créature divine',
+        type: 'movie',
+        genre: 'Animation · Fantastique',
+        year: '2026',
+        sourceType: 'youtube',
+        youtubeId: 'TLGekqGGRwY',
+        poster: 'https://i.ytimg.com/vi/TLGekqGGRwY/hqdefault.jpg',
+        description: "Trahi par sa copine, un jeune dresseur voit son chat de rang F, jugé sans valeur, se réveiller peu à peu comme une créature divine surpuissante. Un récit de revanche et de transformation où la loyauté d'un compagnon méprisé change tout le destin de son maître.",
+        rating: '4.5',
+      },
+
     ]; // Fèmen LOCAL_VIDEOS
 
     function getArchiveEmbedUrl(archiveId) {
