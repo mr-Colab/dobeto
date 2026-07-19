@@ -5048,7 +5048,7 @@
 
       {
         id: 'local_video_D2NnL3iSJhI',
-        title: "Film d'Action Complet",
+        title: "Film d'Action Complet 2",
         type: 'movie',
         genre: 'Action · Aventure',
         year: '2026',
@@ -5061,7 +5061,7 @@
 
       {
         id: 'local_video_RSpfg2uwiXY',
-        title: "Film d'Action Complet",
+        title: "Film d'Action Complet 3",
         type: 'movie',
         genre: 'Action · Aventure',
         year: '2026',
@@ -5074,7 +5074,7 @@
 
       {
         id: 'local_video_1djb9vwKtoA',
-        title: "Film d'Action Complet",
+        title: "Film d'Action Complet 4",
         type: 'movie',
         genre: 'Action · Aventure',
         year: '2026',
@@ -5096,7 +5096,29 @@
       return `https://www.youtube.com/embed/${youtubeId}?autoplay=1&rel=0&modestbranding=1`;
     }
     function playYoutube(youtubeId, title) {
+      // Nòt: nou pa ka detekte "embedding dezaktive" ak fetch() kliyan-sid
+      // paske YouTube oEmbed pa voye antèt CORS (fetch la ta echwe pou TOUT videyo,
+      // menm sa k ap mache byen). Olye de sa, nou jwe embed la dirèkteman e nou
+      // ajoute yon bouton "Ouvri sou YouTube" ki toujou vizib pandan lekti a,
+      // konsa si yon videyo espesifik bloke, moun nan gen yon opsyon ki mache.
       playEmbed(getYoutubeEmbedUrl(youtubeId), title || 'Vidéo');
+      _showYoutubeOpenButton(youtubeId);
+    }
+
+    // ── Ti bouton "Ouvri sou YouTube" ki parèt pandan lekti videyo YouTube lokal yo ──
+    function _showYoutubeOpenButton(youtubeId) {
+      const old = document.getElementById('ytOpenExternalBtn');
+      if (old) old.remove();
+      const playerArea = document.getElementById('mainVideo')?.parentElement;
+      if (!playerArea) return;
+      const btn = document.createElement('a');
+      btn.id = 'ytOpenExternalBtn';
+      btn.href = `https://youtu.be/${youtubeId}`;
+      btn.target = '_blank';
+      btn.rel = 'noopener';
+      btn.textContent = 'Si vidéo a pa jwe: Ouvri sou YouTube ↗';
+      btn.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:14px;z-index:6;background:rgba(0,0,0,0.75);color:#fff;font-size:12px;font-weight:600;padding:8px 14px;border-radius:20px;text-decoration:none;white-space:nowrap;';
+      playerArea.appendChild(btn);
     }
     // ─────────────────────────────────────────────────────────────
 
@@ -5888,6 +5910,8 @@
       if (oldLoader) oldLoader.remove();
       const oldShield = document.getElementById('iframeShield');
       if (oldShield) oldShield.remove();
+      const oldYtBtn = document.getElementById('ytOpenExternalBtn');
+      if (oldYtBtn) oldYtBtn.remove();
 
       // ── Montre ad anvan kòmanse video a (sistèm Adsterra egzistan, 5s) ──
       showAdOverlay(() => {
@@ -6030,7 +6054,7 @@
       const noScreen = document.getElementById('noVideoScreen');
       const controls = document.getElementById('playerControls');
 
-      ['driveFrame', 'driveLoader', 'iframeShield', 'webtorrentLoader'].forEach(function(id) {
+      ['driveFrame', 'driveLoader', 'iframeShield', 'webtorrentLoader', 'ytOpenExternalBtn'].forEach(function(id) {
         const el = document.getElementById(id); if (el) el.remove();
       });
 
@@ -6262,7 +6286,7 @@
         }
       } catch(e) {}
 
-      ['driveFrame', 'driveLoader', 'iframeShield', 'webtorrentLoader'].forEach(function(id) {
+      ['driveFrame', 'driveLoader', 'iframeShield', 'webtorrentLoader', 'ytOpenExternalBtn'].forEach(function(id) {
         const el = document.getElementById(id);
         if (el) { try { el.remove(); } catch(e) {} }
       });
