@@ -7341,8 +7341,13 @@
 
     // ─── GOOGLE LOGIN ───
     async function loginWithGoogle() {
+      // IMPORTANT: pa janm voye window.location.href konplè a (li ka gen yon
+      // #loginPage/#registerPage ladan l). Si w fè sa, tokèn Supabase voye tounen
+      // an (#access_token=...) antre an konfli ak hash ki te deja la a, epi
+      // konneksyon an "pèdi" san erè vizib. Toujou voye URL rasin lan, san hash.
+      const cleanRedirect = window.location.origin + window.location.pathname + window.location.search;
       try {
-        const res = await fetch(`${SUPABASE_URL}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(window.location.href)}&lang=fr`, {
+        const res = await fetch(`${SUPABASE_URL}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(cleanRedirect)}&lang=fr`, {
           method: 'GET',
           headers: { 'apikey': SUPABASE_KEY }
         });
@@ -7351,10 +7356,10 @@
         if (data.url) {
           window.location.href = data.url;
         } else {
-          window.location.href = `${SUPABASE_URL}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(window.location.href)}`;
+          window.location.href = `${SUPABASE_URL}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(cleanRedirect)}`;
         }
       } catch(e) {
-        window.location.href = `${SUPABASE_URL}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(window.location.href)}&hl=fr`;
+        window.location.href = `${SUPABASE_URL}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(cleanRedirect)}&hl=fr`;
       }
     }
 
