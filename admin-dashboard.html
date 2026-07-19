@@ -268,6 +268,10 @@
     <div class="nav-item" onclick="switchPanel('push')">
       <span class="icon">🔔</span> Push Notifications
     </div>
+    <div class="nav-section">VIP</div>
+    <div class="nav-item" onclick="switchPanel('vip')">
+      <span class="icon">👑</span> Kòd VIP
+    </div>
     <div class="nav-section">Paramèt</div>
     <div class="nav-item" onclick="switchPanel('settings')">
       <span class="icon">⚙️</span> Paramètres
@@ -363,6 +367,56 @@
       </div>
 
       <div class="code-block" id="exportCode">Ajoute fim yo dabò...</div>
+    </div>
+
+    <!-- PANEL: VIP CODES -->
+    <div class="panel" id="panel-vip">
+      <div class="section-header">
+        <div>
+          <div class="section-title">👑 Jenere Kòd VIP</div>
+          <div class="section-sub">Kreye kòd pou bay moun aksè VIP — konekte dirèkteman ak Supabase</div>
+        </div>
+      </div>
+
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px;">
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <div class="field" style="flex:1;min-width:140px;">
+            <label>Kantite kòd</label>
+            <input type="number" id="vipQty" value="1" min="1" max="50">
+          </div>
+          <div class="field" style="flex:1;min-width:140px;">
+            <label>Validite (jou)</label>
+            <input type="number" id="vipDays" value="30" min="1" max="365">
+          </div>
+        </div>
+        <button class="btn btn-primary" style="width:100%;margin-top:4px;" id="vipGenBtn" onclick="generateVipCodes()">✨ Jenere Kòd VIP</button>
+        <div id="vipGenStatus" style="margin-top:12px;font-size:13px;text-align:center;display:none;padding:10px;border-radius:8px;"></div>
+        <div id="vipGenResults" style="margin-top:14px;display:none;"></div>
+      </div>
+
+      <div class="section-header">
+        <div>
+          <div class="section-title">📋 Tout Kòd yo</div>
+          <div class="section-sub">Kòd ki kreye deja — wè si yo itilize oswa yo ekspire</div>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="loadVipCodesList()">🔄 Rafrechi</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Kòd</th>
+              <th>Estati</th>
+              <th>Itilize pa</th>
+              <th>Ekspire</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="vipCodesTableBody">
+            <tr><td colspan="5"><div class="empty"><div class="icon">👑</div><p>Klike "Rafrechi" pou chaje kòd yo.</p></div></td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
 
     <!-- PANEL: PUSH -->
@@ -553,10 +607,11 @@ function switchPanel(id) {
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   document.getElementById('panel-' + id).classList.add('active');
   event.currentTarget.classList.add('active');
-  const titles = { films:'🎬 Gestion Films & Séries', export:'📦 Exporter Code', push:'🔔 Push Notifications', settings:'⚙️ Paramètres' };
+  const titles = { films:'🎬 Gestion Films & Séries', export:'📦 Exporter Code', push:'🔔 Push Notifications', vip:'👑 Kòd VIP', settings:'⚙️ Paramètres' };
   document.getElementById('topbarTitle').textContent = titles[id] || '';
   document.getElementById('topbarTitle').closest('.topbar').querySelector('.topbar-actions').style.display = id === 'films' ? 'flex' : 'none';
   if (id === 'export') renderExport();
+  if (id === 'vip') loadVipCodesList();
 }
 
 // ── STATS ──
@@ -854,6 +909,117 @@ async function sendPush() {
     stat.style.color = type==='ok' ? '#1db954' : '#ff6b6b';
     stat.style.border = `1px solid ${type==='ok' ? 'rgba(29,185,84,0.3)' : 'rgba(229,9,20,0.3)'}`;
     stat.style.borderRadius = '8px';
+  }
+}
+
+// ── VIP CODES ──
+const VIP_SUPABASE_URL = 'https://sviymzflfhyvqlyxkabq.supabase.co';
+const VIP_SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN2aXltemZsZmh5dnFseXhrYWJxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1MjU5OTMsImV4cCI6MjA5NTEwMTk5M30.ih16oYJcIUxz6kSFBAoOaTc4tc5f-XItIBQoQA5_ixU';
+
+function _randomVipCode() {
+  const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // san karaktè ki ka konfonn (0/O, 1/I)
+  let s = '';
+  for (let i = 0; i < 6; i++) s += chars[Math.floor(Math.random() * chars.length)];
+  const year = new Date().getFullYear();
+  return `VIP-${year}-${s}`;
+}
+
+async function generateVipCodes() {
+  const qty  = Math.max(1, Math.min(50, parseInt(document.getElementById('vipQty').value) || 1));
+  const days = Math.max(1, parseInt(document.getElementById('vipDays').value) || 30);
+  const btn  = document.getElementById('vipGenBtn');
+  const stat = document.getElementById('vipGenStatus');
+  const results = document.getElementById('vipGenResults');
+
+  btn.disabled = true; btn.textContent = '⏳ Ap jenere...';
+  stat.style.display = 'none';
+  results.style.display = 'none';
+  results.innerHTML = '';
+
+  try {
+    const expiresAt = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
+    const codes = Array.from({ length: qty }, () => ({
+      code: _randomVipCode(),
+      expires_at: expiresAt
+    }));
+
+    const res = await fetch(`${VIP_SUPABASE_URL}/rest/v1/vip_codes`, {
+      method: 'POST',
+      headers: {
+        'apikey': VIP_SUPABASE_KEY,
+        'Authorization': 'Bearer ' + VIP_SUPABASE_KEY,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=representation'
+      },
+      body: JSON.stringify(codes)
+    });
+
+    if (!res.ok) {
+      const errBody = await res.text();
+      throw new Error(errBody || ('HTTP ' + res.status));
+    }
+    const created = await res.json();
+
+    stat.style.display = 'block';
+    stat.style.background = 'rgba(29,185,84,0.1)';
+    stat.style.color = '#1db954';
+    stat.style.border = '1px solid rgba(29,185,84,0.3)';
+    stat.textContent = `✅ ${created.length} kòd kreye — valab ${days} jou`;
+
+    results.style.display = 'block';
+    results.innerHTML = created.map(c => `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;
+        background:rgba(245,197,24,0.08);border:1px solid rgba(245,197,24,0.25);
+        border-radius:8px;padding:10px 14px;margin-bottom:8px;">
+        <code style="font-weight:800;color:#f5c518;letter-spacing:1px;">${c.code}</code>
+        <button class="btn btn-secondary btn-sm" onclick="navigator.clipboard.writeText('${c.code}');this.textContent='✅ Kopye'">📋 Kopye</button>
+      </div>`).join('');
+
+    loadVipCodesList();
+
+  } catch (e) {
+    stat.style.display = 'block';
+    stat.style.background = 'rgba(229,9,20,0.1)';
+    stat.style.color = '#ff6b6b';
+    stat.style.border = '1px solid rgba(229,9,20,0.3)';
+    stat.textContent = '❌ Erè: ' + e.message + ' — Verifye ke tab "vip_codes" la egziste nan Supabase.';
+  } finally {
+    btn.disabled = false; btn.textContent = '✨ Jenere Kòd VIP';
+  }
+}
+
+async function loadVipCodesList() {
+  const tbody = document.getElementById('vipCodesTableBody');
+  tbody.innerHTML = '<tr><td colspan="5"><div class="empty"><div class="icon">⏳</div><p>Chajman...</p></div></td></tr>';
+  try {
+    const res = await fetch(
+      `${VIP_SUPABASE_URL}/rest/v1/vip_codes?select=*&order=id.desc&limit=200`,
+      { headers: { 'apikey': VIP_SUPABASE_KEY, 'Authorization': 'Bearer ' + VIP_SUPABASE_KEY } }
+    );
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const rows = await res.json();
+
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="5"><div class="empty"><div class="icon">👑</div><p>Pa gen kòd encore. Jenere youn anwo a!</p></div></td></tr>';
+      return;
+    }
+
+    const now = new Date();
+    tbody.innerHTML = rows.map(r => {
+      const expired = new Date(r.expires_at) < now;
+      const status = r.used_by ? '<span style="color:#ff6b6b">🔴 Itilize</span>'
+        : expired ? '<span style="color:#888">⚪ Ekspire</span>'
+        : '<span style="color:#1db954">🟢 Disponib</span>';
+      return `<tr>
+        <td><code style="font-weight:700;color:#f5c518;">${esc(r.code)}</code></td>
+        <td>${status}</td>
+        <td>${r.used_by ? esc(r.used_by) : '—'}</td>
+        <td>${new Date(r.expires_at).toLocaleDateString('fr-FR')}</td>
+        <td><button class="btn btn-secondary btn-sm" onclick="navigator.clipboard.writeText('${esc(r.code)}')">📋</button></td>
+      </tr>`;
+    }).join('');
+  } catch (e) {
+    tbody.innerHTML = `<tr><td colspan="5"><div class="empty"><div class="icon">⚠️</div><p>Erè chajman: ${esc(e.message)}. Verifye ke tab "vip_codes" la egziste.</p></div></td></tr>`;
   }
 }
 
