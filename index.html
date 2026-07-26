@@ -2484,11 +2484,11 @@
 
   <nav class="navbar" id="navbar">
     <div style="display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;">
-      <!-- Carré D — tap 5x pou admin panel -->
-      <div id="adminLogoTap" onclick="_adminTap()" style="width:36px;height:36px;background:#e50914;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:Impact,'Arial Narrow',sans-serif;font-size:22px;color:white;font-weight:900;flex-shrink:0;box-shadow:0 2px 12px rgba(229,9,20,0.5);">D</div>
+      <!-- Sèk nwa DF — tap 5x pou admin panel -->
+      <div id="adminLogoTap" onclick="_adminTap()" style="width:36px;height:36px;background:#000;border:1px solid rgba(229,9,20,0.35);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:Impact,'Arial Narrow',sans-serif;font-size:16px;color:#e50914;font-weight:900;letter-spacing:0.5px;flex-shrink:0;box-shadow:0 2px 12px rgba(229,9,20,0.25);">DF</div>
       <!-- Texte + subtitle -->
       <div onclick="showPage('welcomePage')" style="display:flex;flex-direction:column;line-height:1.1;">
-        <span style="font-family:Impact,'Arial Narrow',Arial,sans-serif;font-size:18px;letter-spacing:2px;color:white;white-space:nowrap;font-weight:900;">DOBERTO<span style="color:#e50914;">FLIX</span></span>
+        <span style="font-family:Impact,'Arial Narrow',Arial,sans-serif;font-size:18px;letter-spacing:2px;color:#e50914;white-space:nowrap;font-weight:900;">DOBERTO<span style="color:white;">FLIX</span></span>
         <span style="font-size:9px;color:rgba(255,255,255,0.45);letter-spacing:0.3px;font-weight:400;font-family:Arial,sans-serif;">by Doberto Mr Lit</span>
       </div>
     </div>
@@ -2507,22 +2507,22 @@
       <li><a href="javascript:void(0)" onclick="showPage('communityPage')">Community</a></li>
     </ul>
     <div class="nav-right">
+      <button class="nav-search" title="Rechercher" onclick="toggleSearch()" style="background:none;border:none;color:rgba(255,255,255,0.7);cursor:pointer;padding:6px;display:flex;align-items:center;transition:color 0.2s" onmouseover="this.style.color='white'" onmouseout="this.style.color='rgba(255,255,255,0.7)'">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      </button>
+      <!-- Klòch notifikasyon -->
+      <div id="notifBellBtn" onclick="toggleNotifPanel()" style="position:relative;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:6px;width:40px;height:40px;border-radius:50%;background:rgba(229,9,20,0.12);box-shadow:0 0 0 1px rgba(229,9,20,0.15);">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
+        <span id="notifBadge" style="display:none;position:absolute;top:2px;right:2px;background:#e50914;color:white;font-size:9px;font-weight:800;border-radius:50%;width:16px;height:16px;line-height:16px;text-align:center;border:2px solid #000;">1</span>
+      </div>
       <!-- ☰ Hamburger – mobile only, inside nav-right -->
       <button id="hamburgerBtn" onclick="toggleMobileMenu()" aria-label="Menu" class="ham-btn">
         <span class="ham-line"></span>
         <span class="ham-line"></span>
         <span class="ham-line"></span>
       </button>
-      <button class="nav-search" title="Rechercher" onclick="toggleSearch()" style="background:none;border:none;color:rgba(255,255,255,0.7);cursor:pointer;padding:6px;display:flex;align-items:center;transition:color 0.2s" onmouseover="this.style.color='white'" onmouseout="this.style.color='rgba(255,255,255,0.7)'">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-      </button>
-      <!-- Klòch notifikasyon -->
-      <div id="notifBellBtn" onclick="toggleNotifPanel()" style="position:relative;cursor:pointer;display:flex;align-items:center;padding:6px;">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
-        </svg>
-        <span id="notifBadge" style="display:none;position:absolute;top:2px;right:2px;background:#e50914;color:white;font-size:9px;font-weight:800;border-radius:50%;width:16px;height:16px;line-height:16px;text-align:center;border:2px solid #000;">1</span>
-      </div>
       <button id="langBtn" onclick="toggleLang()" style="
         background:none;
         border:1.5px solid rgba(255,255,255,0.25);
