@@ -3618,39 +3618,31 @@
 
     <!-- Smart TV Modal -->
     <div id="smartTvModal" onclick="if(event.target===this)closeSmartTvModal()" style="display:none;position:fixed;inset:0;z-index:99000;background:rgba(0,0,0,0.88);backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:16px;">
-      <div onclick="event.stopPropagation()" style="background:#1a1a1a;border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:28px 24px;max-width:420px;width:100%;max-height:85vh;overflow-y:auto;">
-        <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">
-          <div style="width:40px;height:40px;background:rgba(30,120,255,0.15);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#4a9eff;flex-shrink:0;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="2"/><path d="M8 21h8M12 18.5V21"/></svg></div>
-          <h3 style="font-size:17px;font-weight:700;color:white;margin:0;" data-dk="smarttv.modal.title">Regarder sur votre Smart TV</h3>
+      <div onclick="event.stopPropagation()" style="background:#101014;border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:28px 24px 24px;max-width:400px;width:100%;max-height:90vh;overflow-y:auto;position:relative;text-align:center;">
+        <button onclick="closeSmartTvModal()" aria-label="Close" style="position:absolute;top:14px;right:14px;background:rgba(255,255,255,0.08);border:none;color:rgba(255,255,255,0.7);width:32px;height:32px;border-radius:50%;font-size:16px;cursor:pointer;line-height:1;">✕</button>
+
+        <div style="display:flex;flex-direction:column;align-items:center;text-align:left;width:100%;">
+          <div style="display:flex;align-items:center;gap:12px;width:100%;margin-bottom:18px;">
+            <div style="width:46px;height:46px;background:rgba(74,158,255,0.12);border-radius:12px;display:flex;align-items:center;justify-content:center;color:#4a9eff;flex-shrink:0;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="2"/><path d="M8 21h8M12 18.5V21"/></svg></div>
+            <div>
+              <div style="color:#4a9eff;font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;" data-dk="smarttv.modal.badge">DOBERTO-FLIX TV</div>
+              <h3 style="font-size:19px;font-weight:800;color:white;margin:2px 0 0;" data-dk="smarttv.modal.title">Votre écran, amélioré</h3>
+            </div>
+          </div>
+
+          <p style="font-size:13.5px;color:rgba(255,255,255,0.55);line-height:1.55;margin:0 0 22px;" data-dk="smarttv.modal.desc">Le mode TV fonctionne uniquement sur le navigateur de votre télévision. Ouvrez l'adresse ci-dessous sur Fire TV, Android TV, Samsung ou LG — pas sur téléphone ou PC.</p>
         </div>
 
-        <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:20px;">
-          <span style="color:#4a9eff;font-size:14px;font-weight:700;font-family:monospace;">dobertoflix.com</span>
-          <button onclick="copySmartTvLink(this)" style="background:rgba(74,158,255,0.15);color:#4a9eff;border:none;padding:7px 14px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;" data-dk="smarttv.modal.copy">Copier</button>
-        </div>
+        <div id="smartTvQr" style="background:white;width:220px;height:220px;border-radius:16px;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;overflow:hidden;"></div>
 
-        <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:22px;">
-          <div style="display:flex;gap:12px;">
-            <div style="width:26px;height:26px;border-radius:50%;background:#e50914;color:white;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">1</div>
-            <p style="margin:0;font-size:13.5px;color:rgba(255,255,255,0.75);line-height:1.5;" data-dk="smarttv.modal.step1">Ouvrez le navigateur web intégré sur votre TV (Fire TV Silk, Android TV Chrome, Samsung Internet, LG webOS Browser).</p>
-          </div>
-          <div style="display:flex;gap:12px;">
-            <div style="width:26px;height:26px;border-radius:50%;background:#e50914;color:white;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">2</div>
-            <p style="margin:0;font-size:13.5px;color:rgba(255,255,255,0.75);line-height:1.5;" data-dk="smarttv.modal.step2">Tapez <strong style="color:white;">dobertoflix.com</strong> dans la barre d'adresse et validez.</p>
-          </div>
-          <div style="display:flex;gap:12px;">
-            <div style="width:26px;height:26px;border-radius:50%;background:#e50914;color:white;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">3</div>
-            <p style="margin:0;font-size:13.5px;color:rgba(255,255,255,0.75);line-height:1.5;" data-dk="smarttv.modal.step3">Connectez-vous avec votre compte habituel — votre liste et votre progression sont synchronisées.</p>
-          </div>
-          <div style="display:flex;gap:12px;">
-            <div style="width:26px;height:26px;border-radius:50%;background:#e50914;color:white;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">4</div>
-            <p style="margin:0;font-size:13.5px;color:rgba(255,255,255,0.75);line-height:1.5;" data-dk="smarttv.modal.step4">Utilisez la télécommande pour naviguer — plein écran recommandé pour la meilleure expérience.</p>
-          </div>
-        </div>
+        <div style="color:rgba(255,255,255,0.45);font-size:13px;font-family:monospace;letter-spacing:0.3px;margin-bottom:22px;">dobertoflix.com/tv</div>
 
-        <p style="font-size:12px;color:rgba(255,255,255,0.4);line-height:1.5;margin-bottom:20px;" data-dk="smarttv.modal.note">Compatible avec toute Smart TV possédant un navigateur web : Fire TV, Android TV, Samsung Tizen, LG webOS, et autres.</p>
+        <button onclick="copySmartTvLink(this)" style="width:100%;background:#2e7dfa;color:white;border:none;padding:14px;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:16px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="12" height="12" rx="2"/><path d="M8 4V2.5A1.5 1.5 0 0 1 9.5 1H19a1.5 1.5 0 0 1 1.5 1.5V12a1.5 1.5 0 0 1-1.5 1.5H18"/></svg>
+          <span data-dk="smarttv.modal.copy">Copier l'adresse TV</span>
+        </button>
 
-        <button onclick="closeSmartTvModal()" style="width:100%;background:#e50914;color:white;border:none;padding:12px;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;" data-dk="smarttv.modal.close">Compris</button>
+        <a onclick="closeSmartTvModal()" style="display:block;color:rgba(255,255,255,0.4);font-size:13.5px;cursor:pointer;" data-dk="smarttv.modal.continue">Continuer la navigation</a>
       </div>
     </div>
 
@@ -5228,6 +5220,7 @@
 
   <!-- ===== JAVASCRIPT ===== -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="assets/js/app.js"></script>
 
   <!-- ===== VIP MODAL ===== -->
@@ -5336,11 +5329,21 @@
   }
 
   // ===== SMART TV MODAL =====
+  let _smartTvQrDone = false;
+  const SMART_TV_URL = 'https://dobertoflix.com/tv';
   function openSmartTvModal() {
     const m = document.getElementById('smartTvModal');
     if (!m) return;
     m.style.display = 'flex';
     document.body.style.overflow = 'hidden';
+    if (!_smartTvQrDone && typeof QRCode !== 'undefined') {
+      const el = document.getElementById('smartTvQr');
+      if (el) {
+        el.innerHTML = '';
+        new QRCode(el, { text: SMART_TV_URL, width: 190, height: 190, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+        _smartTvQrDone = true;
+      }
+    }
   }
   function closeSmartTvModal() {
     const m = document.getElementById('smartTvModal');
@@ -5349,12 +5352,14 @@
     document.body.style.overflow = '';
   }
   function copySmartTvLink(btn) {
-    const url = 'dobertoflix.com';
+    const url = SMART_TV_URL.replace('https://', '');
     const done = () => {
       if (!btn) return;
-      const original = btn.textContent;
-      btn.textContent = '✓';
-      setTimeout(() => { btn.textContent = original; }, 1600);
+      const label = btn.querySelector('span');
+      const original = label ? label.textContent : btn.textContent;
+      if (label) label.textContent = '✓ Copié';
+      else btn.textContent = '✓';
+      setTimeout(() => { if (label) label.textContent = original; else btn.textContent = original; }, 1800);
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(url).then(done).catch(done);
