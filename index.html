@@ -5100,13 +5100,13 @@
         </div>
 
         <!-- Chwazi Plan -->
-        <div style="color:rgba(255,255,255,0.5);font-size:11px;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Chwazi yon plan</div>
+        <div data-dk="vip.chooseplan" style="color:rgba(255,255,255,0.5);font-size:11px;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Choisir un plan</div>
         <div id="vipPlanGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;"></div>
 
         <div id="vipPayMsg" style="min-height:16px;font-size:12px;text-align:center;margin-bottom:10px;color:rgba(255,255,255,0.5);"></div>
 
         <!-- Peman manyèl: PayPal / Meru -->
-        <div style="color:rgba(255,255,255,0.5);font-size:11px;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Peye ak youn nan sa yo</div>
+        <div data-dk="vip.payWith" style="color:rgba(255,255,255,0.5);font-size:11px;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Payer avec</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
           <a href="https://py.pl/1iCtNn" target="_blank" rel="noopener" style="text-decoration:none;background:#0070ba;border-radius:10px;padding:14px 8px;text-align:center;display:block;">
             <div style="color:white;font-size:13px;font-weight:800;">PayPal</div>
@@ -5114,23 +5114,25 @@
           </a>
           <div onclick="copyMeruTag()" style="cursor:pointer;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);border-radius:10px;padding:14px 8px;text-align:center;">
             <div style="color:white;font-size:13px;font-weight:800;">Meru</div>
-            <div style="color:rgba(255,255,255,0.6);font-size:10px;margin-top:2px;">$doberto (tape pou kopye)</div>
+            <div style="color:rgba(255,255,255,0.6);font-size:10px;margin-top:2px;">$doberto <span data-dk="vip.meru.copy">(appuyez pour copier)</span></div>
           </div>
         </div>
 
         <div style="background:rgba(245,197,24,0.06);border:1px solid rgba(245,197,24,0.15);border-radius:10px;padding:14px;margin-bottom:14px;">
-          <div style="color:#f5c518;font-size:12px;font-weight:700;margin-bottom:6px;">📧 Apre w fin peye:</div>
+          <div data-dk="vip.afterPay.title" style="color:#f5c518;font-size:12px;font-weight:700;margin-bottom:6px;">📧 Après le paiement :</div>
           <div style="color:rgba(255,255,255,0.7);font-size:12px;line-height:1.5;">
-            Voye yon kapti ekran prèv peman an bay <b style="color:white;">dobertoflix@gmail.com</b>, ansanm ak: email kont ou, ak plan ou chwazi a. W ap resevwa kòd VIP w pa email.
+            <span data-dk="vip.afterPay.desc">Envoyez une capture d'écran de la preuve de paiement à</span>
+            <b style="color:white;">dobertoflix@gmail.com</b><span data-dk="vip.afterPay.desc2">, avec : votre email de compte et le plan choisi. Vous recevrez votre code VIP par email.</span>
           </div>
         </div>
 
-        <button onclick="closeVipModal();openVipCodeModal()" style="width:100%;background:linear-gradient(135deg,#e50914,#c0070f);color:white;padding:13px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:20px;border:none;">
+        <button data-dk="vip.havecode" onclick="closeVipModal();openVipCodeModal()" style="width:100%;background:linear-gradient(135deg,#e50914,#c0070f);color:white;padding:13px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:20px;border:none;">
           J'ai déjà un code VIP
         </button>
       </div>
     </div>
   </div>
+
 
   <!-- ===== VIP CODE MODAL ===== -->
   <div id="vipCodeModal" style="display:none;position:fixed;inset:0;z-index:999999;background:rgba(0,0,0,0.92);align-items:center;justify-content:center;padding:20px;">
@@ -5344,14 +5346,18 @@
   // FEDAPAY PAYMENT SYSTEM — 4 plan disponib
   // =====================================================
   var VIP_PLANS = {
-    week:    { label: '1 Semaine', price: 5,   days: 7 },
-    month:   { label: '1 Mois',    price: 20,  days: 30 },
-    quarter: { label: '3 Mois',    price: 40,  days: 90 },
-    year:    { label: '1 An',      price: 200, days: 365 }
+    week:    { labelKey: 'vip.plan.week',    price: 5,   days: 7 },
+    month:   { labelKey: 'vip.plan.month',   price: 20,  days: 30 },
+    quarter: { labelKey: 'vip.plan.quarter', price: 40,  days: 90 },
+    year:    { labelKey: 'vip.plan.year',    price: 200, days: 365 }
   };
   var HTG_RATE = 150; // 1 USD = 150 HTG (menm rat ak api/create-payment.js)
   var _vipSelectedCurrency = 'USD';
   var _vipSelectedPlan = 'month';
+
+  function vipPlanLabel(key) {
+    return (typeof t === 'function') ? t(VIP_PLANS[key].labelKey) : VIP_PLANS[key].labelKey;
+  }
 
   function formatHtg(usdPrice) {
     return (usdPrice * HTG_RATE).toLocaleString('fr-FR') + ' HTG';
@@ -5368,7 +5374,7 @@
           ? 'background:rgba(245,197,24,0.12);border:2px solid #f5c518;'
           : 'background:rgba(255,255,255,0.04);border:2px solid transparent;') +
         '">' +
-        '<div style="color:' + (active ? '#f5c518' : 'white') + ';font-size:12px;font-weight:700;margin-bottom:4px;">' + p.label + '</div>' +
+        '<div style="color:' + (active ? '#f5c518' : 'white') + ';font-size:12px;font-weight:700;margin-bottom:4px;">' + vipPlanLabel(key) + '</div>' +
         '<div style="color:' + (active ? '#f5c518' : 'rgba(255,255,255,0.6)') + ';font-size:16px;font-weight:900;">$' + p.price + '</div>' +
         '<div style="color:rgba(255,255,255,0.35);font-size:10px;margin-top:2px;">≈ ' + formatHtg(p.price) + '</div>' +
         '</div>';
@@ -5382,13 +5388,16 @@
     var msg = document.getElementById('vipPayMsg');
     if (msg) {
       msg.style.color = 'rgba(255,255,255,0.6)';
-      msg.textContent = 'Montan pou peye: $' + VIP_PLANS[key].price + ' (≈ ' + formatHtg(VIP_PLANS[key].price) + ') — ' + VIP_PLANS[key].label;
+      msg.textContent = (typeof t === 'function' ? t('vip.amountToPay') : 'Montant à payer') + ': $' + VIP_PLANS[key].price + ' (≈ ' + formatHtg(VIP_PLANS[key].price) + ') — ' + vipPlanLabel(key);
     }
   }
 
   function copyMeruTag() {
     var tag = '$doberto';
-    var done = function() { showToast('📋 ' + tag + ' kopye — louvri Meru pou voye peman an'); };
+    var done = function() {
+      var msg = (typeof t === 'function' ? t('vip.meru.copied') : 'copied — open Meru to send the payment');
+      showToast('📋 ' + tag + ' ' + msg);
+    };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(tag).then(done).catch(done);
     } else { done(); }
