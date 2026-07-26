@@ -10,13 +10,17 @@ const FEDAPAY_BASE_URL = process.env.FEDAPAY_ENV === 'live'
 const SUPABASE_URL = 'https://sviymzflfhyvqlyxkabq.supabase.co';
 const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_KEY;
 
-// Prix abonnman VIP — $5 USD = 500 cents, 750 HTG
-// NB: FedaPay sandbox sipòte sèlman XOF — HTG disponib nan live mode sèlman
-const IS_LIVE = process.env.FEDAPAY_ENV === 'live';
-const PRICES = {
-  USD: 500,   // en cents
-  HTG: 75000  // en centimes (750 HTG * 100) — live mode sèlman
+// Plan VIP disponib — chak plan gen pri USD (an cents) ak dire (jou)
+// NB: HTG kalkile ak menm rat orijinal la (usd_cents * 150)
+const VIP_PLANS = {
+  week:    { usd: 500,   days: 7,   label: '1 Semaine' },
+  month:   { usd: 2000,  days: 30,  label: '1 Mois' },
+  quarter: { usd: 4000,  days: 90,  label: '3 Mois' },
+  year:    { usd: 20000, days: 365, label: '1 An' }
 };
+
+// FedaPay sandbox sipòte sèlman XOF — HTG/USD disponib nan live mode sèlman
+const IS_LIVE = process.env.FEDAPAY_ENV === 'live';
 
 // =====================================================
 // Rate limiting — max N demand pou chak IP nan yon fenèt tan
@@ -112,15 +116,19 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Invalid JSON' });
   }
 
-  const { email, name, currency = 'USD' } = body;
+  const { email, name, currency = 'USD', plan = 'month' } = body;
 
   if (!email || !email.includes('@')) {
     return res.status(400).json({ error: 'Email invalide' });
   }
 
+  const planDef = VIP_PLANS[plan] || VIP_PLANS.month;
+
   // FedaPay sandbox sèlman aksepte XOF — USD/HTG disponib nan live mode
-  const selectedCurrency = IS_LIVE ? 'USD' : 'XOF';
-  const amount = IS_LIVE ? PRICES['USD'] : 500; // 500 XOF pou tès
+  const selectedCurrency = IS_LIVE ? (currency === 'HTG' ? 'HTG' : 'USD') : 'XOF';
+  const amount = IS_LIVE
+    ? (selectedCurrency === 'HTG' ? planDef.usd * 150 : planDef.usd)
+    : planDef.usd; // sandbox: reyize menm valè a kòm XOF pou tès
 
   try {
     // Kreye tranzaksyon dirèkteman ak customer inline
@@ -131,7 +139,7 @@ export default async function handler(req, res) {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        description: 'Abonnement VIP DOBERTO-FLIX — 1 mois',
+        description: 'Abonnement VIP DOBERTO-FLIX — ' + planDef.label,
         amount,
         currency: { iso: selectedCurrency },
         callback_url: 'https://doberto-flix.com/?vip_success=1',

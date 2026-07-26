@@ -6,6 +6,26 @@ const SUPABASE_URL = 'https://sviymzflfhyvqlyxkabq.supabase.co';
 const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_KEY; // metye nan Vercel env vars
 const FEDAPAY_SECRET_KEY = process.env.FEDAPAY_SECRET_KEY;     // sk_sandbox_... ou sk_live_...
 
+// Menm tab plan ak api/create-payment.js — sèvi pou detèmine konbyen jou
+// bay lè yon peman rive, apati montan an (paske FedaPay pa toujou ban nou
+// tounen metadata plan nan lè evènman webhook la rive).
+const VIP_PLANS = {
+  week:    { usd: 500,   htg: 75000,   days: 7 },
+  month:   { usd: 2000,  htg: 300000,  days: 30 },
+  quarter: { usd: 4000,  htg: 600000,  days: 90 },
+  year:    { usd: 20000, htg: 3000000, days: 365 }
+};
+
+function resolveVipDays(amountCents) {
+  for (const key in VIP_PLANS) {
+    const p = VIP_PLANS[key];
+    // amountCents ka matche swa valè USD la, swa valè HTG la, swa (nan sandbox)
+    // menm chif la voye kòm XOF pou tès.
+    if (amountCents === p.usd || amountCents === p.htg) return p.days;
+  }
+  return 30; // fallback — pa ta dwe rive si montan an soti nan VIP_PLANS
+}
+
 // =====================================================
 // Verifikasyon siganati FedaPay (HMAC-SHA256)
 // =====================================================
@@ -50,7 +70,7 @@ async function setUserVIP(email, transactionId, amountCents, currency) {
 
   const now = new Date();
   const expiresAt = new Date(now);
-  expiresAt.setMonth(expiresAt.getMonth() + 1); // 30 jou
+  expiresAt.setDate(expiresAt.getDate() + resolveVipDays(amountCents));
 
   // 1. Chèche user pa email
   const searchRes = await fetch(
