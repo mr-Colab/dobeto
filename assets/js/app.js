@@ -7185,14 +7185,8 @@
     }
 
     async function startHeroSlideshow() {
-      const tmdbSlides = DEMO_MODE ? [] : await buildHeroTmdbSlides(4);
-      // Entèkale: 1 lokal, 1 tmdb, 1 lokal, 1 tmdb... pou yo byen mele
-      HERO_SLIDES = [];
-      const maxLen = Math.max(LOCAL_VIDEOS.length, tmdbSlides.length);
-      for (let i = 0; i < maxLen; i++) {
-        if (LOCAL_VIDEOS[i]) HERO_SLIDES.push(LOCAL_VIDEOS[i]);
-        if (tmdbSlides[i]) HERO_SLIDES.push(tmdbSlides[i]);
-      }
+      // Sèlman fim/seri TMDB pou hero a (ak videyo trailer pou chak)
+      HERO_SLIDES = DEMO_MODE ? [] : await buildHeroTmdbSlides(8);
       if (HERO_SLIDES.length === 0) return;
 
       // Kreye pwen indikatè
@@ -7211,7 +7205,7 @@
         heroSlideIndex = (heroSlideIndex + 1) % HERO_SLIDES.length;
         showHeroSlide(heroSlideIndex);
         updateHeroDots(heroSlideIndex);
-      }, 6000);
+      }, 11000);
     }
 
     function heroGoTo(idx) {
@@ -7223,7 +7217,7 @@
         heroSlideIndex = (heroSlideIndex + 1) % HERO_SLIDES.length;
         showHeroSlide(heroSlideIndex);
         updateHeroDots(heroSlideIndex);
-      }, 6000);
+      }, 11000);
     }
 
     function updateHeroDots(activeIdx) {
