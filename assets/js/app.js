@@ -19,6 +19,43 @@
       return (ids||[]).slice(0,2).map(id => GENRE_MAP[id]||'').filter(Boolean).join(' · ');
     }
 
+    // ─── SVG ICONS (ranplase emoji pou yon rann pi pro) ───
+    const ICONS = {
+      film: (s=36) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:.35"><path d="M3 7h18v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7z"/><path d="M3 7l1.5-4h3L6 7M9.5 7l1.5-4h3L12.5 7M16 7l1.5-4h3L19 7"/></svg>`,
+      tv: (s=18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="2"/><path d="M8 21h8M12 18.5V21"/></svg>`,
+      drama: (s=18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 10c.5 1 1.5 1 2 0M13 10c.5 1 1.5 1 2 0"/><path d="M4 7c1.5-2 4-3 6-2 1-2 4-2 5 0 2-.5 4 .5 4.5 2.5.5 2-.5 4-2.5 4.5.5 2-1 4-3 4-1-1-3-1-4 0-2 0-3.5-2-3-4-2-.5-3-2.5-2.5-4.5C3.5 6.5 3.8 7 4 7z"/></svg>`,
+      fire: (s=14) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>`,
+      mute: (s=14) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>`,
+      unmute: (s=14) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a9 9 0 0 1 0 12"/></svg>`,
+      play: (s=14) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4.5v15l13-7.5-13-7.5z"/></svg>`,
+      star: (s=14) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 16.9 5.9 20.4l1.5-6.8L2.2 9l6.9-.7L12 2z"/></svg>`
+    };
+    function iconFallback(size=36){
+      return `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.28)">${ICONS.film(size)}</div>`;
+    }
+
+    // ── Konstwi liy badj hero a: TYPE · ★ rating · HD/4K · ane, tankou HandyFlix ──
+    function buildHeroBadgeRow({ isSeries=false, rating=null, year=null, quality='HD' } = {}) {
+      const parts = [];
+      parts.push(`<span class="hero-badge-pill">${isSeries ? 'SÉRIE' : 'FILM'}</span>`);
+      if (rating && rating !== '—') {
+        parts.push(`<span class="hero-badge-pill rating">${ICONS.star(12)} ${rating}</span>`);
+      }
+      parts.push(`<span class="hero-badge-pill quality">${quality}</span>`);
+      if (year && year !== '—') {
+        parts.push(`<span class="hero-badge-dot">•</span><span class="hero-badge-pill" style="background:transparent;border:none;padding:0">${year}</span>`);
+      }
+      return parts.join('');
+    }
+    function heroQualityFromItem(item) {
+      const year = parseInt((item.release_date||item.first_air_date||'').slice(0,4)) || 0;
+      const voteCount = item.vote_count || 0;
+      const popularity = item.popularity || 0;
+      if (year >= 2019 && popularity > 50 && voteCount > 500) return '4K';
+      if (year >= 2016 && popularity > 20 && voteCount > 100) return 'HDR';
+      return 'HD';
+    }
+
     // ─── TMDB FETCH ───
     // ── Fanart.tv — jwenn imaj HD pou yon fim ──
     async function fanart(imdbId, type='movies') {
@@ -201,7 +238,7 @@
             ${v.poster
               ? `<img src="${v.poster}" style="width:100%;height:270px;object-fit:cover" alt="${v.title}">`
               : `<div style="width:100%;height:270px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px">
-                   <span style="font-size:52px">🎬</span>
+                   ${iconFallback(52)}
                    <span style="font-size:11px;color:rgba(255,255,255,0.4);text-align:center;padding:0 12px">${v.title}</span>
                  </div>`}
             <span class="card-hd" style="background:#e50914;color:white;border:none;font-size:9px">EXCLUSIF</span>
@@ -359,7 +396,7 @@
       const safeTitle = title.replace(/'/g,"&apos;");
       const thumb = poster
         ? `<img src="${poster}" alt="${safeTitle}" style="width:100%;height:100%;object-fit:cover;" loading="lazy">`
-        : `<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:36px">🎬</div>`;
+        : `${iconFallback(36)}`;
       return `
         <div class="top10-card" onclick="openMovieDetail(${item.id},'${type}')">
           <div class="top10-num">${index+1}</div>
@@ -374,7 +411,7 @@
       const safeTitle = title.replace(/'/g,"&apos;");
       const thumb = poster
         ? `<img src="${poster}" alt="${safeTitle}" style="width:100%;height:100%;object-fit:cover;" loading="lazy">`
-        : `<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:36px">🎬</div>`;
+        : `${iconFallback(36)}`;
 
       // Verifye si gen videyo lokal ki koresponn (matche egzak sèlman)
       const normalize = s => (s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -3208,7 +3245,7 @@
         return `<div onclick="openMovieDetail(${h.id},'${h.type}')" style="flex-shrink:0;width:88px;cursor:pointer;transition:transform 0.2s;"
           onmouseover="this.style.transform='scale(1.06)'" onmouseout="this.style.transform='scale(1)'">
           <div style="height:128px;border-radius:8px;overflow:hidden;background:#1a1a1a;margin-bottom:6px;position:relative;">
-            ${poster ? `<img src="${poster}" style="width:100%;height:100%;object-fit:cover;" alt="${h.title}" loading="lazy">` : '<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:26px;">🎬</div>'}
+            ${poster ? `<img src="${poster}" style="width:100%;height:100%;object-fit:cover;" alt="${h.title}" loading="lazy">` : iconFallback(26)}
             <div style="position:absolute;bottom:0;left:0;right:0;height:36px;background:linear-gradient(transparent,rgba(0,0,0,0.75));"></div>
           </div>
           <p style="font-size:10px;color:#ccc;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 0 2px;">${h.title}</p>
@@ -4030,7 +4067,7 @@
         return `<div onclick="${onClickAction}" style="cursor:pointer;transition:transform 0.2s"
           onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform='scale(1)'">
           <div style="position:relative;height:155px;border-radius:8px;overflow:hidden;background:#1a1a1a;margin-bottom:6px">
-            ${p?`<img src="${p}" style="width:100%;height:100%;object-fit:cover" alt="${t}" loading="lazy">`:'<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:28px">🎬</div>'}
+            ${p?`<img src="${p}" style="width:100%;height:100%;object-fit:cover" alt="${t}" loading="lazy">`:iconFallback(28)}
             ${fhfBadge}
             <div style="position:absolute;bottom:0;left:0;right:0;padding:6px;background:linear-gradient(transparent,rgba(0,0,0,0.9));">
               <div style="color:rgba(255,255,255,0.5);font-size:9px;">${y}${y?' · ':''}${mt==='tv'?'Série':'Film'}</div>
@@ -4076,7 +4113,7 @@
         // Retire iframe/video apre animasyon
         setTimeout(function() {
           var media = document.getElementById('cardPreviewMedia');
-          if (media) media.innerHTML = '<div class="card-preview-loading">🎬</div>';
+          if (media) media.innerHTML = `<div class="card-preview-loading">${ICONS.film(28)}</div>`;
           currentId = null;
         }, 250);
       }
@@ -4327,7 +4364,7 @@
       notif.id = 'newMovieNotif';
       notif.innerHTML = `
         <div style="display:flex;align-items:center;gap:12px;">
-          ${poster?`<img src="${poster}" style="width:44px;height:60px;border-radius:6px;object-fit:cover;flex-shrink:0;" alt="">`:'<div style="width:44px;height:60px;border-radius:6px;background:#1a1a1a;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">🎬</div>'}
+          ${poster?`<img src="${poster}" style="width:44px;height:60px;border-radius:6px;object-fit:cover;flex-shrink:0;" alt="">`:`<div style="width:44px;height:60px;border-radius:6px;background:#1a1a1a;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:rgba(255,255,255,0.28)">${ICONS.film(22)}</div>`}
           <div>
             <div style="font-size:10px;color:#e50914;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:3px;">🔔 Nouveau film ajouté</div>
             <div style="font-size:13px;font-weight:700;color:white;line-height:1.2;">${title}</div>
@@ -4503,7 +4540,7 @@
               onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
               ${posterSrc
                 ? `<img src="${posterSrc}" style="width:100%;height:100%;object-fit:cover;" alt="${d.title}" loading="lazy">`
-                : '<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:32px;">🎬</div>'
+                : iconFallback(32)
               }
               <!-- Overlay dégradé -->
               <div style="position:absolute;bottom:0;left:0;right:0;padding:10px 8px 7px;background:linear-gradient(transparent,rgba(0,0,0,0.92));">
@@ -6285,7 +6322,7 @@
     function toggleMute() {
       const video = document.getElementById('mainVideo');
       video.muted = !video.muted;
-      document.getElementById('muteBtn').textContent = video.muted ? '🔇' : '🔊';
+      document.getElementById('muteBtn').innerHTML = video.muted ? ICONS.mute(14) : ICONS.unmute(14);
     }
 
 
@@ -6390,7 +6427,7 @@
         <div style="position:relative;cursor:pointer;border-radius:8px;overflow:hidden;background:#1a1a1a;
           transition:transform 0.25s" onclick="openMovieDetail(${item.id},'${item.type}')"
           onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform='scale(1)'">
-          <div id="wlCard${item.id}" style="height:240px;background:#222;display:flex;align-items:center;justify-content:center;font-size:36px">🎬</div>
+          <div id="wlCard${item.id}" style="height:240px;background:#222;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.28)">${ICONS.film(36)}</div>
           <div style="padding:10px 12px">
             <p style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item.title}</p>
             <p style="font-size:11px;color:#666;margin-top:3px">${item.type==='tv'?'Série':'Film'}</p>
@@ -7094,7 +7131,13 @@
         if (heroContent) { heroContent.style.opacity = '0'; heroContent.style.transform = 'translateY(10px)'; }
         setTimeout(() => {
           if (htitle) htitle.textContent = m.title || m.name || 'DOBERTO-FLIX';
-          if (hmeta)  hmeta.textContent  = ` ${m.vote_average?.toFixed(1)||'—'} • ${(m.release_date||'').slice(0,4)||'—'}`;
+          const hbadges = document.getElementById('heroBadgeRow');
+          if (hbadges) hbadges.innerHTML = buildHeroBadgeRow({
+            isSeries: (m.media_type === 'tv') || !!m.name,
+            rating: m.vote_average ? m.vote_average.toFixed(1) : null,
+            year: (m.release_date||m.first_air_date||'').slice(0,4) || null,
+            quality: heroQualityFromItem(m)
+          });
           if (hdesc)  hdesc.textContent  = m.overview ? m.overview.slice(0,150)+'…' : '';
           // Update genre pills
           const genrePills = document.getElementById('heroGenrePills');
@@ -7192,7 +7235,8 @@
 
         // Mete nouvo texte
         if (htitle) htitle.textContent = v.title;
-        if (hmeta)  hmeta.textContent  = ` ${v.rating} • ${v.year} • ${v.genre}`;
+        const hbadges = document.getElementById('heroBadgeRow');
+        if (hbadges) hbadges.innerHTML = buildHeroBadgeRow({ isSeries: v.type === 'tv', rating: v.rating, year: v.year, quality: 'HD' });
         if (hdesc)  hdesc.textContent  = v.description ? v.description.slice(0, 110) + '…' : '';
         // Update genre pills
         const genrePills = document.getElementById('heroGenrePills');
@@ -7296,7 +7340,7 @@
         setTimeout(() => {
           if (reqId !== _heroTrailerReqId) return;
           box.style.opacity = '1';
-          if (btn) { btn.style.display = 'flex'; btn.textContent = '🔇'; }
+          if (btn) { btn.style.display = 'flex'; btn.innerHTML = ICONS.mute(14); }
         }, 1200); // ti delè tankou Netflix anvan trailer la parèt
       } catch(e) { /* silans — rete sou imaj statik */ }
     }
@@ -7311,7 +7355,7 @@
         func: _heroMuted ? 'mute' : 'unMute',
         args: []
       }), '*');
-      if (btn) btn.textContent = _heroMuted ? '🔇' : '🔊';
+      if (btn) btn.innerHTML = _heroMuted ? ICONS.mute(14) : ICONS.unmute(14);
     }
 
     // ─── SERIES PAGE ───
@@ -7725,7 +7769,7 @@
         recentEl.innerHTML = recent.map(h => `
           <div onclick="openMovieDetail('${h.id}','${h.type||'movie'}')" style="flex-shrink:0;width:80px;cursor:pointer;">
             <div style="height:110px;border-radius:8px;overflow:hidden;background:#1a1a1a;margin-bottom:5px;">
-              ${h.posterPath ? `<img src="${h.posterPath}" alt="${h.title}" style="width:100%;height:100%;object-fit:cover;">` : '<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:24px;">🎬</div>'}
+              ${h.posterPath ? `<img src="${h.posterPath}" alt="${h.title}" style="width:100%;height:100%;object-fit:cover;">` : iconFallback(24)}
             </div>
             <p style="font-size:9px;color:#888;text-align:center;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${h.title||''}</p>
           </div>`).join('');
