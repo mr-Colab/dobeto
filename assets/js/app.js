@@ -7186,7 +7186,7 @@
         heroBg.style.background = `
           linear-gradient(to right, rgba(0,0,0,0.88) 30%, rgba(0,0,0,0.15) 65%, transparent),
           linear-gradient(to top, rgba(10,10,10,1) 0%, rgba(10,10,10,0.55) 30%, transparent 60%),
-          url('${v.poster}') top center / cover no-repeat`;
+          url('${v.backdrop || v.poster}') top center / cover no-repeat`;
         heroBg.style.opacity = '1';
 
         // Mete nouvo texte
@@ -7246,18 +7246,38 @@
       try {
         const mediaType = (v.type === 'tv') ? 'tv' : 'movie';
         const lang = (typeof currentLang !== 'undefined' && currentLang === 'en') ? 'en-US' : 'fr-FR';
-        const url  = (typeof TMDB_PROXY !== 'undefined' ? TMDB_PROXY : '')
-                   + '?endpoint=' + encodeURIComponent('/' + mediaType + '/' + v.tmdbId + '/videos')
-                   + '&language=' + lang;
-        const res  = await fetch(url);
-        const data = await res.json();
+        const base = (typeof TMDB_PROXY !== 'undefined' ? TMDB_PROXY : '');
+
+        // Chèche videyo (trailer) ak detay (backdrop san logo) an paralèl
+        const [videosRes, detailsRes] = await Promise.all([
+          fetch(base + '?endpoint=' + encodeURIComponent('/' + mediaType + '/' + v.tmdbId + '/videos') + '&language=' + lang),
+          v.backdrop ? null : fetch(base + '?endpoint=' + encodeURIComponent('/' + mediaType + '/' + v.tmdbId) + '&language=' + lang)
+        ]);
+        const data = await videosRes.json();
         const vids = data.results || [];
         const clip = vids.find(x => x.site === 'YouTube' && x.type === 'Trailer' && (x.official === true || x.official === undefined))
                   || vids.find(x => x.site === 'YouTube' && (x.type === 'Trailer' || x.type === 'Teaser'))
                   || vids.find(x => x.site === 'YouTube');
 
         if (reqId !== _heroTrailerReqId) return; // moun nan deja chanje slide
-        if (!clip) return; // rete sou imaj statik la
+
+        // Aplike backdrop TMDB otomatikman si pa gen backdrop manyèl deja mete
+        if (detailsRes) {
+          try {
+            const details = await detailsRes.json();
+            if (details && details.backdrop_path && reqId === _heroTrailerReqId) {
+              const heroBg = document.getElementById('heroBg');
+              if (heroBg) {
+                heroBg.style.background = `
+                  linear-gradient(to right, rgba(0,0,0,0.88) 30%, rgba(0,0,0,0.15) 65%, transparent),
+                  linear-gradient(to top, rgba(10,10,10,1) 0%, rgba(10,10,10,0.55) 30%, transparent 60%),
+                  url('https://image.tmdb.org/t/p/original${details.backdrop_path}') top center / cover no-repeat`;
+              }
+            }
+          } catch(e) {}
+        }
+
+        if (!clip) return; // pa gen trailer — rete sou backdrop/imaj
 
         const box = document.getElementById('heroTrailerBox');
         const btn = document.getElementById('heroMuteBtn');
