@@ -5725,7 +5725,6 @@
       // Sandbox: anpeche iframe a redirije paj la oswa louvri popup/nouvo fenèt
       iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-presentation allow-orientation-lock');
       iframe.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:none;background:#000;z-index:2;';
-      wrap.style.position = 'relative';
       wrap.appendChild(iframe);
 
       // Si iframe pa chaje nan 8s, eseye pwochen sous otomatikman
