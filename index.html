@@ -3616,35 +3616,7 @@
       </div>
     </div>
 
-    <!-- Smart TV Modal -->
-    <div id="smartTvModal" onclick="if(event.target===this)closeSmartTvModal()" style="display:none;position:fixed;inset:0;z-index:99000;background:rgba(0,0,0,0.88);backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:16px;">
-      <div onclick="event.stopPropagation()" style="background:#101014;border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:28px 24px 24px;max-width:400px;width:100%;max-height:90vh;overflow-y:auto;position:relative;text-align:center;">
-        <button onclick="closeSmartTvModal()" aria-label="Close" style="position:absolute;top:14px;right:14px;background:rgba(255,255,255,0.08);border:none;color:rgba(255,255,255,0.7);width:32px;height:32px;border-radius:50%;font-size:16px;cursor:pointer;line-height:1;">✕</button>
-
-        <div style="display:flex;flex-direction:column;align-items:center;text-align:left;width:100%;">
-          <div style="display:flex;align-items:center;gap:12px;width:100%;margin-bottom:18px;">
-            <div style="width:46px;height:46px;background:rgba(74,158,255,0.12);border-radius:12px;display:flex;align-items:center;justify-content:center;color:#4a9eff;flex-shrink:0;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="2"/><path d="M8 21h8M12 18.5V21"/></svg></div>
-            <div>
-              <div style="color:#4a9eff;font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;" data-dk="smarttv.modal.badge">DOBERTO-FLIX TV</div>
-              <h3 style="font-size:19px;font-weight:800;color:white;margin:2px 0 0;" data-dk="smarttv.modal.title">Votre écran, amélioré</h3>
-            </div>
-          </div>
-
-          <p style="font-size:13.5px;color:rgba(255,255,255,0.55);line-height:1.55;margin:0 0 22px;" data-dk="smarttv.modal.desc">Le mode TV fonctionne uniquement sur le navigateur de votre télévision. Ouvrez l'adresse ci-dessous sur Fire TV, Android TV, Samsung ou LG — pas sur téléphone ou PC.</p>
-        </div>
-
-        <div id="smartTvQr" style="background:white;width:220px;height:220px;border-radius:16px;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;overflow:hidden;"></div>
-
-        <div style="color:rgba(255,255,255,0.45);font-size:13px;font-family:monospace;letter-spacing:0.3px;margin-bottom:22px;">dobertoflix.com/tv</div>
-
-        <button onclick="copySmartTvLink(this)" style="width:100%;background:#2e7dfa;color:white;border:none;padding:14px;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:16px;">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="12" height="12" rx="2"/><path d="M8 4V2.5A1.5 1.5 0 0 1 9.5 1H19a1.5 1.5 0 0 1 1.5 1.5V12a1.5 1.5 0 0 1-1.5 1.5H18"/></svg>
-          <span data-dk="smarttv.modal.copy">Copier l'adresse TV</span>
-        </button>
-
-        <a onclick="closeSmartTvModal()" style="display:block;color:rgba(255,255,255,0.4);font-size:13.5px;cursor:pointer;" data-dk="smarttv.modal.continue">Continuer la navigation</a>
-      </div>
-    </div>
+    <!-- Smart TV Modal moved outside .page — see just after #homePage closes -->
 
     <!-- Filtre kategori -->
     <div style="max-width:1400px;margin:14px auto 0;padding:0 40px;overflow-x:auto;white-space:nowrap;-ms-overflow-style:none;scrollbar-width:none;">
@@ -4340,6 +4312,36 @@
       </div>
     </footer>
 
+  </div>
+
+  <!-- Smart TV Modal (kept outside .page — will-change:transform on .page breaks position:fixed) -->
+  <div id="smartTvModal" onclick="if(event.target===this)closeSmartTvModal()" style="display:none;position:fixed;inset:0;z-index:99000;background:rgba(0,0,0,0.88);backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:16px;">
+    <div onclick="event.stopPropagation()" style="background:#101014;border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:28px 24px 24px;max-width:400px;width:100%;max-height:90vh;overflow-y:auto;position:relative;text-align:center;">
+      <button onclick="closeSmartTvModal()" aria-label="Close" style="position:absolute;top:14px;right:14px;background:rgba(255,255,255,0.08);border:none;color:rgba(255,255,255,0.7);width:32px;height:32px;border-radius:50%;font-size:16px;cursor:pointer;line-height:1;">✕</button>
+
+      <div style="display:flex;flex-direction:column;align-items:center;text-align:left;width:100%;">
+        <div style="display:flex;align-items:center;gap:12px;width:100%;margin-bottom:18px;">
+          <div style="width:46px;height:46px;background:rgba(74,158,255,0.12);border-radius:12px;display:flex;align-items:center;justify-content:center;color:#4a9eff;flex-shrink:0;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="2"/><path d="M8 21h8M12 18.5V21"/></svg></div>
+          <div>
+            <div style="color:#4a9eff;font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;" data-dk="smarttv.modal.badge">DOBERTO-FLIX TV</div>
+            <h3 style="font-size:19px;font-weight:800;color:white;margin:2px 0 0;" data-dk="smarttv.modal.title">Votre écran, amélioré</h3>
+          </div>
+        </div>
+
+        <p style="font-size:13.5px;color:rgba(255,255,255,0.55);line-height:1.55;margin:0 0 22px;" data-dk="smarttv.modal.desc">Le mode TV fonctionne uniquement sur le navigateur de votre télévision. Ouvrez l'adresse ci-dessous sur Fire TV, Android TV, Samsung ou LG — pas sur téléphone ou PC.</p>
+      </div>
+
+      <div id="smartTvQr" style="background:white;width:220px;height:220px;border-radius:16px;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;overflow:hidden;"></div>
+
+      <div style="color:rgba(255,255,255,0.45);font-size:13px;font-family:monospace;letter-spacing:0.3px;margin-bottom:22px;">dobertoflix.com/tv</div>
+
+      <button onclick="copySmartTvLink(this)" style="width:100%;background:#2e7dfa;color:white;border:none;padding:14px;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:16px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="12" height="12" rx="2"/><path d="M8 4V2.5A1.5 1.5 0 0 1 9.5 1H19a1.5 1.5 0 0 1 1.5 1.5V12a1.5 1.5 0 0 1-1.5 1.5H18"/></svg>
+        <span data-dk="smarttv.modal.copy">Copier l'adresse TV</span>
+      </button>
+
+      <a onclick="closeSmartTvModal()" style="display:block;color:rgba(255,255,255,0.4);font-size:13.5px;cursor:pointer;" data-dk="smarttv.modal.continue">Continuer la navigation</a>
+    </div>
   </div>
 
   <!-- ===== PAGE PROFIL ===== -->
