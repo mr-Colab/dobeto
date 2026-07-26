@@ -178,10 +178,19 @@
     }
 
     // ─── VIDEYO LOKAL — Rende HTML dirèkteman ───
+    var _activeGenreFilter = null; // null = tout
+
     function renderLocalVideos() {
       const localEl = document.getElementById('localVideos');
       if (!localEl || LOCAL_VIDEOS.length === 0) return;
-      localEl.innerHTML = LOCAL_VIDEOS.map(v => {
+      const filtered = _activeGenreFilter
+        ? LOCAL_VIDEOS.filter(v => (v.genre || '').toLowerCase().includes(_activeGenreFilter.toLowerCase()))
+        : LOCAL_VIDEOS;
+      if (filtered.length === 0) {
+        localEl.innerHTML = '<div style="color:rgba(255,255,255,0.3);text-align:center;padding:30px;grid-column:1/-1">Okenn tit pou kategori sa a pou kounye a.</div>';
+        return;
+      }
+      localEl.innerHTML = filtered.map(v => {
         const isSeries = v.type === 'tv' && v.seasons;
         const onclick = isSeries
           ? `openSeriesPage('${v.id}')`
@@ -212,6 +221,15 @@
         </div>`;
       }).join('');
     }
+    function filterHomeByGenre(genre, el) {
+      _activeGenreFilter = genre; // null pou "Tout"
+      document.querySelectorAll('.home-genre-pill').forEach(p => p.classList.remove('active'));
+      if (el) el.classList.add('active');
+      renderLocalVideos();
+      const localEl = document.getElementById('localVideos');
+      if (localEl) localEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
     function skeletonCards(n=8) {
       return Array(n).fill(`
         <div class="movie-card" style="pointer-events:none">
@@ -7101,6 +7119,9 @@
     let heroSlideIndex = 0;
     let heroSlideTimer = null;
 
+    let _heroTrailerReqId = 0;
+    let _heroMuted = true;
+
     function startHeroSlideshow() {
       if (LOCAL_VIDEOS.length === 0) return;
 
@@ -7194,6 +7215,13 @@
           ? () => openSeriesPage(v.id)
           : () => openPlayer(v.archiveId||v.driveId||v.id, v.title, v.poster||'', v.year, v.rating);
       }
+
+      // ── Trailer background (sèlman si eleman an gen tmdbId) ──
+      _heroTrailerReqId++;
+      _clearHeroTrailer();
+      if (v.tmdbId) {
+        _loadHeroTrailer(v, _heroTrailerReqId);
+      }
       const hInfo = document.getElementById('heroInfoBtn');
       if (hInfo) {
         if (v.tmdbId) {
@@ -7204,6 +7232,65 @@
       }
       const dots = document.querySelectorAll('.hero-dot');
       dots.forEach((d,i) => d.classList.toggle('active', i === idx));
+    }
+
+    function _clearHeroTrailer() {
+      const box = document.getElementById('heroTrailerBox');
+      const btn = document.getElementById('heroMuteBtn');
+      if (box) { box.style.opacity = '0'; box.innerHTML = ''; }
+      if (btn) { btn.style.display = 'none'; }
+      _heroMuted = true;
+    }
+
+    async function _loadHeroTrailer(v, reqId) {
+      try {
+        const mediaType = (v.type === 'tv') ? 'tv' : 'movie';
+        const lang = (typeof currentLang !== 'undefined' && currentLang === 'en') ? 'en-US' : 'fr-FR';
+        const url  = (typeof TMDB_PROXY !== 'undefined' ? TMDB_PROXY : '')
+                   + '?endpoint=' + encodeURIComponent('/' + mediaType + '/' + v.tmdbId + '/videos')
+                   + '&language=' + lang;
+        const res  = await fetch(url);
+        const data = await res.json();
+        const vids = data.results || [];
+        const clip = vids.find(x => x.site === 'YouTube' && x.type === 'Trailer' && (x.official === true || x.official === undefined))
+                  || vids.find(x => x.site === 'YouTube' && (x.type === 'Trailer' || x.type === 'Teaser'))
+                  || vids.find(x => x.site === 'YouTube');
+
+        if (reqId !== _heroTrailerReqId) return; // moun nan deja chanje slide
+        if (!clip) return; // rete sou imaj statik la
+
+        const box = document.getElementById('heroTrailerBox');
+        const btn = document.getElementById('heroMuteBtn');
+        if (!box) return;
+
+        const src = 'https://www.youtube-nocookie.com/embed/' + clip.key
+                  + '?autoplay=1&mute=1&controls=0&modestbranding=1&loop=1'
+                  + '&playlist=' + clip.key
+                  + '&enablejsapi=1&rel=0&showinfo=0&iv_load_policy=3&disablekb=1';
+        box.innerHTML = '<iframe id="heroTrailerIframe" src="' + src + '" '
+          + 'style="position:absolute;top:50%;left:50%;width:177.8vh;min-width:100%;height:56.3vw;min-height:100%;'
+          + 'transform:translate(-50%,-50%);border:none;" allow="autoplay;encrypted-media" loading="lazy"></iframe>';
+        _heroMuted = true;
+
+        setTimeout(() => {
+          if (reqId !== _heroTrailerReqId) return;
+          box.style.opacity = '1';
+          if (btn) { btn.style.display = 'flex'; btn.textContent = '🔇'; }
+        }, 1200); // ti delè tankou Netflix anvan trailer la parèt
+      } catch(e) { /* silans — rete sou imaj statik */ }
+    }
+
+    function toggleHeroMute() {
+      const iframe = document.getElementById('heroTrailerIframe');
+      const btn = document.getElementById('heroMuteBtn');
+      if (!iframe || !iframe.contentWindow) return;
+      _heroMuted = !_heroMuted;
+      iframe.contentWindow.postMessage(JSON.stringify({
+        event: 'command',
+        func: _heroMuted ? 'mute' : 'unMute',
+        args: []
+      }), '*');
+      if (btn) btn.textContent = _heroMuted ? '🔇' : '🔊';
     }
 
     // ─── SERIES PAGE ───
@@ -7957,6 +8044,10 @@
     // ─── PAGE TRANSITIONS ───
     function showPage(pageId, pushState = true) {
       try {
+        if (pageId !== 'homePage' && typeof _clearHeroTrailer === 'function') {
+          _heroTrailerReqId++; // anile nenpòt chajman trailer ki te an kou
+          _clearHeroTrailer();
+        }
         return _showPageInner(pageId, pushState);
       } catch(e) {
         console.error('showPage error:', e);
@@ -8216,6 +8307,16 @@
         'vip.havecode': "J'ai déjà un code VIP",
         'vip.meru.copy': '(appuyez pour copier)', 'vip.meru.copied': 'copié — ouvrez Meru pour envoyer le paiement',
         'vip.plan.week': '1 Semaine', 'vip.plan.month': '1 Mois', 'vip.plan.quarter': '3 Mois', 'vip.plan.year': '1 An',
+        'notifprompt.title': 'Activer les notifications ?',
+        'notifprompt.sub': 'Restez informé des nouveautés DOBERTO-FLIX directement sur votre téléphone',
+        'notifprompt.f1': 'Alertes quand de nouveaux titres trending arrivent',
+        'notifprompt.f2': 'Annonces importantes du site (mises à jour, nouveautés)',
+        'notifprompt.f3': 'Zéro spam — uniquement du contenu utile',
+        'notifprompt.btn': 'Activer les notifications', 'notifprompt.later': 'Pas maintenant',
+        'hero.smarttv.title': 'Disponible sur Smart TV',
+        'hero.smarttv.sub': 'Fire TV · Android TV · Samsung · LG — ouvrez dobertoflix.com dans le navigateur TV',
+        'genre.all': 'Tout', 'genre.adventure': 'Aventure', 'genre.comedy': 'Comédie',
+        'genre.drama': 'Drame', 'genre.horror': 'Horreur', 'genre.scifi': 'Science-Fiction',
       },
       en: {
         'nav.home': 'Home', 'nav.films': 'Movies', 'nav.series': 'Series', 'nav.mylist': 'My List',
@@ -8339,6 +8440,16 @@
         'vip.havecode': 'I already have a VIP code',
         'vip.meru.copy': '(tap to copy)', 'vip.meru.copied': 'copied — open Meru to send the payment',
         'vip.plan.week': '1 Week', 'vip.plan.month': '1 Month', 'vip.plan.quarter': '3 Months', 'vip.plan.year': '1 Year',
+        'notifprompt.title': 'Enable notifications?',
+        'notifprompt.sub': 'Stay updated on DOBERTO-FLIX news right on your phone',
+        'notifprompt.f1': 'Alerts when new trending titles arrive',
+        'notifprompt.f2': 'Important site announcements (updates, new releases)',
+        'notifprompt.f3': 'Zero spam — useful content only',
+        'notifprompt.btn': 'Enable notifications', 'notifprompt.later': 'Not now',
+        'hero.smarttv.title': 'Available on Smart TV',
+        'hero.smarttv.sub': 'Fire TV · Android TV · Samsung · LG — open dobertoflix.com in the TV browser',
+        'genre.all': 'All', 'genre.adventure': 'Adventure', 'genre.comedy': 'Comedy',
+        'genre.drama': 'Drama', 'genre.horror': 'Horror', 'genre.scifi': 'Sci-Fi',
       }
     };
 
@@ -8579,6 +8690,25 @@
       if (m) m.style.display = 'none';
       const b = document.getElementById('installBanner');
       if (b) b.style.display = 'none';
+      maybeShowNotifPrompt(); // eseye montre popup notifikasyon apre enstalasyon an fèmen
+    }
+
+    // ─── NOTIFICATION PROMPT (auto) ───
+    function dismissNotifPrompt(permanent) {
+      if (permanent !== false) localStorage.setItem('dob_notif_dismissed', '1');
+      const m = document.getElementById('notifPromptModal');
+      if (m) m.style.display = 'none';
+    }
+
+    function maybeShowNotifPrompt() {
+      try {
+        if (!('Notification' in window)) return;              // pa sipòte
+        if (Notification.permission !== 'default') return;    // deja aksepte/refize
+        if (localStorage.getItem('dob_notif_dismissed')) return;
+        if (document.getElementById('installModal')?.style.display === 'flex') return; // pa chevoche ak install modal
+        const m = document.getElementById('notifPromptModal');
+        if (m) m.style.display = 'flex';
+      } catch(e) {}
     }
 
     // iOS — pa gen beforeinstallprompt, montre instruksyon manyèl
@@ -8764,8 +8894,8 @@
     }
 
     async function requestNotifications() {
-      const btns    = ['notifBtn','aboutNotifBtn'].map(id => document.getElementById(id)).filter(Boolean);
-      const statuses = ['notifStatus','aboutNotifStatus'].map(id => document.getElementById(id)).filter(Boolean);
+      const btns    = ['notifBtn','aboutNotifBtn','notifPromptBtn'].map(id => document.getElementById(id)).filter(Boolean);
+      const statuses = ['notifStatus','aboutNotifStatus','notifPromptStatus'].map(id => document.getElementById(id)).filter(Boolean);
       try {
         btns.forEach(btn => { btn.textContent = ' Activation...'; btn.disabled = true; });
         await new Promise(resolve => {
@@ -8780,6 +8910,8 @@
           btns.forEach(btn => { btn.textContent = '✅ Notifications activées'; btn.style.background = '#1a6b3a'; btn.disabled = false; });
           statuses.forEach(status => { status.innerHTML = '<span style="color:#4dff91">✅ Tu recevras toutes les nouveautés!</span>'; });
           showToast('🔔 Notifications activées!');
+          localStorage.setItem('dob_notif_dismissed', '1');
+          setTimeout(dismissNotifPrompt, 900);
         } else {
           btns.forEach(btn => { btn.textContent = '🔔 Activer les notifications'; btn.disabled = false; });
           statuses.forEach(status => { status.innerHTML = '<span style="color:#ff6b6b"> Permission refusée.</span>'; });
@@ -8825,6 +8957,9 @@
       // Toujou kache splash apre 2.5s — kèlkeswa sa ki pase
       setTimeout(hideSplash, 1500); // kache splash apre 1.5s GARANTI - pa depann de API
       setTimeout(startHeroSlideshow, 3000);
+      // Si install modal la pa t deklanche (deja enstale, oswa browser pa sipòte),
+      // eseye montre popup notifikasyon an apre yon ti delè kanmenm.
+      setTimeout(maybeShowNotifPrompt, 6000);
 
       // Service Worker — OneSignal ap jere ServiceWorker li menm (OneSignalSDKWorker.js)
 
