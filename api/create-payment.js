@@ -125,10 +125,10 @@ export default async function handler(req, res) {
   const planDef = VIP_PLANS[plan] || VIP_PLANS.month;
 
   // FedaPay sandbox sèlman aksepte XOF — USD/HTG disponib nan live mode
-  const selectedCurrency = IS_LIVE ? (currency === 'HTG' ? 'HTG' : 'USD') : 'XOF';
-  const amount = IS_LIVE
-    ? (selectedCurrency === 'HTG' ? planDef.usd * 150 : planDef.usd)
-    : planDef.usd; // sandbox: reyize menm valè a kòm XOF pou tès
+  // Kont FedaPay live sa a sèlman konfigire pou HTG (pa gen modèl USD) —
+  // "Modèle V1::Currency non trouvé" te parèt lè n te eseye voye USD.
+  const selectedCurrency = IS_LIVE ? 'HTG' : 'XOF';
+  const amount = IS_LIVE ? planDef.usd * 150 : planDef.usd;
 
   try {
     // Kreye tranzaksyon dirèkteman ak customer inline
