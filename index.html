@@ -5240,6 +5240,26 @@
       localStorage.setItem('dob_vip_expires', row.expires_at);
       localStorage.setItem('dob_vip_code', code);
 
+      // 3b. Ekri sou tab `profiles` la tou (sous verite ki li sou CHAK
+      // koneksyon via refreshVipStatusFromSupabase) — san sa a, kont lan
+      // ta PÈDI VIP li pwochen fwa l konekte, paske profiles.is_vip
+      // pa t janm mete ajou pou aktivasyon ak kòd.
+      try {
+        await fetch(
+          `${SUPABASE_URL}/rest/v1/profiles?on_conflict=email`,
+          {
+            method: 'POST',
+            headers: {
+              'apikey': SUPABASE_KEY,
+              'Authorization': 'Bearer ' + SUPABASE_KEY,
+              'Content-Type': 'application/json',
+              'Prefer': 'resolution=merge-duplicates,return=minimal'
+            },
+            body: JSON.stringify({ email: user.email, is_vip: true, vip_expires_at: row.expires_at })
+          }
+        );
+      } catch(e) { console.warn('profiles upsert error:', e); }
+
       msg.style.color = '#4dff91';
       msg.textContent = '✅ Activé! Bienvenue VIP';
       applyVipUI();
@@ -5402,12 +5422,25 @@
         { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY } }
       );
       var rows = await res.json();
-      if (rows && rows[0] && rows[0].is_vip) {
+      var row = rows && rows[0];
+      var stillValid = row && row.is_vip && (!row.vip_expires_at || new Date(row.vip_expires_at) > new Date());
+      if (stillValid) {
         localStorage.setItem('dob_vip', 'true');
-        localStorage.setItem('dob_vip_expires', rows[0].vip_expires_at);
-        applyVipUI();
+        localStorage.setItem('dob_vip_expires', row.vip_expires_at || '');
+      } else {
+        // IMPÒTAN: kont sa a PA VIP sou sèvè a — pa kite yon ansyen valè
+        // lokal (ki soti nan yon lòt kont ki te konekte anvan sou menm
+        // aparèy la) rete afiche kòm si l te VIP.
+        localStorage.removeItem('dob_vip');
+        localStorage.removeItem('dob_vip_expires');
+        localStorage.removeItem('dob_vip_code');
       }
-    } catch(e) { console.warn('VIP refresh error:', e); }
+      applyVipUI();
+    } catch(e) {
+      console.warn('VIP refresh error:', e);
+      // Rezo pa reponn — pa touche valè lokal yo, kite yo jan yo ye pou
+      // moun nan pa pèdi aksè VIP li poutèt yon pwoblèm rezo tanporè.
+    }
   }
 
   function showVipSuccessToast() {
