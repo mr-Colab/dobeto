@@ -7506,6 +7506,20 @@
         const data = await supa.signIn(email, password);
         setToken(data.access_token);
         const name = data.user?.user_metadata?.full_name || email.split('@')[0];
+
+        // Filè sekirite: si se yon KONT DIFERAN k ap konekte san moun nan
+        // pa t dekonekte anvan (token ekspire, elatriye), pa kite VIP/foto
+        // ansyen kont lan kole sou nouvo a.
+        try {
+          const prev = JSON.parse(localStorage.getItem('currentUser') || 'null');
+          if (prev && prev.email && prev.email !== email) {
+            ['dob_vip', 'dob_vip_expires', 'dob_vip_code',
+             'dob_avatar_photo', 'dob_avatar_color',
+             'dob_watchlist', 'dob_free_watched'
+            ].forEach(function(k) { localStorage.removeItem(k); });
+          }
+        } catch(e) {}
+
         localStorage.setItem('currentUser', JSON.stringify({ name, email }));
         successEl.textContent = '✅ Connexion réussie! Bienvenue!';
         successEl.style.display = 'block';
@@ -7520,12 +7534,31 @@
 
     // ─── LOGIN USER UI ───
     function loginUser(name, email) {
+      // Filè sekirite: si se yon LÒT kont ki te konekte anvan sou menm
+      // aparèy/navigatè a, retire VIP/foto/watchlist ansyen kont lan pou
+      // yo pa "eritye" bay nouvo kont k ap konekte a.
+      try {
+        const prev = JSON.parse(localStorage.getItem('currentUser') || 'null');
+        if (prev && prev.email && prev.email !== email) {
+          ['dob_vip', 'dob_vip_expires', 'dob_vip_code',
+           'dob_avatar_photo', 'dob_avatar_color',
+           'dob_watchlist', 'dob_free_watched'
+          ].forEach(function(k) { localStorage.removeItem(k); });
+        }
+      } catch(e) {}
+
       localStorage.setItem('currentUser', JSON.stringify({ name, email }));
       document.getElementById('navAuth').style.display = 'none';
       document.getElementById('userProfile').style.display = 'flex';
       document.getElementById('userName').textContent = name.split(' ')[0];
       document.getElementById('userAvatar').textContent = name.charAt(0).toUpperCase();
       showPage('homePage');
+
+      // Sous verite VIP la se Supabase (tab `profiles`), pa localStorage.
+      // Chak koneksyon, re-senkronize estati VIP REYÈL kont sa a.
+      if (typeof refreshVipStatusFromSupabase === 'function') {
+        refreshVipStatusFromSupabase(email);
+      }
     }
 
     // ─── LOGOUT ───
@@ -7632,6 +7665,16 @@
         try { await supa.signOut(token); } catch(e) {}
       }
       clearToken();
+
+      // IMPÒTAN: VIP ak foto pwofil te konn estoke sèlman nan localStorage
+      // (pou aparèy la, PA pou kont lan) — sa te lakòz yo "eritye" bay
+      // nenpòt kont ki konekte apre sou menm telefòn/navigatè a. Efase yo
+      // isit pou chak kont kòmanse pwòp.
+      ['dob_vip', 'dob_vip_expires', 'dob_vip_code',
+       'dob_avatar_photo', 'dob_avatar_color',
+       'dob_watchlist', 'dob_free_watched'
+      ].forEach(function(k) { localStorage.removeItem(k); });
+
       document.getElementById('navAuth').style.display = 'flex';
       document.getElementById('userProfile').style.display = 'none';
       showPage('welcomePage');
@@ -8798,6 +8841,11 @@
           showPage('homePage');
           hideSplash();
           setTimeout(loadMovies, 200); // Asire filme yo chaje apre DOM aktif
+          // Re-senkronize estati VIP REYÈL kont sa a soti nan Supabase —
+          // sa a anpeche VIP yon ansyen kont rete "kole" sou aparèy la.
+          if (typeof refreshVipStatusFromSupabase === 'function') {
+            refreshVipStatusFromSupabase(currentUser.email);
+          }
           // Verifye Supabase token an background (pa bloke UI)
           const token = getToken();
           if (token) {
