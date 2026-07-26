@@ -5101,7 +5101,7 @@
       // menm sa k ap mache byen). Olye de sa, nou jwe embed la dirèkteman e nou
       // ajoute yon bouton "Ouvri sou YouTube" ki toujou vizib pandan lekti a,
       // konsa si yon videyo espesifik bloke, moun nan gen yon opsyon ki mache.
-      playEmbed(getYoutubeEmbedUrl(youtubeId), title || 'Vidéo');
+      playEmbed(getYoutubeEmbedUrl(youtubeId), title || 'Vidéo', true);
       _showYoutubeOpenButton(youtubeId);
     }
 
@@ -5895,7 +5895,7 @@
       noScreen.style.display = 'flex';
     }
 
-    function playEmbed(embedUrl, title) {
+    function playEmbed(embedUrl, title, isYoutube) {
       const video    = document.getElementById('mainVideo');
       const noScreen = document.getElementById('noVideoScreen');
       const controls = document.getElementById('playerControls');
@@ -5915,11 +5915,31 @@
 
       // ── Montre ad anvan kòmanse video a (sistèm Adsterra egzistan, 5s) ──
       showAdOverlay(() => {
-        _createEmbedIframe(embedUrl, title);
+        _createEmbedIframe(embedUrl, title, isYoutube);
       });
     }
 
-    function _createEmbedIframe(embedUrl, title) {
+    // Pandan kèk segonn apre yon videyo YouTube kòmanse, YouTube afiche pwòp
+    // kat tit li (tit + chèn) anndan iframe la — sa a chevoche ak header pa nou
+    // (playerTitle/FR/CC/Fermer) paske toude poze nan menm kwen anlè a.
+    // Nou pa ka retire kat YouTube a (li anndan iframe cross-origin, modestbranding
+    // pa kache l ankò depi 2018), donk nou kache header pa nou pandan ~4s
+    // epi nou fè l parèt tounen ak yon fade.
+    function _fadeHeaderForYoutubeIntro() {
+      const bar = document.getElementById('playerHeaderBar');
+      if (!bar) return;
+      bar.style.opacity = '0';
+      clearTimeout(bar._fadeBackTimer);
+      bar._fadeBackTimer = setTimeout(() => { bar.style.opacity = '1'; }, 4000);
+    }
+
+    function _createEmbedIframe(embedUrl, title, isYoutube) {
+      if (isYoutube) {
+        _fadeHeaderForYoutubeIntro();
+      } else {
+        const bar = document.getElementById('playerHeaderBar');
+        if (bar) { clearTimeout(bar._fadeBackTimer); bar.style.opacity = '1'; }
+      }
       const video = document.getElementById('mainVideo');
       const playerArea = video.parentElement;
       const iframe = document.createElement('iframe');
@@ -6290,6 +6310,11 @@
         const el = document.getElementById(id);
         if (el) { try { el.remove(); } catch(e) {} }
       });
+
+      try {
+        const bar = document.getElementById('playerHeaderBar');
+        if (bar) { clearTimeout(bar._fadeBackTimer); bar.style.opacity = '1'; }
+      } catch(e) {}
 
       try {
         const noScreen = document.getElementById('noVideoScreen');
