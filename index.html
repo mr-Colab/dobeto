@@ -5105,11 +5105,27 @@
 
         <div id="vipPayMsg" style="min-height:16px;font-size:12px;text-align:center;margin-bottom:10px;color:rgba(255,255,255,0.5);"></div>
 
-        <button id="vipPayBtn" onclick="startFedaPayment()" style="width:100%;background:linear-gradient(135deg,#f5c518,#ff9500);color:#000;padding:14px;border-radius:10px;font-size:14px;font-weight:800;cursor:pointer;margin-bottom:10px;border:none;">
-          <span id="vipPayBtnText">S'abonner — $20 (≈ 3 000 HTG)</span>
-        </button>
+        <!-- Peman manyèl: PayPal / Meru -->
+        <div style="color:rgba(255,255,255,0.5);font-size:11px;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Peye ak youn nan sa yo</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
+          <a href="https://py.pl/1iCtNn" target="_blank" rel="noopener" style="text-decoration:none;background:#0070ba;border-radius:10px;padding:14px 8px;text-align:center;display:block;">
+            <div style="color:white;font-size:13px;font-weight:800;">PayPal</div>
+            <div style="color:rgba(255,255,255,0.75);font-size:10px;margin-top:2px;">py.pl/1iCtNn</div>
+          </a>
+          <div onclick="copyMeruTag()" style="cursor:pointer;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);border-radius:10px;padding:14px 8px;text-align:center;">
+            <div style="color:white;font-size:13px;font-weight:800;">Meru</div>
+            <div style="color:rgba(255,255,255,0.6);font-size:10px;margin-top:2px;">$doberto (tape pou kopye)</div>
+          </div>
+        </div>
 
-        <button onclick="closeVipModal();openVipCodeModal()" style="width:100%;background:rgba(255,255,255,0.06);color:white;padding:12px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;margin-bottom:20px;border:1px solid rgba(255,255,255,0.1);">
+        <div style="background:rgba(245,197,24,0.06);border:1px solid rgba(245,197,24,0.15);border-radius:10px;padding:14px;margin-bottom:14px;">
+          <div style="color:#f5c518;font-size:12px;font-weight:700;margin-bottom:6px;">📧 Apre w fin peye:</div>
+          <div style="color:rgba(255,255,255,0.7);font-size:12px;line-height:1.5;">
+            Voye yon kapti ekran prèv peman an bay <b style="color:white;">dobertoflix@gmail.com</b>, ansanm ak: email kont ou, ak plan ou chwazi a. W ap resevwa kòd VIP w pa email.
+          </div>
+        </div>
+
+        <button onclick="closeVipModal();openVipCodeModal()" style="width:100%;background:linear-gradient(135deg,#e50914,#c0070f);color:white;padding:13px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:20px;border:none;">
           J'ai déjà un code VIP
         </button>
       </div>
@@ -5159,6 +5175,13 @@
     m.style.display = 'flex';
     document.body.style.overflow = 'hidden';
     if (typeof renderVipPlanGrid === 'function') renderVipPlanGrid();
+    if (typeof VIP_PLANS !== 'undefined' && typeof _vipSelectedPlan !== 'undefined') {
+      const msg = document.getElementById('vipPayMsg');
+      if (msg) {
+        msg.style.color = 'rgba(255,255,255,0.6)';
+        msg.textContent = 'Montan pou peye: $' + VIP_PLANS[_vipSelectedPlan].price + ' (≈ ' + formatHtg(VIP_PLANS[_vipSelectedPlan].price) + ') — ' + VIP_PLANS[_vipSelectedPlan].label;
+      }
+    }
   }
   function closeVipModal() {
     document.getElementById('vipModal').style.display = 'none';
@@ -5356,8 +5379,19 @@
     if (!VIP_PLANS[key]) return;
     _vipSelectedPlan = key;
     renderVipPlanGrid();
-    var payText = document.getElementById('vipPayBtnText');
-    if (payText) payText.textContent = "S'abonner — $" + VIP_PLANS[key].price + ' (≈ ' + formatHtg(VIP_PLANS[key].price) + ')';
+    var msg = document.getElementById('vipPayMsg');
+    if (msg) {
+      msg.style.color = 'rgba(255,255,255,0.6)';
+      msg.textContent = 'Montan pou peye: $' + VIP_PLANS[key].price + ' (≈ ' + formatHtg(VIP_PLANS[key].price) + ') — ' + VIP_PLANS[key].label;
+    }
+  }
+
+  function copyMeruTag() {
+    var tag = '$doberto';
+    var done = function() { showToast('📋 ' + tag + ' kopye — louvri Meru pou voye peman an'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(tag).then(done).catch(done);
+    } else { done(); }
   }
 
   function setVipCurrency(currency) {
