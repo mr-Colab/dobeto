@@ -672,15 +672,8 @@
           ]);
         }
 
-        // Hero — Chaje ak TMDB trending si LOCAL_VIDEOS vid
-        if (LOCAL_VIDEOS.length === 0 && trending?.results?.length > 0) {
-          const heroMovies = trending.results.filter(m => m.backdrop_path).slice(0, 5);
-          heroMovies.forEach(m => {
-            if (!m.title) m.title = m.name;
-            if (!m.release_date) m.release_date = m.first_air_date;
-          });
-          startHeroTmdbSlideshow(heroMovies);
-        }
+        // Nòt: hero a jere pa startHeroSlideshow() sèl (mele lokal + TMDB otomatikman),
+        // pa bezwen deklanche yon dezyèm slideshow separe isit la.
 
         // Videyo lokal — deja rele nan showPage, pa bezwen repete
         const popResults = (popular && popular.results) ? popular.results : DEMO_MOVIES;
@@ -7166,13 +7159,46 @@
     let _heroTrailerReqId = 0;
     let _heroMuted = true;
 
-    function startHeroSlideshow() {
-      if (LOCAL_VIDEOS.length === 0) return;
+    let HERO_SLIDES = [];
+
+    // ── Mele videyo lokal yo ak fim/seri TMDB k ap trend pou hero a ──
+    async function buildHeroTmdbSlides(limit = 4) {
+      try {
+        const data = await tmdb('/trending/all/week');
+        const items = (data && data.results ? data.results : []).filter(m => m.backdrop_path).slice(0, limit);
+        return items.map(m => {
+          const isTv = m.media_type === 'tv' || (!!m.name && !m.title);
+          return {
+            id: 'tmdb-' + m.id,
+            tmdbId: m.id,
+            type: isTv ? 'tv' : 'movie',
+            title: m.title || m.name || '',
+            description: m.overview || '',
+            backdrop: `${IMG_BASE}/original${m.backdrop_path}`,
+            poster: m.poster_path ? `${IMG_BASE}/w780${m.poster_path}` : '',
+            rating: m.vote_average ? m.vote_average.toFixed(1) : '—',
+            year: (m.release_date || m.first_air_date || '').slice(0,4) || '—',
+            genre: (m.genre_ids||[]).slice(0,3).map(id => (window._tmdbGenres||{})[id]).filter(Boolean).join(', ')
+          };
+        });
+      } catch(e) { return []; }
+    }
+
+    async function startHeroSlideshow() {
+      const tmdbSlides = DEMO_MODE ? [] : await buildHeroTmdbSlides(4);
+      // Entèkale: 1 lokal, 1 tmdb, 1 lokal, 1 tmdb... pou yo byen mele
+      HERO_SLIDES = [];
+      const maxLen = Math.max(LOCAL_VIDEOS.length, tmdbSlides.length);
+      for (let i = 0; i < maxLen; i++) {
+        if (LOCAL_VIDEOS[i]) HERO_SLIDES.push(LOCAL_VIDEOS[i]);
+        if (tmdbSlides[i]) HERO_SLIDES.push(tmdbSlides[i]);
+      }
+      if (HERO_SLIDES.length === 0) return;
 
       // Kreye pwen indikatè
       const dotsEl = document.getElementById('heroDots');
       if (dotsEl) {
-        dotsEl.innerHTML = LOCAL_VIDEOS.map((_, i) => `
+        dotsEl.innerHTML = HERO_SLIDES.map((_, i) => `
           <div class="hero-dot ${i===0?'active':''}" onclick="heroGoTo(${i})"
             style="width:${i===0?'20px':'6px'};height:6px;border-radius:99px;
             background:${i===0?'#e50914':'rgba(255,255,255,0.35)'};
@@ -7182,7 +7208,7 @@
 
       showHeroSlide(0);
       heroSlideTimer = setInterval(() => {
-        heroSlideIndex = (heroSlideIndex + 1) % LOCAL_VIDEOS.length;
+        heroSlideIndex = (heroSlideIndex + 1) % HERO_SLIDES.length;
         showHeroSlide(heroSlideIndex);
         updateHeroDots(heroSlideIndex);
       }, 6000);
@@ -7194,7 +7220,7 @@
       showHeroSlide(idx);
       updateHeroDots(idx);
       heroSlideTimer = setInterval(() => {
-        heroSlideIndex = (heroSlideIndex + 1) % LOCAL_VIDEOS.length;
+        heroSlideIndex = (heroSlideIndex + 1) % HERO_SLIDES.length;
         showHeroSlide(heroSlideIndex);
         updateHeroDots(heroSlideIndex);
       }, 6000);
@@ -7209,7 +7235,7 @@
     }
 
     function showHeroSlide(idx) {
-      const v = LOCAL_VIDEOS[idx];
+      const v = HERO_SLIDES[idx];
       if (!v) return;
       const heroBg = document.getElementById('heroBg');
       const htitle = document.getElementById('heroTitle');
@@ -7256,9 +7282,14 @@
       const hbtn = document.getElementById('heroWatchBtn');
       if (hbtn) {
         const isSeries = v.type === 'tv' && v.seasons;
-        hbtn.onclick = isSeries
-          ? () => openSeriesPage(v.id)
-          : () => openPlayer(v.archiveId||v.driveId||v.id, v.title, v.poster||'', v.year, v.rating);
+        const isLocalPlayable = !!(v.archiveId || v.driveId || (!v.tmdbId && v.id));
+        if (isSeries) {
+          hbtn.onclick = () => openSeriesPage(v.id);
+        } else if (isLocalPlayable) {
+          hbtn.onclick = () => openPlayer(v.archiveId||v.driveId||v.id, v.title, v.poster||'', v.year, v.rating);
+        } else if (v.tmdbId) {
+          hbtn.onclick = () => openMovieDetail(v.tmdbId, v.type||'movie');
+        }
       }
 
       // ── Trailer background (sèlman si eleman an gen tmdbId) ──
