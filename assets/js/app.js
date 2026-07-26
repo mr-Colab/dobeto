@@ -5850,7 +5850,10 @@
     }
 
     function playVidsrcEp(tmdbId, season, episode, epTitle, seriesTitle, poster) {
-      openVidsrcSeries(tmdbId, seriesTitle, poster, '', '');
+      // Anvan: fonksyon sa a te inyore season/episode e li te jis re-louvri
+      // seleksyonè sezon an (openVidsrcSeries) — sa fè klike sou yon epizòd
+      // pa janm jwe anyen. Kounye a li jwe epizòd la dirèkteman.
+      _playVidSrcEpisode(tmdbId, season, episode, seriesTitle || epTitle);
     }
 
 
@@ -6315,6 +6318,10 @@
         const bar = document.getElementById('playerHeaderBar');
         if (bar) { clearTimeout(bar._fadeBackTimer); bar.style.opacity = '1'; }
       } catch(e) {}
+
+      // Si moun nan fèmen pleyè a PANDAN pub la (anvan 5s countdown fini),
+      // _adCallback ta ka rete "kole" ak yon ansyen videyo — reset li isit.
+      _adCallback = null;
 
       try {
         const noScreen = document.getElementById('noVideoScreen');
