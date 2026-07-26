@@ -5068,20 +5068,14 @@
 
   <!-- ===== VIP MODAL ===== -->
   <div id="vipModal" style="display:none;position:fixed;inset:0;z-index:999999;background:rgba(0,0,0,0.92);align-items:center;justify-content:center;padding:20px;">
-    <div style="background:#141414;border:1px solid rgba(255,255,255,0.08);border-radius:16px;max-width:380px;width:100%;overflow:hidden;position:relative;">
+    <div style="background:#141414;border:1px solid rgba(255,255,255,0.08);border-radius:16px;max-width:380px;width:100%;overflow:hidden;position:relative;max-height:92vh;overflow-y:auto;">
       <!-- Header -->
       <div style="padding:20px 20px 16px;border-bottom:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:space-between;">
         <div>
           <div style="color:white;font-size:17px;font-weight:800;">DOBERTO-FLIX <span style="color:#f5c518;">VIP</span></div>
           <div style="color:rgba(255,255,255,0.4);font-size:11px;margin-top:3px;">Accès illimité · Sans publicité</div>
         </div>
-        <div style="display:flex;align-items:center;gap:12px;">
-          <div style="text-align:right;">
-            <div style="color:#f5c518;font-size:22px;font-weight:900;line-height:1;">$5</div>
-            <div style="color:rgba(255,255,255,0.3);font-size:10px;">/mois</div>
-          </div>
-          <button onclick="closeVipModal()" style="background:rgba(255,255,255,0.08);border:none;color:rgba(255,255,255,0.6);width:30px;height:30px;border-radius:50%;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;">✕</button>
-        </div>
+        <button onclick="closeVipModal()" style="background:rgba(255,255,255,0.08);border:none;color:rgba(255,255,255,0.6);width:30px;height:30px;border-radius:50%;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;">✕</button>
       </div>
 
       <!-- Avantages -->
@@ -5105,13 +5099,17 @@
           </div>
         </div>
 
-        <!-- Prix -->
-        <div style="background:rgba(245,197,24,0.06);border:1px solid rgba(245,197,24,0.15);border-radius:12px;padding:16px;margin-bottom:16px;text-align:center;">
-          <div style="color:rgba(255,255,255,0.5);font-size:11px;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Abonnement mensuel</div>
-          <div style="color:#f5c518;font-size:32px;font-weight:900;">$5<span style="font-size:14px;font-weight:400;color:rgba(255,255,255,0.4)">/mois</span></div>
-        </div>
+        <!-- Chwazi Plan -->
+        <div style="color:rgba(255,255,255,0.5);font-size:11px;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Chwazi yon plan</div>
+        <div id="vipPlanGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;"></div>
 
-        <button onclick="closeVipModal();openVipCodeModal()" style="width:100%;background:linear-gradient(135deg,#e50914,#c0070f);color:white;padding:13px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:20px;border:none;">
+        <div id="vipPayMsg" style="min-height:16px;font-size:12px;text-align:center;margin-bottom:10px;color:rgba(255,255,255,0.5);"></div>
+
+        <button id="vipPayBtn" onclick="startFedaPayment()" style="width:100%;background:linear-gradient(135deg,#f5c518,#ff9500);color:#000;padding:14px;border-radius:10px;font-size:14px;font-weight:800;cursor:pointer;margin-bottom:10px;border:none;">
+          <span id="vipPayBtnText">S'abonner — $20</span>
+        </button>
+
+        <button onclick="closeVipModal();openVipCodeModal()" style="width:100%;background:rgba(255,255,255,0.06);color:white;padding:12px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;margin-bottom:20px;border:1px solid rgba(255,255,255,0.1);">
           J'ai déjà un code VIP
         </button>
       </div>
@@ -5160,6 +5158,7 @@
     const m = document.getElementById('vipModal');
     m.style.display = 'flex';
     document.body.style.overflow = 'hidden';
+    if (typeof renderVipPlanGrid === 'function') renderVipPlanGrid();
   }
   function closeVipModal() {
     document.getElementById('vipModal').style.display = 'none';
@@ -5307,7 +5306,7 @@
               <div style="font-size:28px;"></div>
               <div>
                 <div style="color:white;font-weight:800;font-size:14px;">Devenez VIP</div>
-                <div style="color:rgba(255,255,255,0.5);font-size:12px;margin-top:2px;">Sans pub, accès illimité — $5/mois</div>
+                <div style="color:rgba(255,255,255,0.5);font-size:12px;margin-top:2px;">Sans pub, accès illimité — dès $5</div>
               </div>
             </div>
             <button onclick="openVipModal()" style="background:linear-gradient(135deg,#f5c518,#ff9500);border:none;color:#000;padding:9px 18px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;">Devenir VIP</button>
@@ -5319,20 +5318,44 @@
   window.addEventListener('load', applyVipUI);
 
   // =====================================================
-  // FEDAPAY PAYMENT SYSTEM
+  // FEDAPAY PAYMENT SYSTEM — 4 plan disponib
   // =====================================================
+  var VIP_PLANS = {
+    week:    { label: '1 Semaine', price: 5,   days: 7 },
+    month:   { label: '1 Mois',    price: 20,  days: 30 },
+    quarter: { label: '3 Mois',    price: 40,  days: 90 },
+    year:    { label: '1 An',      price: 200, days: 365 }
+  };
   var _vipSelectedCurrency = 'USD';
+  var _vipSelectedPlan = 'month';
+
+  function renderVipPlanGrid() {
+    var grid = document.getElementById('vipPlanGrid');
+    if (!grid) return;
+    grid.innerHTML = Object.keys(VIP_PLANS).map(function(key) {
+      var p = VIP_PLANS[key];
+      var active = key === _vipSelectedPlan;
+      return '<div onclick="selectVipPlan(\'' + key + '\')" style="cursor:pointer;border-radius:10px;padding:12px 10px;text-align:center;' +
+        (active
+          ? 'background:rgba(245,197,24,0.12);border:2px solid #f5c518;'
+          : 'background:rgba(255,255,255,0.04);border:2px solid transparent;') +
+        '">' +
+        '<div style="color:' + (active ? '#f5c518' : 'white') + ';font-size:12px;font-weight:700;margin-bottom:4px;">' + p.label + '</div>' +
+        '<div style="color:' + (active ? '#f5c518' : 'rgba(255,255,255,0.6)') + ';font-size:16px;font-weight:900;">$' + p.price + '</div>' +
+        '</div>';
+    }).join('');
+  }
+
+  function selectVipPlan(key) {
+    if (!VIP_PLANS[key]) return;
+    _vipSelectedPlan = key;
+    renderVipPlanGrid();
+    var payText = document.getElementById('vipPayBtnText');
+    if (payText) payText.textContent = "S'abonner — $" + VIP_PLANS[key].price;
+  }
 
   function setVipCurrency(currency) {
     _vipSelectedCurrency = currency;
-    var usdBtn = document.getElementById('vipCurrencyUSD');
-    var payText = document.getElementById('vipPayBtnText');
-    if (payText) payText.textContent = 'Payer par carte — $5/mois';
-    if (usdBtn) {
-      usdBtn.style.border = '2px solid #f5c518';
-      usdBtn.style.background = 'rgba(245,197,24,0.12)';
-      usdBtn.style.color = '#f5c518';
-    }
   }
 
   async function startFedaPayment() {
@@ -5360,7 +5383,8 @@
         body: JSON.stringify({
           email: user.email,
           name: user.name || user.displayName || '',
-          currency: _vipSelectedCurrency
+          currency: _vipSelectedCurrency,
+          plan: _vipSelectedPlan
         })
       });
 
