@@ -8209,6 +8209,13 @@
         'comment.err': 'Erreur de chargement des commentaires',
         'comment.none': 'Aucun commentaire encore. Soyez le premier!',
         'comment.error': 'Impossible de charger les commentaires.',
+        'vip.chooseplan': 'Choisir un plan', 'vip.payWith': 'Payer avec', 'vip.amountToPay': 'Montant à payer',
+        'vip.afterPay.title': '📧 Après le paiement :',
+        'vip.afterPay.desc': 'Envoyez une capture d\'écran de la preuve de paiement à',
+        'vip.afterPay.desc2': ', avec : votre email de compte et le plan choisi. Vous recevrez votre code VIP par email.',
+        'vip.havecode': "J'ai déjà un code VIP",
+        'vip.meru.copy': '(appuyez pour copier)', 'vip.meru.copied': 'copié — ouvrez Meru pour envoyer le paiement',
+        'vip.plan.week': '1 Semaine', 'vip.plan.month': '1 Mois', 'vip.plan.quarter': '3 Mois', 'vip.plan.year': '1 An',
       },
       en: {
         'nav.home': 'Home', 'nav.films': 'Movies', 'nav.series': 'Series', 'nav.mylist': 'My List',
@@ -8325,6 +8332,13 @@
         'comment.err': 'Error loading comments',
         'comment.none': 'No comments yet. Be the first!',
         'comment.error': 'Unable to load comments.',
+        'vip.chooseplan': 'Choose a plan', 'vip.payWith': 'Pay with', 'vip.amountToPay': 'Amount to pay',
+        'vip.afterPay.title': '📧 After paying:',
+        'vip.afterPay.desc': 'Send a screenshot of your payment proof to',
+        'vip.afterPay.desc2': ', along with: your account email and the plan you chose. You\'ll receive your VIP code by email.',
+        'vip.havecode': 'I already have a VIP code',
+        'vip.meru.copy': '(tap to copy)', 'vip.meru.copied': 'copied — open Meru to send the payment',
+        'vip.plan.week': '1 Week', 'vip.plan.month': '1 Month', 'vip.plan.quarter': '3 Months', 'vip.plan.year': '1 Year',
       }
     };
 
