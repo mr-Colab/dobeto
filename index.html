@@ -1094,6 +1094,24 @@
       font-weight: 500;
       backdrop-filter: blur(6px);
     }
+    .home-genre-pill {
+      display: inline-block;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: rgba(255,255,255,0.7);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .home-genre-pill:hover { background: rgba(255,255,255,0.1); }
+    .home-genre-pill.active {
+      background: #e50914;
+      border-color: #e50914;
+      color: white;
+    }
 
     .hero-title {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
@@ -2369,6 +2387,56 @@
   <!-- Install Banner (legacy - kache) -->
   <div id="installBanner" style="display:none;"></div>
 
+  <!-- ===== NOTIFICATION PROMPT MODAL (auto) ===== -->
+  <div id="notifPromptModal" style="display:none;position:fixed;inset:0;z-index:99998;
+    background:rgba(0,0,0,0.85);backdrop-filter:blur(12px);
+    align-items:flex-end;justify-content:center;padding:0;">
+    <div style="background:linear-gradient(180deg,#0d1117 0%,#0a0a0f 100%);
+      border-radius:24px 24px 0 0;width:100%;max-width:480px;position:relative;
+      padding:28px 24px 36px;box-shadow:0 -20px 60px rgba(0,0,0,0.8);
+      border-top:1px solid rgba(255,255,255,0.08);animation:slideUpModal 0.4s cubic-bezier(0.16,1,0.3,1) both;">
+
+      <button onclick="dismissNotifPrompt()" style="position:absolute;top:16px;right:16px;
+        background:rgba(255,255,255,0.08);border:none;color:rgba(255,255,255,0.5);
+        width:32px;height:32px;border-radius:50%;font-size:16px;cursor:pointer;">✕</button>
+
+      <div style="display:flex;flex-direction:column;align-items:center;margin-bottom:20px;">
+        <div style="width:60px;height:60px;background:rgba(30,120,255,0.15);border:1px solid rgba(30,120,255,0.3);border-radius:16px;
+          display:flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:14px;">🔔</div>
+        <div style="font-size:19px;font-weight:800;color:white;text-align:center;" data-dk="notifprompt.title">Activer les notifications ?</div>
+        <div style="font-size:13px;color:rgba(255,255,255,0.45);margin-top:6px;text-align:center;line-height:1.4;" data-dk="notifprompt.sub">
+          Restez informé des nouveautés DOBERTO-FLIX directement sur votre téléphone
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:24px;">
+        <div style="display:flex;align-items:flex-start;gap:10px;">
+          <span style="flex-shrink:0;">📈</span>
+          <span style="font-size:13px;color:rgba(255,255,255,0.7);" data-dk="notifprompt.f1">Alertes quand de nouveaux titres trending arrivent</span>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:10px;">
+          <span style="flex-shrink:0;">✨</span>
+          <span style="font-size:13px;color:rgba(255,255,255,0.7);" data-dk="notifprompt.f2">Annonces importantes du site (mises à jour, nouveautés)</span>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:10px;">
+          <span style="flex-shrink:0;">⚡</span>
+          <span style="font-size:13px;color:rgba(255,255,255,0.7);" data-dk="notifprompt.f3">Zéro spam — uniquement du contenu utile</span>
+        </div>
+      </div>
+
+      <button id="notifPromptBtn" onclick="requestNotifications()" style="width:100%;background:#1e78ff;color:white;border:none;
+        padding:15px;border-radius:14px;font-size:15px;font-weight:800;cursor:pointer;margin-bottom:10px;
+        display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 24px rgba(30,120,255,0.35);">
+        🔔 <span data-dk="notifprompt.btn">Activer les notifications</span>
+      </button>
+      <p id="notifPromptStatus" style="margin:0 0 6px;font-size:12px;color:#666;text-align:center;"></p>
+      <button onclick="dismissNotifPrompt()" style="width:100%;background:none;border:none;color:rgba(255,255,255,0.3);
+        font-size:13px;cursor:pointer;padding:6px;" data-dk="notifprompt.later">Pas maintenant</button>
+    </div>
+  </div>
+  <!-- ===== FIN NOTIFICATION PROMPT MODAL ===== -->
+
+
   <!-- ===== OFFLINE PROGRESS MODAL ===== -->
   <div id="offlineSaveModal" style="display:none;position:fixed;inset:0;z-index:999999;background:rgba(0,0,0,0.88);backdrop-filter:blur(10px);align-items:center;justify-content:center;">
     <div style="background:#0f0f0f;border:1px solid rgba(0,200,100,0.25);border-radius:20px;padding:32px 28px;width:90%;max-width:340px;text-align:center;">
@@ -3481,7 +3549,12 @@
     <!-- Hero -->
     <div class="hero">
       <div class="hero-bg" id="heroBg" style="transition:opacity 0.5s"></div>
-      <div class="hero-content">
+      <div id="heroTrailerBox" style="position:absolute;inset:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity 0.8s ease;z-index:1;"></div>
+      <div style="position:absolute;inset:0;z-index:1;pointer-events:none;
+        background:linear-gradient(to right, rgba(0,0,0,0.88) 30%, rgba(0,0,0,0.15) 65%, transparent),
+        linear-gradient(to top, rgba(10,10,10,1) 0%, rgba(10,10,10,0.55) 30%, transparent 60%);"></div>
+      <button id="heroMuteBtn" onclick="toggleHeroMute()" style="display:none;position:absolute;bottom:24px;right:28px;z-index:3;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.4);color:white;font-size:16px;cursor:pointer;align-items:center;justify-content:center;backdrop-filter:blur(6px);">🔇</button>
+      <div class="hero-content" style="position:relative;z-index:2;">
         <div class="hero-genre-pills" id="heroGenrePills">
           <span class="hero-genre-pill">Action</span>
           <span class="hero-genre-pill">Thriller</span>
@@ -3501,6 +3574,34 @@
         </div>
         <!-- Pwen indikatè slideshow -->
         <div id="heroDots" style="display:flex;gap:6px;margin-top:16px;align-items:center"></div>
+      </div>
+    </div>
+
+    <!-- Smart TV promo row -->
+    <div style="max-width:1400px;margin:16px auto 0;padding:0 40px;">
+      <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:38px;height:38px;background:rgba(30,120,255,0.15);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;">📺</div>
+          <div>
+            <div style="color:white;font-size:13px;font-weight:700;" data-dk="hero.smarttv.title">Disponible sur Smart TV</div>
+            <div style="color:rgba(255,255,255,0.4);font-size:11px;" data-dk="hero.smarttv.sub">Fire TV · Android TV · Samsung · LG — ouvrez dobertoflix.com dans le navigateur TV</div>
+          </div>
+        </div>
+        <span style="color:rgba(255,255,255,0.3);font-size:16px;">→</span>
+      </div>
+    </div>
+
+    <!-- Filtre kategori -->
+    <div style="max-width:1400px;margin:14px auto 0;padding:0 40px;overflow-x:auto;white-space:nowrap;-ms-overflow-style:none;scrollbar-width:none;">
+      <div style="display:inline-flex;gap:8px;">
+        <span class="home-genre-pill active" onclick="filterHomeByGenre(null,this)" data-dk="genre.all">Tout</span>
+        <span class="home-genre-pill" onclick="filterHomeByGenre('Action',this)">Action</span>
+        <span class="home-genre-pill" onclick="filterHomeByGenre('Aventure',this)" data-dk="genre.adventure">Aventure</span>
+        <span class="home-genre-pill" onclick="filterHomeByGenre('Comédie',this)" data-dk="genre.comedy">Comédie</span>
+        <span class="home-genre-pill" onclick="filterHomeByGenre('Drame',this)" data-dk="genre.drama">Drame</span>
+        <span class="home-genre-pill" onclick="filterHomeByGenre('Horreur',this)" data-dk="genre.horror">Horreur</span>
+        <span class="home-genre-pill" onclick="filterHomeByGenre('Thriller',this)">Thriller</span>
+        <span class="home-genre-pill" onclick="filterHomeByGenre('Science-Fiction',this)" data-dk="genre.scifi">Science-Fiction</span>
       </div>
     </div>
 
