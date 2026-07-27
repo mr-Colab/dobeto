@@ -2093,8 +2093,7 @@
       const heroBg = document.querySelector('.hero-bg');
       if (heroBg && bg) {
         heroBg.style.background = `
-          linear-gradient(to right, rgba(0,0,0,0.92) 35%, rgba(0,0,0,0.2) 70%, transparent),
-          linear-gradient(to top, rgba(10,10,10,1) 0%, rgba(10,10,10,0.5) 30%, transparent 60%),
+          linear-gradient(to top, rgba(10,10,10,0.95) 0%, rgba(10,10,10,0.55) 22%, transparent 48%),
           url('${bg}') center/cover`;
       }
       const titleEl = document.querySelector('.hero-title');
@@ -7264,8 +7263,7 @@
       setTimeout(() => {
         // Mete nouvo background ak gradient
         heroBg.style.background = `
-          linear-gradient(to right, rgba(0,0,0,0.88) 30%, rgba(0,0,0,0.15) 65%, transparent),
-          linear-gradient(to top, rgba(10,10,10,1) 0%, rgba(10,10,10,0.55) 30%, transparent 60%),
+          linear-gradient(to top, rgba(10,10,10,0.95) 0%, rgba(10,10,10,0.55) 22%, transparent 48%),
           url('${v.backdrop || v.poster}') top center / cover no-repeat`;
         heroBg.style.opacity = '1';
 
@@ -7352,8 +7350,7 @@
               const heroBg = document.getElementById('heroBg');
               if (heroBg) {
                 heroBg.style.background = `
-                  linear-gradient(to right, rgba(0,0,0,0.88) 30%, rgba(0,0,0,0.15) 65%, transparent),
-                  linear-gradient(to top, rgba(10,10,10,1) 0%, rgba(10,10,10,0.55) 30%, transparent 60%),
+                  linear-gradient(to top, rgba(10,10,10,0.95) 0%, rgba(10,10,10,0.55) 22%, transparent 48%),
                   url('https://image.tmdb.org/t/p/original${details.backdrop_path}') top center / cover no-repeat`;
               }
             }
