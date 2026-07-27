@@ -2092,10 +2092,9 @@
       } catch(e) {}
       const heroBg = document.querySelector('.hero-bg');
       if (heroBg && bg) {
-        heroBg.style.backgroundColor = '#000';
         heroBg.style.background = `
           linear-gradient(to top, rgba(10,10,10,0.95) 0%, rgba(10,10,10,0.55) 22%, transparent 48%),
-          url('${bg}') center/contain no-repeat`;
+          url('${bg}') center/cover`;
       }
       const titleEl = document.querySelector('.hero-title');
       if (titleEl) titleEl.innerHTML = movie.title || movie.name || 'DOBERTO';
@@ -7263,10 +7262,9 @@
 
       setTimeout(() => {
         // Mete nouvo background ak gradient
-        heroBg.style.backgroundColor = '#000';
         heroBg.style.background = `
           linear-gradient(to top, rgba(10,10,10,0.95) 0%, rgba(10,10,10,0.55) 22%, transparent 48%),
-          url('${v.backdrop || v.poster}') center/contain no-repeat`;
+          url('${v.backdrop || v.poster}') top center / cover no-repeat`;
         heroBg.style.opacity = '1';
 
         // Mete nouvo texte
@@ -7351,10 +7349,9 @@
             if (details && details.backdrop_path && reqId === _heroTrailerReqId) {
               const heroBg = document.getElementById('heroBg');
               if (heroBg) {
-                heroBg.style.backgroundColor = '#000';
                 heroBg.style.background = `
                   linear-gradient(to top, rgba(10,10,10,0.95) 0%, rgba(10,10,10,0.55) 22%, transparent 48%),
-                  url('https://image.tmdb.org/t/p/original${details.backdrop_path}') center/contain no-repeat`;
+                  url('https://image.tmdb.org/t/p/original${details.backdrop_path}') top center / cover no-repeat`;
               }
             }
           } catch(e) {}
