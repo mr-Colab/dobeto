@@ -1055,8 +1055,7 @@
       inset: 0;
       border-radius: 4px;
       background:
-        linear-gradient(to right, rgba(0,0,0,0.92) 35%, rgba(0,0,0,0.2) 70%, transparent),
-        linear-gradient(to top, rgba(10,10,10,1) 0%, rgba(10,10,10,0.5) 30%, transparent 60%),
+        linear-gradient(to top, rgba(10,10,10,0.95) 0%, rgba(10,10,10,0.55) 22%, transparent 48%),
         url('https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=1920') center/cover;
     }
 
@@ -1150,7 +1149,7 @@
       letter-spacing: -0.5px;
       line-height: 1.05;
       margin-bottom: 12px;
-      text-shadow: 0 2px 20px rgba(0,0,0,0.9);
+      text-shadow: 0 2px 10px rgba(0,0,0,0.95), 0 4px 24px rgba(0,0,0,0.8);
       color: white;
       font-weight: 800;
     }
@@ -1171,7 +1170,8 @@
 
     .hero p {
       font-size: 14px;
-      color: rgba(255,255,255,0.6);
+      color: rgba(255,255,255,0.75);
+      text-shadow: 0 1px 8px rgba(0,0,0,0.9);
       line-height: 1.7;
       margin-bottom: 28px;
       font-weight: 300;
@@ -3594,8 +3594,7 @@
       <div class="hero-bg" id="heroBg" style="transition:opacity 0.5s"></div>
       <div id="heroTrailerBox" style="position:absolute;inset:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity 0.8s ease;z-index:1;"></div>
       <div style="position:absolute;inset:0;z-index:1;pointer-events:none;
-        background:linear-gradient(to right, rgba(0,0,0,0.88) 30%, rgba(0,0,0,0.15) 65%, transparent),
-        linear-gradient(to top, rgba(10,10,10,1) 0%, rgba(10,10,10,0.55) 30%, transparent 60%);"></div>
+        background:linear-gradient(to top, rgba(10,10,10,0.95) 0%, rgba(10,10,10,0.55) 22%, transparent 48%);"></div>
       <button id="heroMuteBtn" onclick="toggleHeroMute()" style="display:none;position:absolute;top:16px;right:16px;z-index:3;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,0.55);border:1px solid rgba(255,255,255,0.35);color:white;cursor:pointer;align-items:center;justify-content:center;backdrop-filter:blur(6px);"></button>
       <div class="hero-content" style="position:relative;z-index:2;">
         <div class="hero-badge-row" id="heroBadgeRow"></div>
