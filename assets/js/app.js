@@ -7302,12 +7302,9 @@
         }
       }
 
-      // ── Trailer background (sèlman si eleman an gen tmdbId) ──
+      // ── Trailer background dezaktive — nou rete sou imaj backdrop TMDB sèlman ──
       _heroTrailerReqId++;
       _clearHeroTrailer();
-      if (v.tmdbId) {
-        _loadHeroTrailer(v, _heroTrailerReqId);
-      }
       const hInfo = document.getElementById('heroInfoBtn');
       if (hInfo) {
         if (v.tmdbId) {
