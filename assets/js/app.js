@@ -67,6 +67,19 @@
       } catch(e) { return null; }
     }
 
+    // ── OMDb — jwenn nòt IMDb (pa gen sa nan TMDB) ──
+    // 🔑 Kle gratis: https://www.omdbapi.com/apikey.aspx (1000 rekèt/jou)
+    const OMDB_KEY = 'bc8ab059';
+    async function omdbRating(imdbId) {
+      if (!imdbId || OMDB_KEY === 'METE_KLE_OMDB_OU_LA') return null;
+      try {
+        const res = await fetch(`https://www.omdbapi.com/?i=${imdbId}&apikey=${OMDB_KEY}`);
+        if (!res.ok) return null;
+        const data = await res.json();
+        return (data && data.Response !== 'False' && data.imdbRating && data.imdbRating !== 'N/A') ? data.imdbRating : null;
+      } catch(e) { return null; }
+    }
+
     async function tmdb(endpoint, params='') {
       const apiLang = (typeof currentLang !== 'undefined' && currentLang === 'en') ? 'en-US' : 'fr-FR';
       const url = `${TMDB_PROXY}?endpoint=${encodeURIComponent(endpoint)}&language=${apiLang}&params=${encodeURIComponent(params)}`;
@@ -2215,11 +2228,13 @@
         let backdrop  = movie.backdrop_path ? `${IMG_BASE}/w1280${movie.backdrop_path}` : '';
 
         // ── Fanart.tv — chèche imaj HD ──
+        let imdbRating = null;
         try {
           const imdbId = movie.imdb_id || (movie.external_ids?.imdb_id) || '';
           if (imdbId) {
             const fanartType = type === 'tv' ? 'tv' : 'movies';
-            const fa = await fanart(imdbId, fanartType);
+            const [fa, imdbR] = await Promise.all([fanart(imdbId, fanartType), omdbRating(imdbId)]);
+            imdbRating = imdbR;
             if (fa) {
               // Backdrop HD
               const hdBg = fa.moviebackground?.[0]?.url || fa.showbackground?.[0]?.url;
@@ -2267,7 +2282,8 @@
             <div style="padding-top:50px">
               <h2 style="font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:1px;margin-bottom:8px">${title}</h2>
               <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:#888;margin-bottom:16px">
-                <span style="color:#f5c518;font-weight:700"> ${rating}</span>
+                <span style="color:#f5c518;font-weight:700">${ICONS.star(12)} ${rating}</span>
+                ${imdbRating ? `<span style="display:flex;align-items:center;gap:4px;background:#f5c518;color:#000;font-weight:800;font-size:11px;padding:1px 6px;border-radius:3px;">IMDb ${imdbRating}</span>` : ''}
                 <span id="modalUserRatingBadge" style="display:none;color:#e50914;font-weight:700"></span>
                 ${year ? `<span>• ${year}</span>` : ''}
                 ${runtime ? `<span>• ${runtime}</span>` : ''}
