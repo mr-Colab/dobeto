@@ -7559,10 +7559,11 @@
       if (!list) return;
 
       list.innerHTML = season.episodes.map(e => {
+        const epNum = e.episode ?? e.ep ?? '';
         // Priyorite: vimeoId > archiveId > youtubeId > magnetURI > driveId
         const sourceType = e.vimeoId ? 'vimeo' : (e.archiveId ? 'archive' : (e.youtubeId ? 'youtube' : (e.magnetURI ? 'webtorrent' : 'drive')));
         const mediaId    = e.vimeoId || e.archiveId || e.youtubeId || e.magnetURI || e.driveId || '';
-        const safeTitle  = (series.title + ' S' + seasonNum + 'E' + e.ep).replace(/'/g, "\\'");
+        const safeTitle  = (series.title + ' S' + seasonNum + 'E' + epNum).replace(/'/g, "\\'");
         const safePoster = (series.poster || '').replace(/'/g, "\\'");
         return `
           <div onclick="playSeriesEp('${mediaId}','${safeTitle}','${safePoster}','${series.year}','${series.rating}','${sourceType}')"
@@ -7570,11 +7571,11 @@
             onmouseover="this.style.background='#1e1e1e'" onmouseout="this.style.background='#141414'">
             <div style="width:44px;height:44px;background:#e50914;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;flex-direction:column">
               <span style="color:rgba(255,255,255,0.5);font-size:8px;font-weight:600;line-height:1">S${seasonNum}</span>
-              <span style="color:white;font-weight:800;font-size:15px;line-height:1">${e.ep}</span>
+              <span style="color:white;font-weight:800;font-size:15px;line-height:1">${epNum}</span>
             </div>
             <div style="flex:1;min-width:0">
-              <div style="color:white;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${e.title || ('Épisode ' + e.ep)}</div>
-              <div style="color:rgba(255,255,255,0.4);font-size:12px;margin-top:2px">Saison ${seasonNum} · Épisode ${e.ep}</div>
+              <div style="color:white;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${e.title || ('Épisode ' + epNum)}</div>
+              <div style="color:rgba(255,255,255,0.4);font-size:12px;margin-top:2px">Saison ${seasonNum} · Épisode ${epNum}</div>
             </div>
             <span style="color:#e50914;font-size:20px;flex-shrink:0">▶</span>
           </div>`;
