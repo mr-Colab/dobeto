@@ -5485,9 +5485,10 @@
       // ta PÈDI VIP li pwochen fwa l konekte, paske profiles.is_vip
       // pa t janm mete ajou pou aktivasyon ak kòd.
       try {
-        if (!user.id) throw new Error('Pa gen UID Supabase — enposib kreye/mete ajou profil la san sa.');
+        const profBody = { email: user.email, is_vip: true, vip_expires_at: row.expires_at };
+        if (user.id) profBody.id = user.id; // ajoute id sèlman si nou genyen l
         const profRes = await fetch(
-          `${SUPABASE_URL}/rest/v1/profiles?on_conflict=id`,
+          `${SUPABASE_URL}/rest/v1/profiles?on_conflict=email`,
           {
             method: 'POST',
             headers: {
@@ -5496,7 +5497,7 @@
               'Content-Type': 'application/json',
               'Prefer': 'resolution=merge-duplicates,return=representation'
             },
-            body: JSON.stringify({ id: user.id, email: user.email, is_vip: true, vip_expires_at: row.expires_at })
+            body: JSON.stringify(profBody)
           }
         );
         if (!profRes.ok) {
