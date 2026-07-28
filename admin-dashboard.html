@@ -616,18 +616,43 @@
 <div class="toast" id="toast"></div>
 
 <script>
+// ── SUPABASE (pataje ant Katalòg ak Kòd VIP — sa fè done yo parèy sou TOUT tèlefòn) ──
+const SUPABASE_URL = 'https://sviymzflfhyvqlyxkabq.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN2aXltemZsZmh5dnFseXhrYWJxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1MjU5OTMsImV4cCI6MjA5NTEwMTk5M30.ih16oYJcIUxz6kSFBAoOaTc4tc5f-XItIBQoQA5_ixU';
+
 // ── STATE ──
-let catalog = JSON.parse(localStorage.getItem('df_catalog') || '[]');
+let catalog = [];
 let settings = JSON.parse(localStorage.getItem('df_settings') || '{"supabase":"https://sviymzflfhyvqlyxkabq.supabase.co","site":"https://doberto-flix.vercel.app"}');
 let editingId = null;
 let epCounter = 0;
 
-// Init
-updateStats();
-renderTable();
-renderExport();
+// Init — chaje katalòg la sou Supabase (pa localStorage) pou li menm jan sou tout aparèy
+initCatalog();
 document.getElementById('cfg-supabase').value = settings.supabase;
 document.getElementById('cfg-site').value = settings.site;
+
+async function initCatalog() {
+  const tbody = document.getElementById('tableBody');
+  if (tbody) tbody.innerHTML = '<tr><td colspan="6"><div class="empty"><div class="icon">⏳</div><p>Chajman katalòg...</p></div></td></tr>';
+  await loadCatalogFromSupabase();
+  renderTable();
+  updateStats();
+  renderExport();
+}
+
+async function loadCatalogFromSupabase() {
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/catalog?select=data&order=id.asc`, {
+      headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
+    });
+    if (!res.ok) throw new Error(await res.text() || ('HTTP ' + res.status));
+    const rows = await res.json();
+    catalog = rows.map(r => r.data);
+  } catch (e) {
+    catalog = [];
+    showToast('⚠️ Pa kapab chaje katalòg la — verifye tab "catalog" la nan Supabase', 'err');
+  }
+}
 
 // ── NAV ──
 function toggleSidebar() {
@@ -789,7 +814,7 @@ function addEpisode(ep) {
 }
 
 // Save
-function saveFilm() {
+async function saveFilm() {
   const title = document.getElementById('fTitle').value.trim();
   if (!title) { showToast('❌ Tit obligatwa!', 'err'); return; }
 
@@ -825,36 +850,61 @@ function saveFilm() {
     else if (src === 'custom') v.customUrl = document.getElementById('fCustomUrl').value.trim();
   }
 
-  if (editingId) {
-    const idx = catalog.findIndex(x => x.id === editingId);
-    catalog[idx] = v;
-    showToast('✅ Fim mete ajou!', 'ok');
-  } else {
-    catalog.push(v);
-    showToast('✅ Fim ajoute!', 'ok');
-  }
+  const btn = document.getElementById('saveBtn');
+  const prevText = btn.textContent;
+  btn.disabled = true; btn.textContent = '⏳ Ap sove...';
 
-  saveCatalog();
-  closeModal();
-  renderTable();
-  updateStats();
-  renderExport();
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/catalog`, {
+      method: 'POST',
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: 'Bearer ' + SUPABASE_KEY,
+        'Content-Type': 'application/json',
+        Prefer: 'resolution=merge-duplicates,return=minimal'
+      },
+      body: JSON.stringify({ id, data: v })
+    });
+    if (!res.ok) throw new Error(await res.text() || ('HTTP ' + res.status));
+
+    if (editingId) {
+      const idx = catalog.findIndex(x => x.id === editingId);
+      if (idx > -1) catalog[idx] = v; else catalog.push(v);
+      showToast('✅ Fim mete ajou!', 'ok');
+    } else {
+      catalog.push(v);
+      showToast('✅ Fim ajoute!', 'ok');
+    }
+
+    closeModal();
+    renderTable();
+    updateStats();
+    renderExport();
+  } catch (e) {
+    showToast('❌ Erè sovgad: ' + e.message, 'err');
+  } finally {
+    btn.disabled = false; btn.textContent = prevText;
+  }
 }
 
-function deleteFilm(id) {
+async function deleteFilm(id) {
   const v = catalog.find(x => x.id === id);
   if (!v) return;
   if (!confirm(`Efase "${v.title}"?`)) return;
-  catalog = catalog.filter(x => x.id !== id);
-  saveCatalog();
-  renderTable();
-  updateStats();
-  renderExport();
-  showToast('🗑️ Efase!', 'info');
-}
-
-function saveCatalog() {
-  localStorage.setItem('df_catalog', JSON.stringify(catalog));
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/catalog?id=eq.${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
+    });
+    if (!res.ok) throw new Error(await res.text() || ('HTTP ' + res.status));
+    catalog = catalog.filter(x => x.id !== id);
+    renderTable();
+    updateStats();
+    renderExport();
+    showToast('🗑️ Efase!', 'info');
+  } catch (e) {
+    showToast('❌ Erè efase: ' + e.message, 'err');
+  }
 }
 
 // ── EXPORT ──
@@ -952,9 +1002,9 @@ async function sendPush() {
   }
 }
 
-// ── VIP CODES ──
-const VIP_SUPABASE_URL = 'https://sviymzflfhyvqlyxkabq.supabase.co';
-const VIP_SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN2aXltemZsZmh5dnFseXhrYWJxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1MjU5OTMsImV4cCI6MjA5NTEwMTk5M30.ih16oYJcIUxz6kSFBAoOaTc4tc5f-XItIBQoQA5_ixU';
+// ── VIP CODES (sèvi ak menm SUPABASE_URL / SUPABASE_KEY ki deklare pi wo a) ──
+const VIP_SUPABASE_URL = SUPABASE_URL;
+const VIP_SUPABASE_KEY = SUPABASE_KEY;
 
 function _randomVipCode() {
   const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // san karaktè ki ka konfonn (0/O, 1/I)
@@ -1071,14 +1121,22 @@ function saveSettings() {
   showToast('✅ Paramèt sove!', 'ok');
 }
 
-function clearData() {
+async function clearData() {
   if (!confirm('Efase TOUT fim yo nan katalòg la? (Aksyon sa pa ka defèt)')) return;
-  catalog = [];
-  saveCatalog();
-  renderTable();
-  updateStats();
-  renderExport();
-  showToast('🗑️ Tout fim efase.', 'info');
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/catalog?id=not.is.null`, {
+      method: 'DELETE',
+      headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
+    });
+    if (!res.ok) throw new Error(await res.text() || ('HTTP ' + res.status));
+    catalog = [];
+    renderTable();
+    updateStats();
+    renderExport();
+    showToast('🗑️ Tout fim efase.', 'info');
+  } catch (e) {
+    showToast('❌ Erè efase: ' + e.message, 'err');
+  }
 }
 
 // ── TOAST ──
