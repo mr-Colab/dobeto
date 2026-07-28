@@ -823,10 +823,18 @@ function addEpisode(ep) {
   const div = document.createElement('div');
   div.className = 'ep-row';
   div.id = 'ep-' + n;
+  const curSrc = ep?.vimeoId ? 'vimeo' : ep?.youtubeId ? 'youtube' : ep?.driveId ? 'drive' : 'archive';
+  const curId  = ep?.vimeoId || ep?.youtubeId || ep?.driveId || ep?.archiveId || '';
   div.innerHTML = `
     <span class="ep-num">E${n}</span>
     <input type="text" placeholder="Non episòd" value="${esc(ep?.title||'')}" style="flex:1">
-    <input type="text" placeholder="Archive/Drive ID" value="${esc(ep?.archiveId||ep?.driveId||'')}" style="flex:1.2">
+    <select class="ep-src" style="flex:0.7;background:var(--bg2,#111);color:var(--text,#fff);border:1px solid var(--border,#333);border-radius:6px;padding:8px">
+      <option value="vimeo" ${curSrc==='vimeo'?'selected':''}>Vimeo</option>
+      <option value="archive" ${curSrc==='archive'?'selected':''}>Archive.org</option>
+      <option value="drive" ${curSrc==='drive'?'selected':''}>Drive</option>
+      <option value="youtube" ${curSrc==='youtube'?'selected':''}>YouTube</option>
+    </select>
+    <input type="text" placeholder="ID videyo" value="${esc(curId)}" style="flex:1.2">
     <button class="ep-del" onclick="document.getElementById('ep-${n}').remove()">✕</button>
   `;
   document.getElementById('episodesList').appendChild(div);
@@ -862,7 +870,15 @@ async function saveFilm() {
       season: 1,
       episodes: Array.from(rows).map((row, i) => {
         const inputs = row.querySelectorAll('input');
-        return { season:1, episode:i+1, title: inputs[0].value.trim()||('Episòd '+(i+1)), archiveId: inputs[1].value.trim() };
+        const srcSel = row.querySelector('select.ep-src');
+        const srcVal = srcSel ? srcSel.value : 'archive';
+        const idVal  = inputs[1].value.trim();
+        const ep = { season:1, episode:i+1, title: inputs[0].value.trim()||('Episòd '+(i+1)) };
+        if (srcVal === 'vimeo') ep.vimeoId = idVal;
+        else if (srcVal === 'drive') ep.driveId = idVal;
+        else if (srcVal === 'youtube') ep.youtubeId = idVal;
+        else ep.archiveId = idVal;
+        return ep;
       })
     }];
   } else {
