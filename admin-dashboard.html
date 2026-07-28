@@ -723,13 +723,15 @@ function renderTable() {
 
   tbody.innerHTML = filtered.map(v => {
     const src = v.archiveId ? `🏛️ Archive` : v.driveId ? `📁 Drive` : v.catboxUrl ? `📦 Catbox` : v.customUrl ? `🔗 URL` : '❓';
-    return `<tr>
+    const isHidden = v.published === false;
+    return `<tr style="${isHidden ? 'opacity:.5' : ''}">
       <td>${v.poster ? `<img class="td-poster" src="${esc(v.poster)}" onerror="this.style.display='none';this.nextSibling.style.display='flex'"><div class="td-poster-ph" style="display:none">🎬</div>` : `<div class="td-poster-ph">🎬</div>`}</td>
-      <td><div class="td-title">${esc(v.title)}</div><div class="td-meta">${v.description ? v.description.slice(0,60)+'…' : 'Pa gen deskripsyon'}</div></td>
+      <td><div class="td-title">${esc(v.title)}</div><div class="td-meta">${v.description ? v.description.slice(0,60)+'…' : 'Pa gen deskripsyon'}${isHidden ? ' · <span style="color:var(--amber)">🚫 Kache</span>' : ''}</div></td>
       <td><span class="tag ${v.type==='tv'?'tag-tv':'tag-movie'}">${v.type==='tv'?'SÉRIE':'FILM'}</span></td>
       <td>${v.year||'—'}</td>
       <td style="font-size:11px;color:var(--muted)">${src}</td>
       <td><div class="actions">
+        <button class="btn btn-secondary btn-sm" onclick="togglePublish('${v.id}')" title="${isHidden ? 'Pibliye' : 'Kache sou sit la'}">${isHidden ? '🚫' : '👁️'}</button>
         <button class="btn btn-secondary btn-sm" onclick="editFilm('${v.id}')">✏️</button>
         <button class="btn btn-danger btn-sm" onclick="deleteFilm('${v.id}')">🗑️</button>
       </div></td>
@@ -844,6 +846,10 @@ async function saveFilm() {
     poster: document.getElementById('fPoster').value.trim(),
     description: document.getElementById('fDesc').value.trim(),
   };
+  if (editingId) {
+    const existing = catalog.find(x => x.id === editingId);
+    if (existing && existing.published === false) v.published = false;
+  }
   if (document.getElementById('fTmdbId').value.trim()) v.tmdbId = document.getElementById('fTmdbId').value.trim();
 
   if (type === 'tv') {
@@ -900,6 +906,31 @@ async function saveFilm() {
   }
 }
 
+async function togglePublish(id) {
+  const idx = catalog.findIndex(x => x.id === id);
+  if (idx === -1) return;
+  const v = { ...catalog[idx], published: catalog[idx].published === false ? true : false };
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/catalog?id=eq.${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: 'Bearer ' + SUPABASE_KEY,
+        'Content-Type': 'application/json',
+        Prefer: 'return=minimal'
+      },
+      body: JSON.stringify({ data: v })
+    });
+    if (!res.ok) throw new Error(await res.text() || ('HTTP ' + res.status));
+    catalog[idx] = v;
+    renderTable();
+    renderExport();
+    showToast(v.published === false ? '🚫 Tit kache — li p ap parèt nan export la' : '👁️ Tit pibliye', v.published === false ? 'info' : 'ok');
+  } catch (e) {
+    showToast('❌ Erè: ' + e.message, 'err');
+  }
+}
+
 async function deleteFilm(id) {
   const v = catalog.find(x => x.id === id);
   if (!v) return;
@@ -928,8 +959,9 @@ function renderExport() {
 }
 
 function generateCode() {
-  if (catalog.length === 0) return '    const LOCAL_VIDEOS = [\n      // Pa gen fim ajoute encore\n    ]; // Fèmen LOCAL_VIDEOS';
-  const entries = catalog.map(v => {
+  const visible = catalog.filter(v => v.published !== false);
+  if (visible.length === 0) return '    const LOCAL_VIDEOS = [\n      // Pa gen fim ajoute encore\n    ]; // Fèmen LOCAL_VIDEOS';
+  const entries = visible.map(v => {
     const lines = [`      {`];
     lines.push(`        id: '${v.id}',`);
     lines.push(`        title: "${v.title.replace(/"/g,'\\"')}",`);
