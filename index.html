@@ -2679,8 +2679,10 @@
       <div style="position:relative;flex:1">
         <svg style="position:absolute;left:14px;top:50%;transform:translateY(-50%);pointer-events:none" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
         <input id="searchInput" type="text"
-          placeholder="Search movies, series, actors..."
+          placeholder="Rechercher films, séries, acteurs..."
+          enterkeyhint="search" autocomplete="off"
           oninput="handleSearch(this.value)"
+          onkeydown="if(event.key==='Enter'){this.blur();}"
           style="width:100%;padding:11px 64px 11px 42px;background:rgba(255,255,255,0.09);
           border:1.5px solid rgba(255,255,255,0.1);border-radius:10px;color:white;
           font-size:15px;outline:none;transition:border 0.2s,background 0.2s;box-sizing:border-box;font-family:inherit;"
@@ -2930,7 +2932,9 @@
         <div id="searchFilterInfo" style="display:none;font-size:12px;color:#666;margin-bottom:10px;padding:6px 10px;background:rgba(255,255,255,0.04);border-radius:6px;"></div>
         <div id="searchResults" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;"></div>
         <div id="searchNoResult" style="display:none;text-align:center;padding:40px 20px;color:rgba(255,255,255,0.3);font-size:14px;">
-          <div style="font-size:36px;margin-bottom:12px;"></div>
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:12px;opacity:0.5;">
+            <circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="8" x2="14" y2="14"/><line x1="14" y1="8" x2="8" y2="14"/>
+          </svg>
           Aucun résultat trouvé
         </div>
       </div>
