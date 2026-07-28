@@ -2145,7 +2145,7 @@
           <div style="padding-top:50px">
             <h2 style="font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:1px;margin-bottom:8px">${title}</h2>
             <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:#888;margin-bottom:16px">
-              ${v.rating ? `<span style="color:#f5c518;font-weight:700"> ${v.rating}</span>` : ''}
+              ${v.rating ? `<span style="color:#f5c518;font-weight:700;display:inline-flex;align-items:center;gap:3px">${ICONS.star(12)} ${v.rating}</span>` : ''}
               ${v.year ? `<span>• ${v.year}</span>` : ''}
               <span style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);padding:1px 8px;border-radius:3px;font-size:11px">HD</span>
               ${isSeries ? `<span>• ${v.seasons.length} Saison${v.seasons.length>1?'s':''}</span>` : ''}
@@ -4079,7 +4079,7 @@
             ${fhfBadge}
             <div style="position:absolute;bottom:0;left:0;right:0;padding:6px;background:linear-gradient(transparent,rgba(0,0,0,0.9));">
               <div style="color:rgba(255,255,255,0.5);font-size:9px;">${y}${y?' · ':''}${mt==='tv'?'Série':'Film'}</div>
-              <div style="color:#f5c518;font-size:9px;font-weight:700;"> ${r}</div>
+              <div style="color:#f5c518;font-size:9px;font-weight:700;display:flex;align-items:center;gap:2px;">${ICONS.star(9)} ${r}</div>
             </div>
             <div style="position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(229,9,20,0);transition:background 0.2s;display:flex;align-items:center;justify-content:center;" class="card-hover-overlay">
               <div style="opacity:0;transition:opacity 0.2s;width:36px;height:36px;background:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;padding-left:2px;" class="play-btn-inner">▶</div>
@@ -7423,7 +7423,7 @@
           <div style="padding:0 16px">
             <h1 style="color:white;font-size:26px;font-weight:800;margin:0 0 6px">${series.title}</h1>
             <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
-              <span style="color:#f5c518;font-weight:700"> ${series.rating}</span>
+              <span style="color:#f5c518;font-weight:700;display:inline-flex;align-items:center;gap:3px">${ICONS.star(12)} ${series.rating}</span>
               <span style="color:rgba(255,255,255,0.5)">${series.year}</span>
               <span style="background:rgba(229,9,20,0.2);color:#e50914;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:600">${series.genre}</span>
               <span style="color:rgba(255,255,255,0.4);font-size:12px">${series.seasons.length} Saison${series.seasons.length>1?'s':''} · ${totalEps} Épisodes</span>
