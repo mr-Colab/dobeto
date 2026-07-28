@@ -4658,8 +4658,8 @@
     // Fermer recherche avec Escape
     document.addEventListener('keydown', e => { if(e.key==='Escape') { closeSearch(); closePlayer(); } });
 
-    // ─── KATALÒG VIDEYO LOKAL ───
-    const LOCAL_VIDEOS = [
+    // ─── KATALÒG VIDEYO LOKAL (rechaje otomatikman soti nan Supabase pi ba) ───
+    let LOCAL_VIDEOS = [
       // 
       //  GIDE POU AJOUTE FIM / SERI — CHWAZI YON SOUS
       // 
@@ -6573,6 +6573,27 @@
     // ─── SUPABASE CONFIG ───
     const SUPABASE_URL = 'https://sviymzflfhyvqlyxkabq.supabase.co';
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN2aXltemZsZmh5dnFseXhrYWJxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1MjU5OTMsImV4cCI6MjA5NTEwMTk5M30.ih16oYJcIUxz6kSFBAoOaTc4tc5f-XItIBQoQA5_ixU';
+
+    // Chaje katalòg la DIRÈKTEMAN soti nan Supabase (menm tab `catalog` admin
+    // la sèvi a) — sa fè tit ajoute nan admin parèt sou sit la san bezwen
+    // kopye/kole/deploye ankò. Tit ki make "kache" (published:false) yo pa enkli.
+    async function syncLocalVideosFromSupabase() {
+      try {
+        const res = await fetch(
+          SUPABASE_URL + '/rest/v1/catalog?select=data&order=id.asc',
+          { headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY } }
+        );
+        if (!res.ok) { console.warn('syncLocalVideosFromSupabase: HTTP', res.status); return; }
+        const rows = await res.json();
+        const remote = rows
+          .map(r => r.data)
+          .filter(v => v && v.published !== false);
+        if (remote.length) {
+          LOCAL_VIDEOS = remote;
+        }
+        renderLocalVideos();
+      } catch(e) { console.warn('syncLocalVideosFromSupabase error:', e); }
+    }
 
     // Client Supabase lejè (san library)
     const supa = {
@@ -9138,6 +9159,10 @@
       checkGoogleCallback();
       applyLang();
       _checkPasswordRecoveryLink();
+
+      // Chaje katalòg admin la (film/seri ajoute nan admin-dashboard) —
+      // an paralèl, san bloke rès inisyalizasyon an.
+      if (typeof syncLocalVideosFromSupabase === 'function') syncLocalVideosFromSupabase();
 
       // Toujou kache splash apre 2.5s — kèlkeswa sa ki pase
       setTimeout(hideSplash, 1500); // kache splash apre 1.5s GARANTI - pa depann de API
