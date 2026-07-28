@@ -3125,7 +3125,7 @@
       const p = profiles.find(pr=>pr.id===id);
       if (p) {
         const av = document.getElementById('userAvatar');
-        const photo = localStorage.getItem('dob_avatar_photo');
+        const photo = localStorage.getItem(_avatarKey('dob_avatar_photo'));
         if (av && !photo) { av.innerHTML = p.name.charAt(0); av.style.background = p.color; }
       }
       renderProfileSelector();
@@ -3318,7 +3318,7 @@
       const pl = document.getElementById('photoPreviewLetter');
       const pi = document.getElementById('photoPreviewImg');
       if (pl) pl.textContent = letter;
-      const saved = localStorage.getItem('dob_avatar_photo');
+      const saved = localStorage.getItem(_avatarKey('dob_avatar_photo', user.email));
       if (pi) { pi.src = saved || ''; pi.style.display = saved ? 'block' : 'none'; }
       if (pl) pl.style.display = saved ? 'none' : 'block';
       const rb = document.getElementById('dobRemovePhotoBtn');
@@ -3343,7 +3343,8 @@
           canvas.width = img.width * ratio; canvas.height = img.height * ratio;
           canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
           const data = canvas.toDataURL('image/jpeg', 0.85);
-          localStorage.setItem('dob_avatar_photo', data);
+          localStorage.setItem(_avatarKey('dob_avatar_photo'), data);
+          syncAvatarToSupabase(data, null);
           dobApplyAvatar(data, null);
           const pi = document.getElementById('photoPreviewImg');
           const pl = document.getElementById('photoPreviewLetter');
@@ -3360,7 +3361,9 @@
     }
 
     function dobRemovePhoto() {
-      localStorage.removeItem('dob_avatar_photo');
+      localStorage.removeItem(_avatarKey('dob_avatar_photo'));
+      const savedColorRaw = localStorage.getItem(_avatarKey('dob_avatar_color'));
+      syncAvatarToSupabase(null, savedColorRaw ? JSON.parse(savedColorRaw) : null);
       dobApplyAvatar(null, null);
       const pi = document.getElementById('photoPreviewImg');
       const pl = document.getElementById('photoPreviewLetter');
@@ -3372,9 +3375,74 @@
       setTimeout(dobClosePhotoModal, 600);
     }
 
+    // Chak kont gen pwòp kle foto/koulè li (pa email), pou yo pa kole youn sou lòt
+    function _avatarKey(base, email) {
+      const e = email || (JSON.parse(localStorage.getItem('currentUser') || '{}').email) || '_anon';
+      return base + ':' + e.toLowerCase();
+    }
+
+    // Voye foto/koulè avatar la nan Supabase (profiles) pou l swiv kont lan
+    // sou nenpòt aparèy. `photo` se dataURL oswa null; `color` se {c1,c2} oswa null.
+    async function syncAvatarToSupabase(photo, color) {
+      try {
+        const user = JSON.parse(localStorage.getItem('currentUser') || '{}');
+        if (!user.email) return;
+        if (typeof SUPABASE_URL === 'undefined' || typeof SUPABASE_KEY === 'undefined') return;
+        const body = {
+          email: user.email,
+          avatar_photo: photo || null,
+          avatar_color: color ? JSON.stringify(color) : null
+        };
+        if (user.id) body.id = user.id;
+        const res = await fetch(
+          SUPABASE_URL + '/rest/v1/profiles?on_conflict=email',
+          {
+            method: 'POST',
+            headers: {
+              'apikey': SUPABASE_KEY,
+              'Authorization': 'Bearer ' + SUPABASE_KEY,
+              'Content-Type': 'application/json',
+              'Prefer': 'resolution=merge-duplicates,return=minimal'
+            },
+            body: JSON.stringify(body)
+          }
+        );
+        if (!res.ok) console.error('avatar sync FAILED', res.status, await res.text());
+      } catch(e) { console.warn('avatar sync error:', e); }
+    }
+
+    // Chaje foto/koulè avatar la depi Supabase (rele l lè paj chaje / lè moun konekte)
+    async function loadAvatarFromSupabase(email) {
+      try {
+        if (!email) return;
+        if (typeof SUPABASE_URL === 'undefined' || typeof SUPABASE_KEY === 'undefined') return;
+        const res = await fetch(
+          SUPABASE_URL + '/rest/v1/profiles?email=eq.' + encodeURIComponent(email) + '&select=avatar_photo,avatar_color',
+          { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY } }
+        );
+        if (!res.ok) return;
+        const rows = await res.json();
+        if (!rows || !rows[0]) return;
+        const row = rows[0];
+        if (row.avatar_photo) {
+          localStorage.setItem(_avatarKey('dob_avatar_photo', email), row.avatar_photo);
+        } else {
+          localStorage.removeItem(_avatarKey('dob_avatar_photo', email));
+        }
+        if (row.avatar_color) {
+          localStorage.setItem(_avatarKey('dob_avatar_color', email), row.avatar_color);
+        } else {
+          localStorage.removeItem(_avatarKey('dob_avatar_color', email));
+        }
+        const colors = row.avatar_color ? JSON.parse(row.avatar_color) : null;
+        if (typeof dobApplyAvatar === 'function') dobApplyAvatar(row.avatar_photo || null, colors);
+      } catch(e) { console.warn('avatar load error:', e); }
+    }
+
     function dobSetAvatarColor(c1, c2) {
-      localStorage.setItem('dob_avatar_color', JSON.stringify({ c1, c2 }));
-      localStorage.removeItem('dob_avatar_photo');
+      localStorage.setItem(_avatarKey('dob_avatar_color'), JSON.stringify({ c1, c2 }));
+      localStorage.removeItem(_avatarKey('dob_avatar_photo'));
+      syncAvatarToSupabase(null, { c1, c2 });
       dobApplyAvatar(null, { c1, c2 });
       showToast('✅ Couleur mise à jour!');
       setTimeout(dobClosePhotoModal, 700);
@@ -3413,8 +3481,8 @@
     }
 
     function dobInitAvatar() {
-      const photo  = localStorage.getItem('dob_avatar_photo');
-      const colRaw = localStorage.getItem('dob_avatar_color');
+      const photo  = localStorage.getItem(_avatarKey('dob_avatar_photo'));
+      const colRaw = localStorage.getItem(_avatarKey('dob_avatar_color'));
       const colors = colRaw ? JSON.parse(colRaw) : null;
       dobApplyAvatar(photo || null, photo ? null : colors);
     }
@@ -3464,7 +3532,7 @@
       const un = document.getElementById('userName');
       if (un) un.textContent = newName.split(' ')[0];
       const nav = document.getElementById('userAvatar');
-      if (nav && !localStorage.getItem('dob_avatar_photo')) nav.textContent = newName.charAt(0).toUpperCase();
+      if (nav && !localStorage.getItem(_avatarKey('dob_avatar_photo'))) nav.textContent = newName.charAt(0).toUpperCase();
       const lt = document.getElementById('profileAvatarLetter');
       if (lt) lt.textContent = newName.charAt(0).toUpperCase();
 
@@ -7750,6 +7818,9 @@
       if (typeof refreshVipStatusFromSupabase === 'function') {
         refreshVipStatusFromSupabase(email);
       }
+      if (typeof loadAvatarFromSupabase === 'function') {
+        loadAvatarFromSupabase(email);
+      }
     }
 
     // ─── LOGOUT ───
@@ -7783,7 +7854,7 @@
       // Avatar
       const letter = name.charAt(0).toUpperCase();
       document.getElementById('pubAvatarLetter').textContent = letter;
-      const photoSrc = isOwn ? localStorage.getItem('dob_avatar_photo') : '';
+      const photoSrc = isOwn ? localStorage.getItem(_avatarKey('dob_avatar_photo', user.email)) : '';
       const img = document.getElementById('pubAvatarImg');
       if (photoSrc) { img.src = photoSrc; img.style.display = 'block'; document.getElementById('pubAvatarLetter').style.display = 'none'; }
       else { img.style.display = 'none'; document.getElementById('pubAvatarLetter').style.display = ''; }
@@ -9108,6 +9179,9 @@
           // sa a anpeche VIP yon ansyen kont rete "kole" sou aparèy la.
           if (typeof refreshVipStatusFromSupabase === 'function') {
             refreshVipStatusFromSupabase(currentUser.email);
+          }
+          if (typeof loadAvatarFromSupabase === 'function') {
+            loadAvatarFromSupabase(currentUser.email);
           }
           // Verifye Supabase token an background (pa bloke UI)
           const token = getToken();
