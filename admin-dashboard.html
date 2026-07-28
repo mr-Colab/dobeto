@@ -766,9 +766,13 @@ function editFilm(id) {
   document.getElementById('fDesc').value = v.description || '';
   document.getElementById('fTmdbId').value = v.tmdbId || '';
 
+  document.getElementById('episodesList').innerHTML = '';
+  epCounter = 0;
+
   if (v.type === 'tv') {
     switchType('tv');
-    (v.episodes||[]).forEach(ep => addEpisode(ep));
+    const eps = (v.seasons && v.seasons[0] && v.seasons[0].episodes) || v.episodes || [];
+    eps.forEach(ep => addEpisode(ep));
   } else {
     switchType('movie');
     if (v.archiveId) { switchSrc('archive'); document.getElementById('fArchiveId').value = v.archiveId; }
