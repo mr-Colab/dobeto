@@ -22,6 +22,8 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
+    html, body { overflow-x: hidden; max-width: 100vw; }
+
     body {
       background: var(--bg);
       color: var(--text);
@@ -30,7 +32,7 @@
       display: flex;
     }
 
-    /* ── SIDEBAR ── */
+    /* ── SIDEBAR (mobil an premye: kache pa defo) ── */
     .sidebar {
       width: 220px;
       min-height: 100vh;
@@ -42,7 +44,10 @@
       top: 0; left: 0; bottom: 0;
       z-index: 100;
       transition: transform 0.25s ease;
+      transform: translateX(-100%);
+      box-shadow: 8px 0 40px rgba(0,0,0,0.6);
     }
+    .sidebar.open { transform: translateX(0); }
     .sidebar-logo {
       padding: 24px 20px 20px;
       border-bottom: 1px solid var(--border);
@@ -64,17 +69,19 @@
 
     /* ── MAIN ── */
     .main {
-      margin-left: 220px;
+      margin-left: 0;
       flex: 1;
       display: flex;
       flex-direction: column;
+      min-width: 0;
     }
     .topbar {
-      height: 56px;
+      min-height: 56px;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
       display: flex; align-items: center; justify-content: space-between;
-      padding: 0 28px;
+      flex-wrap: wrap; gap: 8px;
+      padding: 10px 16px;
       position: sticky; top: 0; z-index: 50;
     }
     .topbar-title { font-size: 15px; font-weight: 600; }
@@ -89,7 +96,7 @@
 
     /* ── STATS ── */
     .stats-grid {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
       margin-bottom: 28px;
     }
     .stat-card {
@@ -242,33 +249,39 @@
     .preset { background: var(--surface2); border: 1px solid var(--border); color: var(--muted); padding: 10px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; text-align: left; transition: all 0.15s; font-family: 'DM Sans', sans-serif; }
     .preset:hover { border-color: rgba(229,9,20,0.4); color: var(--text); background: var(--red-dim); }
 
-    /* Responsive */
-    @media (max-width: 900px) {
-      .stats-grid { grid-template-columns: repeat(2,1fr); }
-      .form-grid { grid-template-columns: 1fr; }
+    /* Baz la se MOBIL. Sidebar kache, 2 kolòn, san overflow. */
+    .form-grid { grid-template-columns: 1fr; }
+    #sidebarToggleBtn { display: block; }
+    .content { padding: 16px; }
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { min-width: 620px; }
+    .search-bar { flex-wrap: wrap; }
+    .search-bar input, .search-bar select { max-width: none; flex: 1 1 140px; }
+    .modal { padding: 20px; max-width: 94vw; }
+    .stat-card { padding: 14px; }
+    .stat-card .value { font-size: 26px; }
+    .topbar-title { font-size: 13px; }
+    .topbar-actions .badge { display: none; }
 
-      .sidebar { transform: translateX(-100%); box-shadow: 8px 0 40px rgba(0,0,0,0.6); }
-      .sidebar.open { transform: translateX(0); }
-      #sidebarToggleBtn { display: block !important; }
-
-      .main { margin-left: 0; }
-      .topbar { padding: 0 16px; }
-      .content { padding: 16px; }
-
-      .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-      table { min-width: 620px; }
-
-      .search-bar { flex-wrap: wrap; }
-      .search-bar input, .search-bar select { max-width: none; flex: 1 1 140px; }
-
-      .modal { padding: 20px; max-width: 94vw; }
+    /* Responsive: Desktop / Tablet laj — apre sa nou ranfòse mizanplas la */
+    @media (min-width: 640px) {
+      .stats-grid { gap: 16px; }
+      .stat-card { padding: 20px; }
+      .stat-card .value { font-size: 32px; }
+      .topbar-title { font-size: 15px; }
+      .topbar-actions .badge { display: inline-block; }
     }
-    @media (max-width: 480px) {
-      .stats-grid { grid-template-columns: repeat(2,1fr); gap: 10px; }
-      .stat-card { padding: 14px; }
-      .stat-card .value { font-size: 26px; }
-      .topbar-title { font-size: 13px; }
-      .topbar-actions .badge { display: none; }
+    @media (min-width: 901px) {
+      .form-grid { grid-template-columns: 1fr 1fr; }
+      .stats-grid { grid-template-columns: repeat(4, 1fr); }
+
+      .sidebar { transform: none; box-shadow: none; }
+      .sidebar.open { transform: none; }
+      #sidebarToggleBtn { display: none; }
+
+      .main { margin-left: 220px; }
+      .topbar { padding: 0 28px; flex-wrap: nowrap; }
+      .content { padding: 28px; }
     }
   </style>
 </head>
