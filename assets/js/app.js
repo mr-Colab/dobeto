@@ -7634,12 +7634,15 @@
       try {
         // Eseye Supabase — si li echwe, sove lokalman kanmenm
         let registered = false;
+        let uid = null;
         try {
           const data = await supa.signUp(email, password, name);
           if (data.session) {
             setToken(data.session.access_token);
+            uid = data.session.user?.id || data.user?.id || null;
             registered = true;
           } else if (data.user) {
+            uid = data.user.id || null;
             registered = true; // email konfirmasyon — aksepte kanmenm
           }
         } catch(supaErr) {
@@ -7647,7 +7650,7 @@
           registered = true;
         }
         if (registered) {
-          localStorage.setItem('currentUser', JSON.stringify({ name, email }));
+          localStorage.setItem('currentUser', JSON.stringify({ name, email, id: uid }));
           successEl.textContent = '✅ Compte créé! Bienvenue sur DOBERTO-FLIX!';
           successEl.style.display = 'block';
           setTimeout(() => loginUser(name, email), 1000);
@@ -7693,6 +7696,7 @@
         const data = await supa.signIn(email, password);
         setToken(data.access_token);
         const name = data.user?.user_metadata?.full_name || email.split('@')[0];
+        const uid  = data.user?.id || null;
 
         // Filè sekirite: si se yon KONT DIFERAN k ap konekte san moun nan
         // pa t dekonekte anvan (token ekspire, elatriye), pa kite VIP/foto
@@ -7707,7 +7711,7 @@
           }
         } catch(e) {}
 
-        localStorage.setItem('currentUser', JSON.stringify({ name, email }));
+        localStorage.setItem('currentUser', JSON.stringify({ name, email, id: uid }));
         successEl.textContent = '✅ Connexion réussie! Bienvenue!';
         successEl.style.display = 'block';
         setTimeout(() => loginUser(name, email), 1000);
