@@ -5410,6 +5410,21 @@
     const user = JSON.parse(localStorage.getItem('currentUser') || '{}');
     if (!user.email) { msg.style.color='#e50914'; msg.textContent='Connectez-vous d\'abord.'; return; }
 
+    // Ansyen sesyon ki te konekte anvan fix la pa gen `id` — chèche l nan
+    // Supabase Auth ak token ki deja sove a, epi sove l pou pwochen fwa.
+    if (!user.id && typeof getToken === 'function') {
+      try {
+        const t = getToken();
+        if (t) {
+          const authUser = await supa.getUser(t);
+          if (authUser && authUser.id) {
+            user.id = authUser.id;
+            localStorage.setItem('currentUser', JSON.stringify(user));
+          }
+        }
+      } catch(e) { console.warn('Pa t ka jwenn UID Supabase la:', e); }
+    }
+
     if (btn) { btn.disabled = true; btn.textContent = ' Vérification...'; }
     msg.style.color = 'rgba(255,255,255,0.4)';
     msg.textContent = 'Vérification en cours...';
@@ -5470,8 +5485,9 @@
       // ta PÈDI VIP li pwochen fwa l konekte, paske profiles.is_vip
       // pa t janm mete ajou pou aktivasyon ak kòd.
       try {
+        if (!user.id) throw new Error('Pa gen UID Supabase — enposib kreye/mete ajou profil la san sa.');
         const profRes = await fetch(
-          `${SUPABASE_URL}/rest/v1/profiles?on_conflict=email`,
+          `${SUPABASE_URL}/rest/v1/profiles?on_conflict=id`,
           {
             method: 'POST',
             headers: {
@@ -5480,7 +5496,7 @@
               'Content-Type': 'application/json',
               'Prefer': 'resolution=merge-duplicates,return=representation'
             },
-            body: JSON.stringify({ email: user.email, is_vip: true, vip_expires_at: row.expires_at })
+            body: JSON.stringify({ id: user.id, email: user.email, is_vip: true, vip_expires_at: row.expires_at })
           }
         );
         if (!profRes.ok) {
@@ -8369,9 +8385,3 @@ function _renderHaitiGrid(videos) {
 
 
 </body>
-
-
-
-
-
-
