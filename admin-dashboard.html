@@ -41,6 +41,7 @@
       position: fixed;
       top: 0; left: 0; bottom: 0;
       z-index: 100;
+      transition: transform 0.25s ease;
     }
     .sidebar-logo {
       padding: 24px 20px 20px;
@@ -245,13 +246,37 @@
     @media (max-width: 900px) {
       .stats-grid { grid-template-columns: repeat(2,1fr); }
       .form-grid { grid-template-columns: 1fr; }
+
+      .sidebar { transform: translateX(-100%); box-shadow: 8px 0 40px rgba(0,0,0,0.6); }
+      .sidebar.open { transform: translateX(0); }
+      #sidebarToggleBtn { display: block !important; }
+
+      .main { margin-left: 0; }
+      .topbar { padding: 0 16px; }
+      .content { padding: 16px; }
+
+      .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      table { min-width: 620px; }
+
+      .search-bar { flex-wrap: wrap; }
+      .search-bar input, .search-bar select { max-width: none; flex: 1 1 140px; }
+
+      .modal { padding: 20px; max-width: 94vw; }
+    }
+    @media (max-width: 480px) {
+      .stats-grid { grid-template-columns: repeat(2,1fr); gap: 10px; }
+      .stat-card { padding: 14px; }
+      .stat-card .value { font-size: 26px; }
+      .topbar-title { font-size: 13px; }
+      .topbar-actions .badge { display: none; }
     }
   </style>
 </head>
 <body>
 
 <!-- SIDEBAR -->
-<aside class="sidebar">
+<div id="sidebarBackdrop" onclick="toggleSidebar()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:99;"></div>
+<aside class="sidebar" id="sidebar">
   <div class="sidebar-logo">
     <div class="brand">DOBERTO-FLIX</div>
     <div class="sub">Dashboard Admin</div>
@@ -282,7 +307,10 @@
 <!-- MAIN -->
 <main class="main">
   <header class="topbar">
-    <span class="topbar-title" id="topbarTitle">🎬 Gestion Films & Séries</span>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <button id="sidebarToggleBtn" onclick="toggleSidebar()" style="display:none;background:none;border:none;color:var(--text);font-size:20px;cursor:pointer;padding:4px;">☰</button>
+      <span class="topbar-title" id="topbarTitle">🎬 Gestion Films & Séries</span>
+    </div>
     <div class="topbar-actions">
       <span class="badge" id="contentCount">0 titres</span>
       <button class="btn btn-primary btn-sm" onclick="openAddModal()">+ Ajoute Tit</button>
@@ -602,6 +630,13 @@ document.getElementById('cfg-supabase').value = settings.supabase;
 document.getElementById('cfg-site').value = settings.site;
 
 // ── NAV ──
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  const backdrop = document.getElementById('sidebarBackdrop');
+  const isOpen = document.getElementById('sidebar').classList.contains('open');
+  backdrop.style.display = isOpen ? 'block' : 'none';
+}
+
 function switchPanel(id) {
   document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
@@ -612,6 +647,11 @@ function switchPanel(id) {
   document.getElementById('topbarTitle').closest('.topbar').querySelector('.topbar-actions').style.display = id === 'films' ? 'flex' : 'none';
   if (id === 'export') renderExport();
   if (id === 'vip') loadVipCodesList();
+  // Fèmen sidebar la otomatikman sou mobil apre yon chwa
+  if (window.innerWidth <= 900) {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sidebarBackdrop').style.display = 'none';
+  }
 }
 
 // ── STATS ──
