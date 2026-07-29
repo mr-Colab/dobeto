@@ -5224,6 +5224,11 @@
       return `https://archive.org/embed/${archiveId}`;
     }
 
+    // ── GOOGLE DRIVE PLAYER ──
+    function getDriveEmbedUrl(driveId) {
+      return `https://drive.google.com/file/d/${driveId}/preview`;
+    }
+
     // ── YOUTUBE PLAYER (kontni gratis/legal ki gen lisans sou YouTube) ──
     function getYoutubeEmbedUrl(youtubeId) {
       return `https://www.youtube.com/embed/${youtubeId}?autoplay=1&rel=0&modestbranding=1`;
