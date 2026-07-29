@@ -5417,13 +5417,27 @@
       );
 
       // ── 3. Si pa jwenn pa ID, eseye match pa titre (pi fleksib) ──
-      if (!local && title) {
+      const _findByTitle = () => {
         const normalize = s => (s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
         const searchKey = normalize(title).slice(0, 10);
-        local = LOCAL_VIDEOS.find(v => {
+        return LOCAL_VIDEOS.find(v => {
           const vKey = normalize(v.title);
           return vKey.includes(searchKey) || searchKey.includes(normalize(v.title).slice(0,10));
         });
+      };
+      if (!local && title) local = _findByTitle();
+
+      // ── 3b. Si toujou pa gen match, e katalòg Supabase la ka poko fin chaje
+      // (kondisyon ras), re-senkwonize LIVE yon fwa anvan n abandone pou VidSrc ──
+      if (!local && typeof syncLocalVideosFromSupabase === 'function') {
+        await syncLocalVideosFromSupabase();
+        local = LOCAL_VIDEOS.find(v =>
+          String(v.driveId) === String(movieId) ||
+          String(v.archiveId) === String(movieId) ||
+          String(v.youtubeId) === String(movieId) ||
+          String(v.id) === String(movieId)
+        );
+        if (!local && title) local = _findByTitle();
       }
 
       if (local) {
