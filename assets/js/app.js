@@ -5396,19 +5396,8 @@
       const controls = document.getElementById('playerControls');
       const posterEl = document.getElementById('playerPoster');
 
-      // ── 1. Si movieId se yon Vimeo ID dirèkteman (7-11 chif) ── jwè li!
-      if (movieId && /^[0-9]{7,11}$/.test(String(movieId))) {
-        playVimeo(String(movieId), title);
-        return;
-      }
-
-      // ── 1b. Si movieId se yon magnet link dirèkteman ── jwè li ak WebTorrent!
-      if (movieId && /^magnet:/i.test(String(movieId))) {
-        playTorrent(String(movieId), title);
-        return;
-      }
-
-      // ── 2. Chèche nan LOCAL_VIDEOS pa ID egzak ──
+      // ── 1. Chèche nan LOCAL_VIDEOS pa ID egzak (AVAN nenpòt devinèt Vimeo/VidSrc,
+      // paske gen ID TMDB ki gen 7-11 chif tou e ka konfonn ak yon "vrè" Vimeo ID) ──
       let local = LOCAL_VIDEOS.find(v =>
         String(v.driveId) === String(movieId) ||
         String(v.archiveId) === String(movieId) ||
@@ -5416,7 +5405,7 @@
         String(v.id) === String(movieId)
       );
 
-      // ── 3. Si pa jwenn pa ID, eseye match pa titre (pi fleksib) ──
+      // ── 2. Si pa jwenn pa ID, eseye match pa titre (pi fleksib) ──
       const _findByTitle = () => {
         const normalize = s => (s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
         const searchKey = normalize(title).slice(0, 10);
@@ -5427,8 +5416,8 @@
       };
       if (!local && title) local = _findByTitle();
 
-      // ── 3b. Si toujou pa gen match, e katalòg Supabase la ka poko fin chaje
-      // (kondisyon ras), re-senkwonize LIVE yon fwa anvan n abandone pou VidSrc ──
+      // ── 2b. Si toujou pa gen match, e katalòg Supabase la ka poko fin chaje
+      // (kondisyon ras), re-senkwonize LIVE yon fwa anvan n abandone ──
       if (!local && typeof syncLocalVideosFromSupabase === 'function') {
         await syncLocalVideosFromSupabase();
         local = LOCAL_VIDEOS.find(v =>
@@ -5456,6 +5445,19 @@
         } else if (local.driveId) {
           playGoogleDrive(local.driveId, local.title, posterPath);
         }
+        return;
+      }
+
+      // ── 3. Si se pa yon tit nan katalòg nou, epi movieId sanble ak yon Vimeo
+      // ID dirèk (7-11 chif) — jwè li dirèkteman ──
+      if (movieId && /^[0-9]{7,11}$/.test(String(movieId))) {
+        playVimeo(String(movieId), title);
+        return;
+      }
+
+      // ── 3b. Si movieId se yon magnet link dirèkteman ── jwè li ak WebTorrent!
+      if (movieId && /^magnet:/i.test(String(movieId))) {
+        playTorrent(String(movieId), title);
         return;
       }
 
