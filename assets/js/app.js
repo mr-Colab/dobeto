@@ -5218,6 +5218,7 @@
       },
 
     ]; // Fèmen LOCAL_VIDEOS
+    const STATIC_LOCAL_VIDEOS = LOCAL_VIDEOS.slice(); // Kopi orijinal (demo) pou n ka mele l ak Supabase pi ba
 
     function getArchiveEmbedUrl(archiveId) {
       return `https://archive.org/embed/${archiveId}`;
@@ -6588,9 +6589,11 @@
         const remote = rows
           .map(r => r.data)
           .filter(v => v && v.published !== false);
-        if (remote.length) {
-          LOCAL_VIDEOS = remote;
-        }
+        // Mele: tit Supabase (admin) yo anvan, apre sa tit demo estatik yo —
+        // san doublon (pa id).
+        const remoteIds = new Set(remote.map(v => v.id));
+        const staticOnly = STATIC_LOCAL_VIDEOS.filter(v => !remoteIds.has(v.id));
+        LOCAL_VIDEOS = [...remote, ...staticOnly];
         renderLocalVideos();
       } catch(e) { console.warn('syncLocalVideosFromSupabase error:', e); }
     }
