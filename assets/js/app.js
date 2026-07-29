@@ -5307,11 +5307,12 @@
     // contentKey dwe yon idantifyan inik pou chak fim/seri (pa chak episòd),
     // konsa rejwe menm kontni an pa konte de fwa.
     var FREE_LIMIT = 2;
+    var _pendingAdUnlock = null; // fonksyon pou rejwe fim/seri a otomatikman apre pub yo fini
     var AD_ROUNDS = 3;        // konbyen "pub" pou gade pou debloke plis
     var AD_BONUS_UNLOCKS = 2; // konbyen kontni anplis yo genyen apre yo fin gade pub yo
     var AD_DURATION_SEC = 15; // konbyen segond chak "pub" dire
 
-    function _checkFreeLimitGate(contentKey) {
+    function _checkFreeLimitGate(contentKey, _replayFn) {
       try {
         if (typeof isVIP === 'function' && isVIP()) return true;
         var watched = JSON.parse(localStorage.getItem('dob_free_watched') || '[]');
@@ -5319,6 +5320,7 @@
         var key = String(contentKey);
         if (watched.indexOf(key) !== -1) return true; // deja gade — rejwe gratis
         if (watched.length >= (FREE_LIMIT + bonus)) {
+          _pendingAdUnlock = (typeof _replayFn === 'function') ? _replayFn : null;
           openFreeLimitChoiceModal();
           return false;
         }
@@ -5360,6 +5362,16 @@
       document.body.appendChild(s);
     }
 
+    var MONETAG_ZONE_2 = '11448670'; // Dezyèm zòn pub — parèt sou kat DOBERTOFLIX la
+    function _loadMonetagVignette() {
+      if (document.getElementById('_monetagVignetteScript')) return; // chaje l yon sèl fwa
+      var s = document.createElement('script');
+      s.id = '_monetagVignetteScript';
+      s.dataset.zone = MONETAG_ZONE_2;
+      s.src = 'https://n6wxm.com/vignette.min.js';
+      document.body.appendChild(s);
+    }
+
     function openAdSequenceModal() {
       var old = document.getElementById('adSequenceModal');
       if (old) old.remove();
@@ -5367,7 +5379,8 @@
       m.id = 'adSequenceModal';
       m.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center';
       document.body.appendChild(m);
-      _loadMonetagBanner(); // banner Monetag la parèt pandan tout sekans lan
+      _loadMonetagBanner();   // banner Monetag la parèt pandan tout sekans lan
+      _loadMonetagVignette(); // dezyèm pub la parèt sou menm kat DOBERTOFLIX la
 
       var round = 0;
       function renderRound() {
@@ -5378,8 +5391,15 @@
           m.innerHTML =
             '<div style="font-size:48px;margin-bottom:14px">🎉</div>'
             + '<h2 style="color:white;font-size:20px;margin-bottom:10px">Debloke!</h2>'
-            + '<p style="color:rgba(255,255,255,0.6);font-size:14px;margin-bottom:24px">Ou genyen ' + AD_BONUS_UNLOCKS + ' kontni gratis anplis. Klike sou fim/seri a ankò pou gade l.</p>'
-            + '<button onclick="document.getElementById(\'adSequenceModal\').remove()" style="background:#e50914;color:white;border:none;border-radius:8px;padding:14px 28px;font-weight:700;font-size:14px;cursor:pointer">Fèmen</button>';
+            + '<p style="color:rgba(255,255,255,0.6);font-size:14px;margin-bottom:24px">Ou genyen ' + AD_BONUS_UNLOCKS + ' kontni gratis anplis. L ap jwe otomatikman…</p>';
+          // Fèmen modal la epi jwe fim/seri a otomatikman, san klik
+          var replay = _pendingAdUnlock;
+          _pendingAdUnlock = null;
+          setTimeout(function () {
+            var el = document.getElementById('adSequenceModal');
+            if (el) el.remove();
+            if (typeof replay === 'function') { try { replay(); } catch (e) {} }
+          }, 1200);
           return;
         }
         var remaining = AD_DURATION_SEC;
@@ -5396,7 +5416,8 @@
           if (!el) { clearInterval(timer); return; }
           if (remaining <= 0) {
             clearInterval(timer);
-            el.outerHTML = '<button onclick="_adNextRound()" style="background:#e50914;color:white;border:none;border-radius:8px;padding:12px 26px;font-weight:700;font-size:14px;cursor:pointer">' + (round < AD_ROUNDS ? 'Pwochen Piblisite →' : 'Fini →') + '</button>';
+            // Pub la kanpe otomatikman — pase nan pwochen wonn (oswa jwe kontni a) san bezwen klike
+            _adNextRound();
           } else {
             el.textContent = 'Kontinye nan ' + remaining + 's…';
           }
@@ -5416,7 +5437,7 @@
           if (!(_u && _u.name) && !_t) { _showAuthGate(); return; }
         } catch(e) {}
         // ── Limit 5 gratis, apre sa VIP ──
-        if (!_checkFreeLimitGate(movieId)) return;
+        if (!_checkFreeLimitGate(movieId, function () { _openPlayerDirect(movieId, title, posterPath, year, rating); })) return;
         _openPlayerDirect(movieId, title, posterPath, year, rating);
       } catch(e) {
         console.error('Erè openPlayer:', e);
@@ -5851,7 +5872,7 @@
 
     async function _openVidSrcSeriesSelector(tmdbId, title, posterPath, year, rating) {
       // ── Limit 5 gratis, apre sa VIP (seri a konte kòm 1 sèl inite) ──
-      if (!_checkFreeLimitGate('series_' + tmdbId)) return;
+      if (!_checkFreeLimitGate('series_' + tmdbId, function () { _openVidSrcSeriesSelector(tmdbId, title, posterPath, year, rating); })) return;
       var oldModal = document.getElementById('vidsrcSeriesModal');
       if (oldModal) oldModal.remove();
 
@@ -7592,7 +7613,7 @@
       const series = LOCAL_VIDEOS.find(v => v.id === seriesId);
       if (!series || !series.seasons) return;
       // ── Limit 5 gratis, apre sa VIP (seri a konte kòm 1 sèl inite, tout episòd gratis apre) ──
-      if (!_checkFreeLimitGate('series_' + seriesId)) return;
+      if (!_checkFreeLimitGate('series_' + seriesId, function () { openSeriesPage(seriesId); })) return;
 
       // Remove any existing modal
       const old = document.getElementById('seriesModal');
