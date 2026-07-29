@@ -5303,18 +5303,23 @@
 
 
     // ─────────────────────────────────────────────────────────────
-    // ── LIMIT GRATIS: 5 fim/seri gratis, apre sa → mande VIP ──
+    // ── LIMIT GRATIS: 2 fim/seri gratis, apre sa → chwazi VIP oswa gade pub ──
     // contentKey dwe yon idantifyan inik pou chak fim/seri (pa chak episòd),
     // konsa rejwe menm kontni an pa konte de fwa.
+    var FREE_LIMIT = 2;
+    var AD_ROUNDS = 3;        // konbyen "pub" pou gade pou debloke plis
+    var AD_BONUS_UNLOCKS = 2; // konbyen kontni anplis yo genyen apre yo fin gade pub yo
+    var AD_DURATION_SEC = 15; // konbyen segond chak "pub" dire
+
     function _checkFreeLimitGate(contentKey) {
       try {
         if (typeof isVIP === 'function' && isVIP()) return true;
         var watched = JSON.parse(localStorage.getItem('dob_free_watched') || '[]');
+        var bonus   = parseInt(localStorage.getItem('dob_free_bonus') || '0', 10) || 0;
         var key = String(contentKey);
         if (watched.indexOf(key) !== -1) return true; // deja gade — rejwe gratis
-        if (watched.length >= 5) {
-          if (typeof showToast === 'function') showToast('🔒 Ou fin gade 5 kontni gratis ou yo. Vin VIP pou aksè san limit!');
-          if (typeof openVipModal === 'function') openVipModal();
+        if (watched.length >= (FREE_LIMIT + bonus)) {
+          openFreeLimitChoiceModal();
           return false;
         }
         watched.push(key);
@@ -5323,6 +5328,82 @@
       } catch (e) {
         return true; // an ka erè, pa bloke aksè a
       }
+    }
+
+    // Modal chwa: Vin VIP OSWA gade pub pou debloke plis kontni gratis
+    function openFreeLimitChoiceModal() {
+      var old = document.getElementById('freeLimitChoiceModal');
+      if (old) old.remove();
+      var m = document.createElement('div');
+      m.id = 'freeLimitChoiceModal';
+      m.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.85);display:flex;align-items:center;justify-content:center;padding:20px';
+      m.innerHTML =
+        '<div style="background:#141414;border:1px solid rgba(255,255,255,0.1);border-radius:16px;max-width:420px;width:100%;padding:28px;text-align:center">'
+        + '<div style="font-size:40px;margin-bottom:10px">🔒</div>'
+        + '<h2 style="color:white;font-size:20px;margin-bottom:8px">Ou fin gade kontni gratis ou yo</h2>'
+        + '<p style="color:rgba(255,255,255,0.55);font-size:13px;line-height:1.5;margin-bottom:22px">Vin VIP pou aksè san limit, oswa gade ' + AD_ROUNDS + ' ti piblisite pou debloke ' + AD_BONUS_UNLOCKS + ' kontni anplis gratis.</p>'
+        + '<button onclick="document.getElementById(\'freeLimitChoiceModal\').remove(); if(typeof openVipModal===\'function\') openVipModal();" style="width:100%;background:#e50914;color:white;border:none;border-radius:8px;padding:14px;font-weight:700;font-size:14px;cursor:pointer;margin-bottom:10px">⭐ Vin VIP</button>'
+        + '<button onclick="document.getElementById(\'freeLimitChoiceModal\').remove(); openAdSequenceModal();" style="width:100%;background:rgba(255,255,255,0.08);color:white;border:1px solid rgba(255,255,255,0.15);border-radius:8px;padding:14px;font-weight:700;font-size:14px;cursor:pointer;margin-bottom:10px">📺 Gade ' + AD_ROUNDS + ' Piblisite — Debloke Gratis</button>'
+        + '<button onclick="document.getElementById(\'freeLimitChoiceModal\').remove();" style="width:100%;background:transparent;color:rgba(255,255,255,0.4);border:none;padding:8px;font-size:13px;cursor:pointer">Anile</button>'
+        + '</div>';
+      document.body.appendChild(m);
+    }
+
+    // Sekans "pub" — X wonn, chak wonn gen yon kontè ki pa ka sote (san bouton skip)
+    var MONETAG_ZONE = '11448515'; // In-Page Push (Banner) — dobertoflix.com
+    function _loadMonetagBanner() {
+      if (document.getElementById('_monetagScript')) return; // chaje l yon sèl fwa
+      var s = document.createElement('script');
+      s.id = '_monetagScript';
+      s.dataset.zone = MONETAG_ZONE;
+      s.src = 'https://nap5k.com/tag.min.js';
+      document.body.appendChild(s);
+    }
+
+    function openAdSequenceModal() {
+      var old = document.getElementById('adSequenceModal');
+      if (old) old.remove();
+      var m = document.createElement('div');
+      m.id = 'adSequenceModal';
+      m.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center';
+      document.body.appendChild(m);
+      _loadMonetagBanner(); // banner Monetag la parèt pandan tout sekans lan
+
+      var round = 0;
+      function renderRound() {
+        round++;
+        if (round > AD_ROUNDS) {
+          var bonus = parseInt(localStorage.getItem('dob_free_bonus') || '0', 10) || 0;
+          localStorage.setItem('dob_free_bonus', String(bonus + AD_BONUS_UNLOCKS));
+          m.innerHTML =
+            '<div style="font-size:48px;margin-bottom:14px">🎉</div>'
+            + '<h2 style="color:white;font-size:20px;margin-bottom:10px">Debloke!</h2>'
+            + '<p style="color:rgba(255,255,255,0.6);font-size:14px;margin-bottom:24px">Ou genyen ' + AD_BONUS_UNLOCKS + ' kontni gratis anplis. Klike sou fim/seri a ankò pou gade l.</p>'
+            + '<button onclick="document.getElementById(\'adSequenceModal\').remove()" style="background:#e50914;color:white;border:none;border-radius:8px;padding:14px 28px;font-weight:700;font-size:14px;cursor:pointer">Fèmen</button>';
+          return;
+        }
+        var remaining = AD_DURATION_SEC;
+        m.innerHTML =
+          '<div style="color:rgba(255,255,255,0.4);font-size:12px;font-weight:700;letter-spacing:1px;margin-bottom:16px">PIBLISITE ' + round + '/' + AD_ROUNDS + '</div>'
+          + '<div style="width:100%;max-width:340px;aspect-ratio:16/9;background:linear-gradient(135deg,#1a1a1a,#2a2a2a);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-bottom:20px;border:1px solid rgba(255,255,255,0.08)">'
+          + '<div style="font-family:\'Bebas Neue\',sans-serif;font-size:28px;color:#e50914;letter-spacing:1px">DOBERTO<span style="color:white">FLIX</span></div>'
+          + '<div style="color:rgba(255,255,255,0.4);font-size:12px;margin-top:8px">Yon pub ka parèt nan yon kwen ekran an — se nòmal</div>'
+          + '</div>'
+          + '<div id="adCountdown" style="color:white;font-size:15px;font-weight:600">Kontinye nan ' + remaining + 's…</div>';
+        var timer = setInterval(function () {
+          remaining--;
+          var el = document.getElementById('adCountdown');
+          if (!el) { clearInterval(timer); return; }
+          if (remaining <= 0) {
+            clearInterval(timer);
+            el.outerHTML = '<button onclick="_adNextRound()" style="background:#e50914;color:white;border:none;border-radius:8px;padding:12px 26px;font-weight:700;font-size:14px;cursor:pointer">' + (round < AD_ROUNDS ? 'Pwochen Piblisite →' : 'Fini →') + '</button>';
+          } else {
+            el.textContent = 'Kontinye nan ' + remaining + 's…';
+          }
+        }, 1000);
+      }
+      window._adNextRound = renderRound;
+      renderRound();
     }
     // ─────────────────────────────────────────────────────────────
 
@@ -7820,7 +7901,7 @@
           if (prev && prev.email && prev.email !== email) {
             ['dob_vip', 'dob_vip_expires', 'dob_vip_code',
              'dob_avatar_photo', 'dob_avatar_color',
-             'dob_watchlist', 'dob_free_watched'
+             'dob_watchlist', 'dob_free_watched', 'dob_free_bonus'
             ].forEach(function(k) { localStorage.removeItem(k); });
           }
         } catch(e) {}
@@ -7847,7 +7928,7 @@
         if (prev && prev.email && prev.email !== email) {
           ['dob_vip', 'dob_vip_expires', 'dob_vip_code',
            'dob_avatar_photo', 'dob_avatar_color',
-           'dob_watchlist', 'dob_free_watched'
+           'dob_watchlist', 'dob_free_watched', 'dob_free_bonus'
           ].forEach(function(k) { localStorage.removeItem(k); });
         }
       } catch(e) {}
@@ -7980,7 +8061,7 @@
       // isit pou chak kont kòmanse pwòp.
       ['dob_vip', 'dob_vip_expires', 'dob_vip_code',
        'dob_avatar_photo', 'dob_avatar_color',
-       'dob_watchlist', 'dob_free_watched'
+       'dob_watchlist', 'dob_free_watched', 'dob_free_bonus'
       ].forEach(function(k) { localStorage.removeItem(k); });
 
       document.getElementById('navAuth').style.display = 'flex';
