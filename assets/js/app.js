@@ -5489,6 +5489,14 @@
         console.error('Erè pandan lansman videyo a:', e);
         try { playWithFallback(movieId, title, posterPath); } catch(e2) {}
       }
+
+      // Si se yon fim OU menm te upload (pa yon seri), planifye "Pwochen Fim"
+      try {
+        var _lv = LOCAL_VIDEOS.find(function (v) { return v.id === movieId; });
+        if (_lv && _lv.type !== 'tv' && !_lv.seasons) {
+          _scheduleUpNextLocalMovie(movieId);
+        }
+      } catch(e) {}
     }
 
     async function _startActualPlayback(movieId, title, posterPath, year, rating) {
@@ -6005,6 +6013,9 @@
         }, 700);
       };
       wrap.appendChild(shield);
+
+      // Kalkile/planifye kat "Pwochen Episòd" la pou episòd sa a
+      _scheduleUpNext(tmdbId, season, episode, title);
     }
 
     async function openVidsrcSeries(tmdbId, title, posterPath, year, rating) {
@@ -6101,6 +6112,175 @@
 
     async function _openVidsrcSeriesDirect(tmdbId, title, posterPath, year, rating) {
       return openVidsrcSeries(tmdbId, title, posterPath, year, rating);
+    }
+
+    // ── "Pwochen Episòd" otomatik ──────────────────────────────────
+    // Nòt: episòd yo jwe nan yon iframe tyès-pati (vidsrc), donk nou pa ka
+    // "koute" evènman "fini" video a tankou yon <video> nòmal. Nou estime
+    // lè episòd la ap fini epi nou montre yon kat "Pwochen Episòd" pro,
+    // ki jwe otomatikman apre yon ti kontdaoun — plis yon pil toujou
+    // vizib pou moun ka pase pi vit si l vle.
+    var EP_ESTIMATED_SEC = 24 * 60;    // estimasyon dire mwayen yon episòd
+    var MOVIE_ESTIMATED_SEC = 95 * 60; // estimasyon dire mwayen yon fim
+    var UP_NEXT_LEAD_SEC  = 40;     // kat la parèt 40s anvan fen estime a
+    var _upNextTimer = null;
+
+    function _clearUpNext() {
+      clearTimeout(_upNextTimer);
+      _upNextTimer = null;
+      var el = document.getElementById('upNextCard');
+      if (el) el.remove();
+      var pill = document.getElementById('upNextPill');
+      if (pill) pill.remove();
+    }
+
+    function _getNextVsEpisode(season, episode) {
+      if (!_vsSeasonsData) return null;
+      var sIdx = -1;
+      for (var i = 0; i < _vsSeasonsData.length; i++) {
+        if (_vsSeasonsData[i].season_number === season) { sIdx = i; break; }
+      }
+      if (sIdx === -1) return null;
+      var cur = _vsSeasonsData[sIdx];
+      if (episode < cur.episode_count) {
+        return { season: season, episode: episode + 1 };
+      }
+      var next = _vsSeasonsData[sIdx + 1];
+      if (next) return { season: next.season_number, episode: 1 };
+      return null;
+    }
+
+    function _goToNextEpisode(tmdbId, season, episode, title) {
+      _clearUpNext();
+      _playVidSrcEpisode(tmdbId, season, episode, title);
+    }
+
+    function _showUpNextCard(label, sublabel, onPlay) {
+      if (document.getElementById('upNextCard')) return;
+      var card = document.createElement('div');
+      card.id = 'upNextCard';
+      card.style.cssText = 'position:absolute;right:16px;bottom:70px;z-index:20;background:rgba(20,20,20,0.96);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:14px;width:230px;box-shadow:0 12px 32px rgba(0,0,0,0.6);font-family:\'DM Sans\',sans-serif;';
+      card.innerHTML =
+        '<div style="color:rgba(255,255,255,0.5);font-size:11px;font-weight:700;letter-spacing:0.5px;margin-bottom:6px">' + label + '</div>'
+        + '<div style="color:#fff;font-size:14px;font-weight:700;margin-bottom:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + sublabel + '</div>'
+        + '<div style="display:flex;gap:8px">'
+        + '<button id="upNextPlayBtn" style="flex:1;background:#e50914;color:#fff;border:none;border-radius:6px;padding:9px 0;font-weight:700;font-size:12px;cursor:pointer">Jwe (<span id="upNextCountdown">10</span>s)</button>'
+        + '<button id="upNextCancelBtn" style="background:rgba(255,255,255,0.1);color:#fff;border:none;border-radius:6px;padding:9px 12px;font-weight:600;font-size:12px;cursor:pointer">✕</button>'
+        + '</div>';
+      var wrap = document.getElementById('videoModal') || document.getElementById('videoPlayerModal') || document.getElementById('playerOverlay');
+      if (wrap) wrap.appendChild(card);
+
+      var left = 10;
+      var cd = setInterval(function () {
+        left--;
+        var el = document.getElementById('upNextCountdown');
+        if (!el) { clearInterval(cd); return; }
+        if (left <= 0) {
+          clearInterval(cd);
+          onPlay();
+        } else {
+          el.textContent = left;
+        }
+      }, 1000);
+
+      var playBtn = document.getElementById('upNextPlayBtn');
+      if (playBtn) playBtn.onclick = function () { clearInterval(cd); onPlay(); };
+      var cancelBtn = document.getElementById('upNextCancelBtn');
+      if (cancelBtn) cancelBtn.onclick = function () { clearInterval(cd); card.remove(); };
+    }
+
+    // Motè jenerik: planifye pil + kat "pwochen" apre yon estimasyon tan
+    function _scheduleUpNextGeneric(pillLabel, cardLabel, cardSublabel, estimatedSec, onPlay) {
+      clearTimeout(_upNextTimer);
+      var el = document.getElementById('upNextCard');
+      if (el) el.remove();
+      var oldPill = document.getElementById('upNextPill');
+      if (oldPill) oldPill.remove();
+
+      var pill = document.createElement('button');
+      pill.id = 'upNextPill';
+      pill.textContent = pillLabel;
+      pill.style.cssText = 'position:absolute;right:16px;top:64px;z-index:20;background:rgba(20,20,20,0.85);color:#fff;border:1px solid rgba(255,255,255,0.15);border-radius:20px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:\'DM Sans\',sans-serif;';
+      pill.onclick = function () { _clearUpNext(); onPlay(); };
+      var wrap = document.getElementById('videoModal') || document.getElementById('videoPlayerModal') || document.getElementById('playerOverlay');
+      if (wrap) wrap.appendChild(pill);
+
+      _upNextTimer = setTimeout(function () {
+        _showUpNextCard(cardLabel, cardSublabel, function () { _clearUpNext(); onPlay(); });
+      }, Math.max(5, estimatedSec - UP_NEXT_LEAD_SEC) * 1000);
+    }
+
+    function _scheduleUpNext(tmdbId, season, episode, title) {
+      var next = _getNextVsEpisode(season, episode);
+      if (!next) return;
+      _scheduleUpNextGeneric(
+        'Pwochen Episòd ▶',
+        'PWOCHEN EPISÒD',
+        'S' + next.season + 'E' + next.episode + ' — ' + title,
+        EP_ESTIMATED_SEC,
+        function () { _playVidSrcEpisode(tmdbId, next.season, next.episode, title); }
+      );
+    }
+
+    // ── Menm sistèm nan, men pou episòd fim/seri OU menm te upload yo (LOCAL_VIDEOS) ──
+    function _getNextLocalEpisode(seriesId, seasonNum, epNum) {
+      var series = LOCAL_VIDEOS.find(function (v) { return v.id === seriesId; });
+      if (!series || !series.seasons) return null;
+      var sIdx = -1;
+      for (var i = 0; i < series.seasons.length; i++) {
+        if (series.seasons[i].season === seasonNum) { sIdx = i; break; }
+      }
+      if (sIdx === -1) return null;
+      var curSeason = series.seasons[sIdx];
+      var epIdx = curSeason.episodes.findIndex(function (e) { return (e.episode ?? e.ep) === epNum; });
+      if (epIdx === -1) return null;
+      if (epIdx + 1 < curSeason.episodes.length) {
+        return { season: seasonNum, episode: curSeason.episodes[epIdx + 1] };
+      }
+      var nextSeason = series.seasons[sIdx + 1];
+      if (nextSeason && nextSeason.episodes && nextSeason.episodes.length) {
+        return { season: nextSeason.season, episode: nextSeason.episodes[0] };
+      }
+      return null;
+    }
+
+    function _scheduleUpNextLocalEpisode(seriesId, seasonNum, epNum) {
+      var series = LOCAL_VIDEOS.find(function (v) { return v.id === seriesId; });
+      if (!series) return;
+      var next = _getNextLocalEpisode(seriesId, seasonNum, epNum);
+      if (!next) return;
+      var e = next.episode;
+      var nEpNum = e.episode ?? e.ep ?? '';
+      var sourceType = e.vimeoId ? 'vimeo' : (e.archiveId ? 'archive' : (e.youtubeId ? 'youtube' : (e.magnetURI ? 'webtorrent' : 'drive')));
+      var mediaId    = e.vimeoId || e.archiveId || e.youtubeId || e.magnetURI || e.driveId || '';
+      var epTitle = series.title + ' S' + next.season + 'E' + nEpNum;
+      _scheduleUpNextGeneric(
+        'Pwochen Episòd ▶',
+        'PWOCHEN EPISÒD',
+        'S' + next.season + 'E' + nEpNum + ' — ' + (e.title || series.title),
+        EP_ESTIMATED_SEC,
+        function () { playSeriesEp(mediaId, epTitle, series.poster, series.year, series.rating, sourceType, seriesId, next.season, nEpNum); }
+      );
+    }
+
+    // ── Fim ou upload yo (pa seri): sijere pwochen fim nan katalòg la ──
+    function _getNextLocalMovie(movieId) {
+      var pool = LOCAL_VIDEOS.filter(function (v) { return v.type !== 'tv' && !v.seasons; });
+      var idx = pool.findIndex(function (v) { return v.id === movieId; });
+      if (idx === -1 || pool.length < 2) return null;
+      return pool[(idx + 1) % pool.length];
+    }
+
+    function _scheduleUpNextLocalMovie(movieId) {
+      var next = _getNextLocalMovie(movieId);
+      if (!next) return;
+      _scheduleUpNextGeneric(
+        'Pwochen Fim ▶',
+        'PWOCHEN FIM',
+        next.title,
+        MOVIE_ESTIMATED_SEC,
+        function () { openPlayer(next.id, next.title, next.poster, next.year, next.rating); }
+      );
     }
 
     function playVidsrcEp(tmdbId, season, episode, epTitle, seriesTitle, poster) {
@@ -6547,6 +6727,7 @@
     });
 
     function closePlayer(fromPopstate) {
+      _clearUpNext();
       try {
         const video = document.getElementById('mainVideo');
         if (video) {
@@ -7691,7 +7872,7 @@
         const safeTitle  = (series.title + ' S' + seasonNum + 'E' + epNum).replace(/'/g, "\\'");
         const safePoster = (series.poster || '').replace(/'/g, "\\'");
         return `
-          <div onclick="playSeriesEp('${mediaId}','${safeTitle}','${safePoster}','${series.year}','${series.rating}','${sourceType}')"
+          <div onclick="playSeriesEp('${mediaId}','${safeTitle}','${safePoster}','${series.year}','${series.rating}','${sourceType}','${series.id}',${seasonNum},${epNum})"
             style="display:flex;align-items:center;gap:14px;background:#141414;border-radius:10px;padding:12px 14px;cursor:pointer;transition:background 0.2s"
             onmouseover="this.style.background='#1e1e1e'" onmouseout="this.style.background='#141414'">
             <div style="width:44px;height:44px;background:#e50914;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;flex-direction:column">
@@ -7707,7 +7888,7 @@
       }).join('');
     }
 
-    function playSeriesEp(mediaId, title, poster, year, rating, sourceType) {
+    function playSeriesEp(mediaId, title, poster, year, rating, sourceType, seriesId, seasonNum, epNum) {
       const seriesModal = document.getElementById('seriesModal');
       if (seriesModal) seriesModal.style.display = 'none';
 
@@ -7744,6 +7925,11 @@
       } catch(e) {
         console.error('Erè lè l ap jwe episòd la:', e);
         try { playWithFallback(mediaId, title, poster); } catch(e2) {}
+      }
+
+      // Planifye "Pwochen Episòd" pou seri sa a (si nou gen kontèks seriesId/season/epNum)
+      if (seriesId != null && seasonNum != null && epNum != null) {
+        _scheduleUpNextLocalEpisode(seriesId, seasonNum, epNum);
       }
     }
 
