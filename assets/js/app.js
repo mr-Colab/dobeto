@@ -5372,6 +5372,14 @@
       document.body.appendChild(s);
     }
 
+    var DIRECT_LINK_ZONE = 'https://omg10.com/4/11448804'; // Twazyèm pub — parèt nan wonn 2 ak 3
+    function _triggerDirectLink() {
+      try {
+        var w = window.open(DIRECT_LINK_ZONE, '_blank');
+        if (!w) { /* popup bloke — pa fè anyen, pa kraze paj la */ }
+      } catch (e) {}
+    }
+
     function openAdSequenceModal() {
       var old = document.getElementById('adSequenceModal');
       if (old) old.remove();
@@ -5385,6 +5393,7 @@
       var round = 0;
       function renderRound() {
         round++;
+        if (round === 2 || round === 3) _triggerDirectLink(); // twazyèm pub la, wonn 2 ak 3
         if (round > AD_ROUNDS) {
           var bonus = parseInt(localStorage.getItem('dob_free_bonus') || '0', 10) || 0;
           localStorage.setItem('dob_free_bonus', String(bonus + AD_BONUS_UNLOCKS));
