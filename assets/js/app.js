@@ -5362,15 +5362,6 @@
       document.body.appendChild(s);
     }
 
-    var MONETAG_ZONE_2 = '11448670'; // Dezyèm zòn pub — parèt sou kat DOBERTOFLIX la
-    function _loadMonetagVignette() {
-      if (document.getElementById('_monetagVignetteScript')) return; // chaje l yon sèl fwa
-      var s = document.createElement('script');
-      s.id = '_monetagVignetteScript';
-      s.dataset.zone = MONETAG_ZONE_2;
-      s.src = 'https://n6wxm.com/vignette.min.js';
-      document.body.appendChild(s);
-    }
 
     var DIRECT_LINK_ZONE = 'https://omg10.com/4/11448804'; // Twazyèm pub — parèt nan wonn 2 ak 3
     function _triggerDirectLink() {
@@ -5388,7 +5379,6 @@
       m.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center';
       document.body.appendChild(m);
       _loadMonetagBanner();   // banner Monetag la parèt pandan tout sekans lan
-      _loadMonetagVignette(); // dezyèm pub la parèt sou menm kat DOBERTOFLIX la
 
       var round = 0;
       function renderRound() {
