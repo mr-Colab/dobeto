@@ -611,11 +611,11 @@
       </div>
     </div>
 
-    <!-- SOURCE VIDEYO (Seri — Episòd) -->
+    <!-- SOURCE VIDEYO (Seri — Sezon + Episòd) -->
     <div id="sourceSeries" style="display:none">
-      <div style="border-top:1px solid var(--border);padding-top:16px;margin-bottom:14px;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;">📺 Episòd (Sezon 1)</div>
-      <div id="episodesList" class="episodes-list"></div>
-      <button class="btn btn-secondary btn-sm" style="margin-top:8px;width:100%" onclick="addEpisode()">+ Ajoute Episòd</button>
+      <div style="border-top:1px solid var(--border);padding-top:16px;margin-bottom:14px;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;">📺 Sezon ak Episòd</div>
+      <div id="seasonsContainer"></div>
+      <button class="btn btn-secondary btn-sm" style="margin-top:8px;width:100%" onclick="addSeasonBlock()">+ Ajoute Sezon</button>
     </div>
 
     <div style="display:flex;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid var(--border);">
@@ -766,13 +766,13 @@ function editFilm(id) {
   document.getElementById('fDesc').value = v.description || '';
   document.getElementById('fTmdbId').value = v.tmdbId || '';
 
-  document.getElementById('episodesList').innerHTML = '';
+  document.getElementById('seasonsContainer').innerHTML = '';
   epCounter = 0;
 
   if (v.type === 'tv') {
     switchType('tv');
-    const eps = (v.seasons && v.seasons[0] && v.seasons[0].episodes) || v.episodes || [];
-    eps.forEach(ep => addEpisode(ep));
+    const seasons = (v.seasons && v.seasons.length) ? v.seasons : (v.episodes ? [{ season:1, episodes: v.episodes }] : [{ season:1, episodes: [] }]);
+    seasons.forEach(s => addSeasonBlock(s.season, s.episodes));
   } else {
     switchType('movie');
     if (v.archiveId) { switchSrc('archive'); document.getElementById('fArchiveId').value = v.archiveId; }
@@ -794,8 +794,9 @@ function clearForm() {
     const el = document.getElementById(id);
     if (el) el.value = '';
   });
-  document.getElementById('episodesList').innerHTML = '';
+  document.getElementById('seasonsContainer').innerHTML = '';
   epCounter = 0;
+  addSeasonBlock(1); // Toujou kòmanse ak Sezon 1 pa defo
   switchSrc('archive');
 }
 
@@ -816,17 +817,44 @@ function switchSrc(src) {
   });
 }
 
-// Episodes
-function addEpisode(ep) {
+// Sezon
+let seasonCounter = 0;
+function addSeasonBlock(seasonNum, episodesArr) {
+  seasonCounter++;
+  const sNum = seasonNum || (document.querySelectorAll('.season-block').length + 1);
+  const block = document.createElement('div');
+  block.className = 'season-block';
+  block.dataset.season = sNum;
+  block.style.cssText = 'border:1px solid var(--border,#333);border-radius:10px;padding:12px;margin-bottom:14px';
+  block.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <strong style="color:var(--amber,#f5a623)">📺 Sezon ${sNum}</strong>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="removeSeasonBlock(this)">✕ Retire Sezon</button>
+    </div>
+    <div class="episodes-list" data-episodes-for="${sNum}"></div>
+    <button type="button" class="btn btn-secondary btn-sm" style="margin-top:8px;width:100%" onclick="addEpisode(this.closest('.season-block'))">+ Ajoute Episòd</button>
+  `;
+  document.getElementById('seasonsContainer').appendChild(block);
+  (episodesArr || []).forEach(ep => addEpisode(block, ep));
+}
+function removeSeasonBlock(btn) {
+  const block = btn.closest('.season-block');
+  if (block) block.remove();
+}
+
+// Episodes (yo mete anndan yon .season-block espesifik)
+function addEpisode(seasonBlock, ep) {
   epCounter++;
   const n = epCounter;
+  const list = seasonBlock.querySelector('.episodes-list');
+  const epNumInSeason = list.children.length + 1;
   const div = document.createElement('div');
   div.className = 'ep-row';
   div.id = 'ep-' + n;
   const curSrc = ep?.vimeoId ? 'vimeo' : ep?.youtubeId ? 'youtube' : ep?.driveId ? 'drive' : 'archive';
   const curId  = ep?.vimeoId || ep?.youtubeId || ep?.driveId || ep?.archiveId || '';
   div.innerHTML = `
-    <span class="ep-num">E${n}</span>
+    <span class="ep-num">E${epNumInSeason}</span>
     <input type="text" placeholder="Non episòd" value="${esc(ep?.title||'')}" style="flex:1">
     <select class="ep-src" style="flex:0.7;background:var(--bg2,#111);color:var(--text,#fff);border:1px solid var(--border,#333);border-radius:6px;padding:8px">
       <option value="vimeo" ${curSrc==='vimeo'?'selected':''}>Vimeo</option>
@@ -837,13 +865,14 @@ function addEpisode(ep) {
     <input type="text" placeholder="ID videyo" value="${esc(curId)}" style="flex:1.2">
     <button class="ep-del" onclick="document.getElementById('ep-${n}').remove()">✕</button>
   `;
-  document.getElementById('episodesList').appendChild(div);
+  list.appendChild(div);
 }
 
 // Save
 async function saveFilm() {
   const title = document.getElementById('fTitle').value.trim();
   if (!title) { showToast('❌ Tit obligatwa!', 'err'); return; }
+
 
   const type = document.getElementById('editType').value;
   const id = editingId || ('local_' + Date.now());
@@ -865,22 +894,26 @@ async function saveFilm() {
   if (document.getElementById('fTmdbId').value.trim()) v.tmdbId = document.getElementById('fTmdbId').value.trim();
 
   if (type === 'tv') {
-    const rows = document.querySelectorAll('#episodesList .ep-row');
-    v.seasons = [{
-      season: 1,
-      episodes: Array.from(rows).map((row, i) => {
-        const inputs = row.querySelectorAll('input');
-        const srcSel = row.querySelector('select.ep-src');
-        const srcVal = srcSel ? srcSel.value : 'archive';
-        const idVal  = inputs[1].value.trim();
-        const ep = { season:1, episode:i+1, title: inputs[0].value.trim()||('Episòd '+(i+1)) };
-        if (srcVal === 'vimeo') ep.vimeoId = idVal;
-        else if (srcVal === 'drive') ep.driveId = idVal;
-        else if (srcVal === 'youtube') ep.youtubeId = idVal;
-        else ep.archiveId = idVal;
-        return ep;
-      })
-    }];
+    const seasonBlocks = document.querySelectorAll('#seasonsContainer .season-block');
+    v.seasons = Array.from(seasonBlocks).map(block => {
+      const sNum = parseInt(block.dataset.season, 10) || 1;
+      const rows = block.querySelectorAll('.ep-row');
+      return {
+        season: sNum,
+        episodes: Array.from(rows).map((row, i) => {
+          const inputs = row.querySelectorAll('input');
+          const srcSel = row.querySelector('select.ep-src');
+          const srcVal = srcSel ? srcSel.value : 'archive';
+          const idVal  = inputs[1].value.trim();
+          const ep = { season: sNum, episode: i+1, title: inputs[0].value.trim()||('Episòd '+(i+1)) };
+          if (srcVal === 'vimeo') ep.vimeoId = idVal;
+          else if (srcVal === 'drive') ep.driveId = idVal;
+          else if (srcVal === 'youtube') ep.youtubeId = idVal;
+          else ep.archiveId = idVal;
+          return ep;
+        })
+      };
+    });
   } else {
     const src = document.getElementById('fSrcType').value;
     if (src === 'archive') v.archiveId = document.getElementById('fArchiveId').value.trim();
