@@ -5294,9 +5294,55 @@
     }
     // ─────────────────────────────────────────────────────────────
 
-    function playVimeo(vimeoId, title) {
-      const embedUrl = `https://player.vimeo.com/video/${vimeoId}?autoplay=1&color=e50914&title=0&byline=0&portrait=0`;
-      playEmbed(embedUrl, title || 'Vidéo');
+    function playVimeo(vimeoId, title, movieId, posterPath) {
+      const video    = document.getElementById('mainVideo');
+      const noScreen = document.getElementById('noVideoScreen');
+      const controls = document.getElementById('playerControls');
+      const playerArea = video ? video.parentElement : null;
+
+      if (video)    video.style.display = 'none';
+      if (noScreen) noScreen.style.display = 'none';
+      if (controls) controls.style.display = 'none';
+
+      // ── Ti loader pandan n ap verifye si videyo Vimeo a piblik/anbake ──
+      const oldLoader = document.getElementById('driveLoader');
+      if (oldLoader) oldLoader.remove();
+      const loader = document.createElement('div');
+      loader.id = 'driveLoader';
+      loader.style.cssText = 'position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000;z-index:5;';
+      loader.innerHTML = '<div style="width:48px;height:48px;border:3px solid #333;border-top-color:#e50914;border-radius:50%;animation:spin 0.8s linear infinite"></div>';
+      if (playerArea) playerArea.appendChild(loader);
+      if (!document.getElementById('spinStyle')) {
+        const s = document.createElement('style');
+        s.id = 'spinStyle';
+        s.textContent = '@keyframes spin{to{transform:rotate(360deg)}}';
+        document.head.appendChild(s);
+      }
+
+      const _fallbackId = (movieId !== undefined && movieId !== null && movieId !== '') ? movieId : vimeoId;
+
+      // ── Verifye si videyo a aksesib piblikman AVAN nou montre iframe la ──
+      // (Vimeo "Private" videos still load an iframe, but it shows Vimeo's own
+      // "log in to watch" screen instead of the video — sa a evite montre sa a.)
+      fetch('https://vimeo.com/api/oembed.json?url=' + encodeURIComponent('https://vimeo.com/' + vimeoId))
+        .then(function (res) {
+          if (!res.ok) throw new Error('vimeo-not-embeddable');
+          return res.json();
+        })
+        .then(function (data) {
+          if (data && data.domain_status_code && Number(data.domain_status_code) >= 400) {
+            throw new Error('vimeo-domain-blocked');
+          }
+          const l = document.getElementById('driveLoader');
+          if (l) l.remove();
+          const embedUrl = `https://player.vimeo.com/video/${vimeoId}?autoplay=1&color=e50914&title=0&byline=0&portrait=0`;
+          playEmbed(embedUrl, title || 'Vidéo');
+        })
+        .catch(function () {
+          const l = document.getElementById('driveLoader');
+          if (l) l.remove();
+          playWithFallback(_fallbackId, title, posterPath);
+        });
     }
     // ─────────────────────────────────────────────────────────────
 
@@ -5660,7 +5706,7 @@
           openSeriesPage(local.id);
           return;
         } else if (local.sourceType === 'vimeo' && local.vimeoId) {
-          playVimeo(local.vimeoId, local.title);
+          playVimeo(local.vimeoId, local.title, movieId, posterPath);
         } else if (local.sourceType === 'archive' && local.archiveId) {
           playEmbed(getArchiveEmbedUrl(local.archiveId), local.title);
         } else if (local.sourceType === 'youtube' && local.youtubeId) {
@@ -5676,7 +5722,7 @@
       // ── 3. Si se pa yon tit nan katalòg nou, epi movieId sanble ak yon Vimeo
       // ID dirèk (7-11 chif) — jwè li dirèkteman ──
       if (movieId && /^[0-9]{7,11}$/.test(String(movieId))) {
-        playVimeo(String(movieId), title);
+        playVimeo(String(movieId), title, movieId, posterPath);
         return;
       }
 
@@ -8136,7 +8182,7 @@
       // ── Jwe dirèkteman selon sourceType nou deja konnen (pa gen pou devine) ──
       try {
         if (sourceType === 'vimeo') {
-          playVimeo(mediaId, title);
+          playVimeo(mediaId, title, mediaId, poster);
         } else if (sourceType === 'archive') {
           playEmbed(getArchiveEmbedUrl(mediaId), title);
         } else if (sourceType === 'youtube') {
