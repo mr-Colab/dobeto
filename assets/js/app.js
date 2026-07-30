@@ -5378,12 +5378,72 @@
       } catch (e) {}
     }
 
-    var HILLTOP_LINK_ZONE = 'https://faithfuloccasion.com/dJmpF/z.deGONjvQZ/G/U-/bedm_9IumZ/UNlDkDPOTjciyyNOzAAT4tOlDmkptcNZz/I_3zMTDwgI5/MBwU'; // Katriyèm pub (HilltopAds) — parèt nan wonn 3
-    function _triggerHilltopLink() {
+    var HILLTOP_LINK_ZONE = 'https://faithfuloccasion.com/dJmpF/z.deGONjvQZ/G/U-/bedm_9IumZ/UNlDkDPOTjciyyNOzAAT4tOlDmkptcNZz/I_3zMTDwgI5/MBwU'; // Tag VAST HilltopAds — vrè videyo, wonn 1
+
+    // ── Voye yon pixel tracking/impression (san bloke ekzekisyon si li echwe) ──
+    function _fireBeacon(url) {
       try {
-        var w = window.open(HILLTOP_LINK_ZONE, '_blank');
-        if (!w) { /* popup bloke — pa fè anyen, pa kraze paj la */ }
+        if (!url) return;
+        var img = new Image();
+        img.referrerPolicy = 'no-referrer-when-downgrade';
+        img.src = url;
       } catch (e) {}
+    }
+
+    // ── Li yon repons VAST XML e ekstrè mediaFile/impression/tracking/clickThrough ──
+    function _parseVast(xmlText) {
+      try {
+        var doc = new DOMParser().parseFromString(xmlText, 'text/xml');
+        if (doc.querySelector('parsererror')) return null;
+        var ad = doc.querySelector('Ad');
+        if (!ad) return null;
+        var impressions = Array.prototype.map.call(ad.querySelectorAll('Impression'), function (n) {
+          return (n.textContent || '').trim();
+        }).filter(Boolean);
+        var mediaFiles = Array.prototype.slice.call(ad.querySelectorAll('MediaFile'));
+        if (!mediaFiles.length) return null;
+        // Preferans: mp4 (pi konpatib ak navigatè), sinon premye ki disponib
+        var chosen = mediaFiles.find(function (m) { return (m.getAttribute('type') || '').indexOf('mp4') !== -1; }) || mediaFiles[0];
+        var mediaUrl = (chosen.textContent || '').trim();
+        if (!mediaUrl) return null;
+        var clickEl = ad.querySelector('ClickThrough');
+        var clickThrough = clickEl ? (clickEl.textContent || '').trim() : null;
+        var tracking = {};
+        Array.prototype.forEach.call(ad.querySelectorAll('Tracking'), function (n) {
+          var ev = n.getAttribute('event');
+          var url = (n.textContent || '').trim();
+          if (ev && url) { (tracking[ev] = tracking[ev] || []).push(url); }
+        });
+        return { mediaUrl: mediaUrl, impressions: impressions, clickThrough: clickThrough, tracking: tracking };
+      } catch (e) { return null; }
+    }
+
+    // ── Chaje tag VAST la e jwe l nan #hilltopAdSlot; si sa echwe, kite kad estatik la (fallback) ──
+    function _loadHilltopVastAd() {
+      var slot = document.getElementById('hilltopAdSlot');
+      if (!slot) return;
+      fetch(HILLTOP_LINK_ZONE).then(function (r) { return r.text(); }).then(function (xml) {
+        var slot2 = document.getElementById('hilltopAdSlot'); // ka chanje si wonn nan deja pase
+        if (!slot2) return;
+        var vast = _parseVast(xml);
+        if (!vast) return; // fallback: kite dekorasyon estatik la
+        slot2.innerHTML = '<video id="_hilltopAdVideo" playsinline autoplay muted style="max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;cursor:pointer"></video>';
+        var v = document.getElementById('_hilltopAdVideo');
+        v.src = vast.mediaUrl;
+        v.onclick = function () { if (vast.clickThrough) window.open(vast.clickThrough, '_blank'); };
+        v.addEventListener('play', function once() {
+          v.removeEventListener('play', once);
+          (vast.impressions || []).forEach(_fireBeacon);
+          (vast.tracking.start || []).forEach(_fireBeacon);
+        });
+        v.addEventListener('timeupdate', function () {
+          if (v.duration && v.currentTime / v.duration >= 0.25 && !v._q1) { v._q1 = true; (vast.tracking.firstQuartile || []).forEach(_fireBeacon); }
+          if (v.duration && v.currentTime / v.duration >= 0.5 && !v._q2) { v._q2 = true; (vast.tracking.midpoint || []).forEach(_fireBeacon); }
+          if (v.duration && v.currentTime / v.duration >= 0.75 && !v._q3) { v._q3 = true; (vast.tracking.thirdQuartile || []).forEach(_fireBeacon); }
+        });
+        v.addEventListener('ended', function () { (vast.tracking.complete || []).forEach(_fireBeacon); });
+        v.play().catch(function () {}); // si autoplay bloke, videyo a ap tann yon klik
+      }).catch(function () { /* echèk rezo/CORS — kite kad estatik la */ });
     }
 
     function openAdSequenceModal() {
@@ -5399,7 +5459,6 @@
       function renderRound() {
         round++;
         if (round === 2 || round === 3) _triggerDirectLink(); // twazyèm pub la, wonn 2 ak 3
-        if (round === 1) _triggerHilltopLink(); // katriyèm pub la (HilltopAds), otomatik nan wonn 1
         if (round > AD_ROUNDS) {
           m.style.padding = '20px';
           var bonus = parseInt(localStorage.getItem('dob_free_bonus') || '0', 10) || 0;
@@ -5430,12 +5489,14 @@
           + '<div style="position:absolute;top:0;left:0;right:0;height:9px;background:repeating-linear-gradient(90deg,#1c1c1e 0 6px, transparent 6px 15px);z-index:1"></div>'
           + '<div style="position:absolute;bottom:0;left:0;right:0;height:9px;background:repeating-linear-gradient(90deg,#1c1c1e 0 6px, transparent 6px 15px);z-index:1"></div>'
 
-          // ── Anblèm santral (klikab — louvri pub HilltopAds la, ranpli espas anlè a) ──
+          // ── Anblèm santral — kad videyo VAST HilltopAds la mache ladan pou wonn 1 ──
           + '<div style="position:relative;z-index:1;flex:1;display:flex;align-items:center;justify-content:center;padding-top:56px">'
+          + '  <div id="hilltopAdSlot" style="position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center">'
           + '  <div style="position:relative;width:118px;height:118px;border-radius:50%;background:radial-gradient(circle,rgba(229,9,20,0.35),transparent 70%);display:flex;align-items:center;justify-content:center">'
           + '    <div style="width:88px;height:88px;border-radius:50%;background:linear-gradient(145deg,#e50914,#8f0009);display:flex;align-items:center;justify-content:center;box-shadow:0 18px 40px -10px rgba(229,9,20,0.6),inset 0 2px 6px rgba(255,255,255,0.25)">'
           + '      <svg width="34" height="34" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>'
           + '    </div>'
+          + '  </div>'
           + '  </div>'
           + '</div>'
 
@@ -5456,6 +5517,7 @@
           + '<span style="color:rgba(255,255,255,0.35);font-size:12px;font-weight:600">HD · Kreyòl · Gratis</span>'
           + '</div>'
           + '</div>';
+        if (round === 1) _loadHilltopVastAd(); // chaje vrè videyo VAST HilltopAds la nan #hilltopAdSlot
         var timer = setInterval(function () {
           remaining--;
           var el = document.getElementById('adCountdown');
