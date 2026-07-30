@@ -5371,6 +5371,14 @@
       } catch (e) {}
     }
 
+    var HILLTOP_LINK_ZONE = 'https://faithfuloccasion.com/dJmpF/z.deGONjvQZ/G/U-/bedm_9IumZ/UNlDkDPOTjciyyNOzAAT4tOlDmkptcNZz/I_3zMTDwgI5/MBwU'; // Katriyèm pub (HilltopAds) — parèt nan wonn 3
+    function _triggerHilltopLink() {
+      try {
+        var w = window.open(HILLTOP_LINK_ZONE, '_blank');
+        if (!w) { /* popup bloke — pa fè anyen, pa kraze paj la */ }
+      } catch (e) {}
+    }
+
     function openAdSequenceModal() {
       var old = document.getElementById('adSequenceModal');
       if (old) old.remove();
@@ -5384,6 +5392,7 @@
       function renderRound() {
         round++;
         if (round === 2 || round === 3) _triggerDirectLink(); // twazyèm pub la, wonn 2 ak 3
+        if (round === 3) _triggerHilltopLink(); // katriyèm pub la (HilltopAds), wonn 3
         if (round > AD_ROUNDS) {
           m.style.padding = '20px';
           var bonus = parseInt(localStorage.getItem('dob_free_bonus') || '0', 10) || 0;
@@ -5405,18 +5414,39 @@
         var remaining = AD_DURATION_SEC;
         m.style.padding = '0';
         m.innerHTML =
-          '<div style="position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;'
-          + 'background:radial-gradient(circle at 80% 15%, rgba(229,9,20,0.35), transparent 55%), radial-gradient(circle at 15% 85%, rgba(229,9,20,0.18), transparent 50%), linear-gradient(160deg,#0a0a0b 0%,#000 100%);">'
+          '<div style="position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;overflow:hidden;'
+          + 'background:radial-gradient(circle at 80% 10%, rgba(229,9,20,0.35), transparent 55%), radial-gradient(circle at 15% 90%, rgba(229,9,20,0.2), transparent 50%), linear-gradient(160deg,#0a0a0b 0%,#000 100%);">'
           // Skip pill — anlè-dwat, menm jan ak yon vrè pub
           + '<div id="adCountdown" style="position:absolute;top:18px;right:18px;z-index:2;background:rgba(255,255,255,0.12);backdrop-filter:blur(6px);color:#fff;font-size:13px;font-weight:700;padding:8px 16px;border-radius:20px;border:1px solid rgba(255,255,255,0.18)">Ignorer ' + remaining + 's</div>'
           + '<div style="position:absolute;top:18px;left:18px;z-index:2;color:rgba(255,255,255,0.35);font-size:11px;font-weight:700;letter-spacing:1.5px">PIBLISITE ' + round + '/' + AD_ROUNDS + '</div>'
           // Fim-strip perforasyon — siyati vizyèl DOBERTOFLIX la
           + '<div style="position:absolute;top:0;left:0;right:0;height:9px;background:repeating-linear-gradient(90deg,#1c1c1e 0 6px, transparent 6px 15px);z-index:1"></div>'
           + '<div style="position:absolute;bottom:0;left:0;right:0;height:9px;background:repeating-linear-gradient(90deg,#1c1c1e 0 6px, transparent 6px 15px);z-index:1"></div>'
-          + '<div style="position:relative;z-index:1;padding:20px;text-align:center;max-width:420px">'
+
+          // ── Anblèm santral (ranpli espas anlè a) ──
+          + '<div style="position:relative;z-index:1;flex:1;display:flex;align-items:center;justify-content:center;padding-top:56px">'
+          + '  <div style="position:relative;width:118px;height:118px;border-radius:50%;background:radial-gradient(circle,rgba(229,9,20,0.35),transparent 70%);display:flex;align-items:center;justify-content:center">'
+          + '    <div style="width:88px;height:88px;border-radius:50%;background:linear-gradient(145deg,#e50914,#8f0009);display:flex;align-items:center;justify-content:center;box-shadow:0 18px 40px -10px rgba(229,9,20,0.6),inset 0 2px 6px rgba(255,255,255,0.25)">'
+          + '      <svg width="34" height="34" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>'
+          + '    </div>'
+          + '  </div>'
+          + '</div>'
+
+          // ── Kò tèks la ──
+          + '<div style="position:relative;z-index:1;padding:0 24px 30px;text-align:center;max-width:420px">'
           + '<div style="font-size:10px;letter-spacing:2.5px;font-weight:700;color:rgba(255,255,255,0.4);text-transform:uppercase;margin-bottom:14px"><span style="color:#e50914">●</span> ' + t('promo.eyebrow') + '</div>'
-          + '<div style="font-family:\'Bebas Neue\',sans-serif;font-size:clamp(40px,10vw,64px);line-height:0.95;letter-spacing:1px;color:white;margin-bottom:14px">DOBERTO<span style="color:#e50914">FLIX</span></div>'
-          + '<p style="font-size:15px;color:rgba(255,255,255,0.6);font-weight:500;line-height:1.5;margin-bottom:0">' + t('promo.tagline') + '</p>'
+          + '<div style="font-family:\'Bebas Neue\',sans-serif;font-size:clamp(40px,10vw,60px);line-height:0.95;letter-spacing:1px;color:white;margin-bottom:14px">DOBERTO<span style="color:#e50914">FLIX</span></div>'
+          + '<p style="font-size:15px;color:rgba(255,255,255,0.6);font-weight:500;line-height:1.5;margin-bottom:24px">' + t('promo.tagline') + '</p>'
+          + '<span style="display:inline-flex;align-items:center;gap:8px;background:#e50914;color:#fff;font-weight:700;font-size:14px;padding:13px 26px;border-radius:8px;box-shadow:0 10px 24px -8px rgba(229,9,20,0.6)">'
+          + '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> ' + t('promo.cta')
+          + '</span>'
+          + '</div>'
+
+          // ── Ba mak la anba (ranpli baz ekran an) ──
+          + '<div style="position:relative;z-index:1;width:100%;padding:16px 24px 34px;display:flex;align-items:center;justify-content:center;gap:8px;border-top:1px solid rgba(255,255,255,0.06)">'
+          + '<span style="font-family:\'Bebas Neue\',sans-serif;font-size:14px;letter-spacing:1px;color:rgba(255,255,255,0.5)">DOBERTOFLIX.COM</span>'
+          + '<span style="color:rgba(255,255,255,0.25);font-size:12px">·</span>'
+          + '<span style="color:rgba(255,255,255,0.35);font-size:12px;font-weight:600">HD · Kreyòl · Gratis</span>'
           + '</div>'
           + '</div>';
         var timer = setInterval(function () {
