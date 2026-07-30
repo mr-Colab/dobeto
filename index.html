@@ -3089,6 +3089,27 @@
               Bande-annonce — YouTube
             </a>
           </div>
+
+          <!-- Rezève / Notifye m lè li disponib -->
+          <div id="notifyBlock" style="width:100%;max-width:300px;margin:0 auto 20px">
+            <button id="notifyBtn" onclick="dobNotifyMeClick()" style="display:flex;align-items:center;justify-content:center;gap:8px;
+              width:100%;background:rgba(229,9,20,0.12);border:1px solid rgba(229,9,20,0.35);
+              color:#ff4757;padding:13px 18px;border-radius:8px;font-family:'DM Sans',sans-serif;
+              font-size:13px;font-weight:700;cursor:pointer;transition:background 0.2s"
+              onmouseover="this.style.background='rgba(229,9,20,0.2)'"
+              onmouseout="this.style.background='rgba(229,9,20,0.12)'">
+              <span id="notifyBtnIcon">🔔</span><span id="notifyBtnText">Notifie-moi quand ce titre sera disponible</span>
+            </button>
+            <div id="notifyForm" style="display:none;gap:8px;margin-top:10px">
+              <input id="notifyEmailInput" type="email" placeholder="Votre email" onkeydown="if(event.key==='Enter')dobSubmitNotifyRequest()" style="flex:1;min-width:0;
+                background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.15);color:white;
+                padding:11px 14px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;outline:none">
+              <button id="notifySubmitBtn" onclick="dobSubmitNotifyRequest()" style="background:#e50914;border:none;
+                color:white;padding:0 18px;border-radius:8px;font-family:'DM Sans',sans-serif;
+                font-size:14px;font-weight:700;cursor:pointer;flex-shrink:0">→</button>
+            </div>
+            <p id="notifyMsg" style="display:none;font-size:12px;margin-top:8px;line-height:1.5"></p>
+          </div>
         </div>
         <button onclick="closePlayer()" style="background:none;border:1px solid rgba(255,255,255,0.15);
           color:rgba(255,255,255,0.5);padding:10px 24px;border-radius:6px;
