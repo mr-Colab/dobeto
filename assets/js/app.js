@@ -5385,6 +5385,7 @@
         round++;
         if (round === 2 || round === 3) _triggerDirectLink(); // twazyèm pub la, wonn 2 ak 3
         if (round > AD_ROUNDS) {
+          m.style.padding = '20px';
           var bonus = parseInt(localStorage.getItem('dob_free_bonus') || '0', 10) || 0;
           localStorage.setItem('dob_free_bonus', String(bonus + AD_BONUS_UNLOCKS));
           m.innerHTML =
@@ -5402,13 +5403,22 @@
           return;
         }
         var remaining = AD_DURATION_SEC;
+        m.style.padding = '0';
         m.innerHTML =
-          '<div style="color:rgba(255,255,255,0.4);font-size:12px;font-weight:700;letter-spacing:1px;margin-bottom:16px">PIBLISITE ' + round + '/' + AD_ROUNDS + '</div>'
-          + '<div style="width:100%;max-width:340px;aspect-ratio:16/9;background:linear-gradient(135deg,#1a1a1a,#2a2a2a);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-bottom:20px;border:1px solid rgba(255,255,255,0.08)">'
-          + '<div style="font-family:\'Bebas Neue\',sans-serif;font-size:28px;color:#e50914;letter-spacing:1px">DOBERTO<span style="color:white">FLIX</span></div>'
-          + '<div style="color:rgba(255,255,255,0.4);font-size:12px;margin-top:8px">Yon pub ka parèt nan yon kwen ekran an — se nòmal</div>'
+          '<div style="position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;'
+          + 'background:radial-gradient(circle at 80% 15%, rgba(229,9,20,0.35), transparent 55%), radial-gradient(circle at 15% 85%, rgba(229,9,20,0.18), transparent 50%), linear-gradient(160deg,#0a0a0b 0%,#000 100%);">'
+          // Skip pill — anlè-dwat, menm jan ak yon vrè pub
+          + '<div id="adCountdown" style="position:absolute;top:18px;right:18px;z-index:2;background:rgba(255,255,255,0.12);backdrop-filter:blur(6px);color:#fff;font-size:13px;font-weight:700;padding:8px 16px;border-radius:20px;border:1px solid rgba(255,255,255,0.18)">Ignorer ' + remaining + 's</div>'
+          + '<div style="position:absolute;top:18px;left:18px;z-index:2;color:rgba(255,255,255,0.35);font-size:11px;font-weight:700;letter-spacing:1.5px">PIBLISITE ' + round + '/' + AD_ROUNDS + '</div>'
+          // Fim-strip perforasyon — siyati vizyèl DOBERTOFLIX la
+          + '<div style="position:absolute;top:0;left:0;right:0;height:9px;background:repeating-linear-gradient(90deg,#1c1c1e 0 6px, transparent 6px 15px);z-index:1"></div>'
+          + '<div style="position:absolute;bottom:0;left:0;right:0;height:9px;background:repeating-linear-gradient(90deg,#1c1c1e 0 6px, transparent 6px 15px);z-index:1"></div>'
+          + '<div style="position:relative;z-index:1;padding:20px;text-align:center;max-width:420px">'
+          + '<div style="font-size:10px;letter-spacing:2.5px;font-weight:700;color:rgba(255,255,255,0.4);text-transform:uppercase;margin-bottom:14px"><span style="color:#e50914">●</span> ' + t('promo.eyebrow') + '</div>'
+          + '<div style="font-family:\'Bebas Neue\',sans-serif;font-size:clamp(40px,10vw,64px);line-height:0.95;letter-spacing:1px;color:white;margin-bottom:14px">DOBERTO<span style="color:#e50914">FLIX</span></div>'
+          + '<p style="font-size:15px;color:rgba(255,255,255,0.6);font-weight:500;line-height:1.5;margin-bottom:0">' + t('promo.tagline') + '</p>'
           + '</div>'
-          + '<div id="adCountdown" style="color:white;font-size:15px;font-weight:600">Kontinye nan ' + remaining + 's…</div>';
+          + '</div>';
         var timer = setInterval(function () {
           remaining--;
           var el = document.getElementById('adCountdown');
@@ -5418,7 +5428,7 @@
             // Pub la kanpe otomatikman — pase nan pwochen wonn (oswa jwe kontni a) san bezwen klike
             _adNextRound();
           } else {
-            el.textContent = 'Kontinye nan ' + remaining + 's…';
+            el.textContent = 'Ignorer ' + remaining + 's';
           }
         }, 1000);
       }
@@ -8841,6 +8851,9 @@
         'smarttv.modal.continue': 'Continuer la navigation',
         'genre.all': 'Tout', 'genre.adventure': 'Aventure', 'genre.comedy': 'Comédie',
         'genre.drama': 'Drame', 'genre.horror': 'Horreur', 'genre.scifi': 'Science-Fiction',
+        'promo.eyebrow': 'Cinéma Haïtien, Sans Limite',
+        'promo.tagline': 'Films, séries et documentaires — tout en un seul endroit.',
+        'promo.cta': 'Regarder Maintenant',
       },
       en: {
         'nav.home': 'Home', 'nav.films': 'Movies', 'nav.series': 'Series', 'nav.mylist': 'My List',
@@ -8979,6 +8992,9 @@
         'smarttv.modal.continue': 'Continue browsing',
         'genre.all': 'All', 'genre.adventure': 'Adventure', 'genre.comedy': 'Comedy',
         'genre.drama': 'Drama', 'genre.horror': 'Horror', 'genre.scifi': 'Sci-Fi',
+        'promo.eyebrow': 'Haitian Cinema, No Limits',
+        'promo.tagline': 'Movies, series and documentaries — all in one place.',
+        'promo.cta': 'Watch Now',
       }
     };
 
