@@ -5313,23 +5313,8 @@
     var AD_DURATION_SEC = 15; // konbyen segond chak "pub" dire
 
     function _checkFreeLimitGate(contentKey, _replayFn) {
-      try {
-        if (typeof isVIP === 'function' && isVIP()) return true;
-        var watched = JSON.parse(localStorage.getItem('dob_free_watched') || '[]');
-        var bonus   = parseInt(localStorage.getItem('dob_free_bonus') || '0', 10) || 0;
-        var key = String(contentKey);
-        if (watched.indexOf(key) !== -1) return true; // deja gade — rejwe gratis
-        if (watched.length >= (FREE_LIMIT + bonus)) {
-          _pendingAdUnlock = (typeof _replayFn === 'function') ? _replayFn : null;
-          openFreeLimitChoiceModal();
-          return false;
-        }
-        watched.push(key);
-        localStorage.setItem('dob_free_watched', JSON.stringify(watched));
-        return true;
-      } catch (e) {
-        return true; // an ka erè, pa bloke aksè a
-      }
+      // ── Tout pub ak limit "gade pub pou debloke" retire nèt — kontni jwe san restriksyon ──
+      return true;
     }
 
     // Modal chwa: Vin VIP OSWA gade pub pou debloke plis kontni gratis
