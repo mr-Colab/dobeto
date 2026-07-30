@@ -7963,8 +7963,9 @@ function _renderHaitiGrid(videos) {
       ? `openSeriesPage('${v.id}')`
       : mediaId
         ? `openPlayer('${mediaId}','${safeTitle}','${safePoster}','${v.year}','${v.rating}')`
-        : `alert('Kontèni sa a poko disponib. Retounen byento!')`;
+        : `toggleReservation('${v.id}','${safeTitle}')`;
     const isPlaceholder = !mediaId && !isSeries;
+    const isReserved = isPlaceholder && _isReserved(v.id);
     return `
       <div onclick="${onclick}" style="cursor:pointer;border-radius:12px;overflow:hidden;background:#111;border:1px solid rgba(255,255,255,0.06);transition:transform 0.2s,border-color 0.2s;position:relative;"
         onmouseover="this.style.transform='translateY(-3px)';this.style.borderColor='rgba(229,9,20,0.4)';"
@@ -7978,7 +7979,7 @@ function _renderHaitiGrid(videos) {
                </div>`
           }
           <span style="position:absolute;top:7px;left:7px;background:#e50914;color:white;font-size:8px;font-weight:800;padding:3px 7px;border-radius:4px;">AYITI 🇭🇹</span>
-          ${isPlaceholder ? '<span style="position:absolute;top:7px;right:7px;background:rgba(0,0,0,0.7);color:rgba(255,255,255,0.4);font-size:8px;font-weight:700;padding:3px 7px;border-radius:4px;">BYENTÒ</span>' : ''}
+          ${isPlaceholder ? `<span style="position:absolute;top:7px;right:7px;background:${isReserved ? '#e50914' : 'rgba(0,0,0,0.7)'};color:${isReserved ? 'white' : 'rgba(255,255,255,0.4)'};font-size:8px;font-weight:700;padding:3px 7px;border-radius:4px;">${isReserved ? '🔔 Rezève' : 'BYENTÒ'}</span>` : ''}
           <div style="position:absolute;inset:0;background:linear-gradient(to bottom,transparent 50%,rgba(0,0,0,0.7) 100%);"></div>
         </div>
         <div style="padding:10px 10px 12px;">
@@ -7992,6 +7993,65 @@ function _renderHaitiGrid(videos) {
       </div>`;
   }).join('');
 }
+
+// ═══ REZÈVASYON — "Fè rezèvasyon" pou kontni ki poko disponib ═══
+const RESERVATION_KEY = 'dob_reservations';
+
+function _getReservations() {
+  try { return JSON.parse(localStorage.getItem(RESERVATION_KEY) || '[]'); } catch (e) { return []; }
+}
+function _isReserved(id) { return _getReservations().indexOf(id) !== -1; }
+
+function toggleReservation(id, title) {
+  var list = _getReservations();
+  var idx = list.indexOf(id);
+  if (idx !== -1) {
+    list.splice(idx, 1);
+    localStorage.setItem(RESERVATION_KEY, JSON.stringify(list));
+    if (typeof showToast === 'function') showToast('❌ Rezèvasyon anile pou "' + title + '"');
+  } else {
+    list.push(id);
+    localStorage.setItem(RESERVATION_KEY, JSON.stringify(list));
+    if (typeof showToast === 'function') showToast('🔔 Ou fè yon rezèvasyon pou "' + title + '" — n ap avize w lè li disponib!');
+    // Mande pèmisyon notifikasyon navigatè si li poko akòde, pou nou ka avize menm si moun nan pa sou sit la
+    try {
+      if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission();
+      }
+    } catch (e) {}
+  }
+  // Rerann griy la pou badj "🔔 Rezève" a mete ajou
+  if (typeof _renderHaitiGrid === 'function') {
+    var filtered = _haitiCurrentFilter === 'all' ? HAITI_VIDEOS : HAITI_VIDEOS.filter(v => v.type === _haitiCurrentFilter);
+    _renderHaitiGrid(filtered);
+  }
+}
+
+// ── Verifye si yon kontni ki te rezève vin disponib (rele nan chaje paj la) ──
+function _checkReservationsAvailability() {
+  try {
+    var list = _getReservations();
+    if (!list.length) return;
+    var stillPending = [];
+    list.forEach(function (id) {
+      var item = HAITI_VIDEOS.find(function (v) { return v.id === id; });
+      var nowAvailable = item && ((item.archiveId && item.archiveId.trim()) || (item.driveId && item.driveId.trim()) || item.seasons);
+      if (item && nowAvailable) {
+        if (typeof showToast === 'function') showToast('🎬 "' + item.title + '" kounye a disponib! Al gade l.');
+        try {
+          if ('Notification' in window && Notification.permission === 'granted') {
+            new Notification('DOBERTOFLIX', { body: '"' + item.title + '" kounye a disponib!' });
+          }
+        } catch (e) {}
+      } else if (item) {
+        stillPending.push(id);
+      }
+    });
+    localStorage.setItem(RESERVATION_KEY, JSON.stringify(stillPending));
+  } catch (e) {}
+}
+document.addEventListener('DOMContentLoaded', _checkReservationsAvailability);
+
 </script>
 
 <script src="assets/js/livetv.js"></script>
