@@ -5427,22 +5427,39 @@
         if (!slot2) return;
         var vast = _parseVast(xml);
         if (!vast) return; // fallback: kite dekorasyon estatik la
-        slot2.innerHTML = '<video id="_hilltopAdVideo" playsinline autoplay muted style="max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;cursor:pointer"></video>';
+        slot2.innerHTML =
+          '<div style="position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center">'
+          + '<video id="_hilltopAdVideo" playsinline autoplay muted style="max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain"></video>'
+          + '<div id="_hilltopPlayOverlay" style="position:absolute;inset:0;display:none;align-items:center;justify-content:center;cursor:pointer">'
+          + '  <div style="width:88px;height:88px;border-radius:50%;background:linear-gradient(145deg,#e50914,#8f0009);display:flex;align-items:center;justify-content:center;box-shadow:0 18px 40px -10px rgba(229,9,20,0.6)">'
+          + '    <svg width="34" height="34" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>'
+          + '  </div>'
+          + '</div>'
+          + '</div>';
         var v = document.getElementById('_hilltopAdVideo');
+        var overlay = document.getElementById('_hilltopPlayOverlay');
         v.src = vast.mediaUrl;
-        v.onclick = function () { if (vast.clickThrough) window.open(vast.clickThrough, '_blank'); };
+        // Premye klik: si videyo a poko kòmanse (autoplay bloke) → jwe l. Si l ap jwe deja → louvri ClickThrough.
+        function _handleTap() {
+          if (v.paused) { v.play().catch(function () {}); }
+          else if (vast.clickThrough) { window.open(vast.clickThrough, '_blank'); }
+        }
+        v.onclick = _handleTap;
+        if (overlay) overlay.onclick = _handleTap;
         v.addEventListener('play', function once() {
+          if (overlay) overlay.style.display = 'none';
           v.removeEventListener('play', once);
           (vast.impressions || []).forEach(_fireBeacon);
           (vast.tracking.start || []).forEach(_fireBeacon);
         });
+        v.addEventListener('pause', function () { if (overlay && v.currentTime < (v.duration || Infinity)) overlay.style.display = 'flex'; });
         v.addEventListener('timeupdate', function () {
           if (v.duration && v.currentTime / v.duration >= 0.25 && !v._q1) { v._q1 = true; (vast.tracking.firstQuartile || []).forEach(_fireBeacon); }
           if (v.duration && v.currentTime / v.duration >= 0.5 && !v._q2) { v._q2 = true; (vast.tracking.midpoint || []).forEach(_fireBeacon); }
           if (v.duration && v.currentTime / v.duration >= 0.75 && !v._q3) { v._q3 = true; (vast.tracking.thirdQuartile || []).forEach(_fireBeacon); }
         });
         v.addEventListener('ended', function () { (vast.tracking.complete || []).forEach(_fireBeacon); });
-        v.play().catch(function () {}); // si autoplay bloke, videyo a ap tann yon klik
+        v.play().catch(function () { if (overlay) overlay.style.display = 'flex'; }); // si autoplay bloke, montre bouton play
       }).catch(function () { /* echèk rezo/CORS — kite kad estatik la */ });
     }
 
