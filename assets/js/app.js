@@ -5445,6 +5445,7 @@
     }
 
     function _openPlayerDirect(movieId, title, posterPath, year, rating) {
+      _safeCall(_clearUpNext); // netwaye rès yon ansyen sesyon "Pwochen..." si genyen
       // ── Garanti modal la louvri TOUJOU, kèlkeswa sa k pase apre ──
       const modal = document.getElementById('videoModal');
       if (!modal) return;
@@ -6134,6 +6135,10 @@
       if (pill) pill.remove();
     }
 
+    function _safeCall(fn) {
+      try { fn(); } catch (e) { console.error('Erè "Pwochen Episòd/Fim":', e); }
+    }
+
     function _getNextVsEpisode(season, episode) {
       if (!_vsSeasonsData) return null;
       var sIdx = -1;
@@ -6157,15 +6162,19 @@
 
     function _showUpNextCard(label, sublabel, onPlay) {
       if (document.getElementById('upNextCard')) return;
+      // Retire pil la — kat la ranplase l, pou yo pa chita sou menm kote a
+      var oldPill = document.getElementById('upNextPill');
+      if (oldPill) oldPill.remove();
+
       var card = document.createElement('div');
       card.id = 'upNextCard';
-      card.style.cssText = 'position:absolute;right:16px;bottom:70px;z-index:20;background:rgba(20,20,20,0.96);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:14px;width:230px;box-shadow:0 12px 32px rgba(0,0,0,0.6);font-family:\'DM Sans\',sans-serif;';
+      card.style.cssText = 'position:absolute;right:16px;bottom:90px;z-index:20;background:rgba(20,20,20,0.96);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:14px;width:230px;box-shadow:0 12px 32px rgba(0,0,0,0.6);font-family:\'DM Sans\',sans-serif;pointer-events:auto;';
       card.innerHTML =
         '<div style="color:rgba(255,255,255,0.5);font-size:11px;font-weight:700;letter-spacing:0.5px;margin-bottom:6px">' + label + '</div>'
         + '<div style="color:#fff;font-size:14px;font-weight:700;margin-bottom:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + sublabel + '</div>'
         + '<div style="display:flex;gap:8px">'
-        + '<button id="upNextPlayBtn" style="flex:1;background:#e50914;color:#fff;border:none;border-radius:6px;padding:9px 0;font-weight:700;font-size:12px;cursor:pointer">Jwe (<span id="upNextCountdown">10</span>s)</button>'
-        + '<button id="upNextCancelBtn" style="background:rgba(255,255,255,0.1);color:#fff;border:none;border-radius:6px;padding:9px 12px;font-weight:600;font-size:12px;cursor:pointer">✕</button>'
+        + '<button type="button" id="upNextPlayBtn" style="flex:1;background:#e50914;color:#fff;border:none;border-radius:6px;padding:9px 0;font-weight:700;font-size:12px;cursor:pointer">Jwe (<span id="upNextCountdown">10</span>s)</button>'
+        + '<button type="button" id="upNextCancelBtn" style="background:rgba(255,255,255,0.1);color:#fff;border:none;border-radius:6px;padding:9px 12px;font-weight:600;font-size:12px;cursor:pointer">✕</button>'
         + '</div>';
       var wrap = document.getElementById('videoModal') || document.getElementById('videoPlayerModal') || document.getElementById('playerOverlay');
       if (wrap) wrap.appendChild(card);
@@ -6177,36 +6186,37 @@
         if (!el) { clearInterval(cd); return; }
         if (left <= 0) {
           clearInterval(cd);
-          onPlay();
+          _clearUpNext();
+          _safeCall(onPlay);
         } else {
           el.textContent = left;
         }
       }, 1000);
 
       var playBtn = document.getElementById('upNextPlayBtn');
-      if (playBtn) playBtn.onclick = function () { clearInterval(cd); onPlay(); };
+      if (playBtn) playBtn.onclick = function (e) { if (e) { e.preventDefault(); e.stopPropagation(); } clearInterval(cd); _clearUpNext(); _safeCall(onPlay); };
       var cancelBtn = document.getElementById('upNextCancelBtn');
-      if (cancelBtn) cancelBtn.onclick = function () { clearInterval(cd); card.remove(); };
+      if (cancelBtn) cancelBtn.onclick = function (e) { if (e) { e.preventDefault(); e.stopPropagation(); } clearInterval(cd); card.remove(); };
     }
 
     // Motè jenerik: planifye pil + kat "pwochen" apre yon estimasyon tan
     function _scheduleUpNextGeneric(pillLabel, cardLabel, cardSublabel, estimatedSec, onPlay) {
-      clearTimeout(_upNextTimer);
-      var el = document.getElementById('upNextCard');
-      if (el) el.remove();
-      var oldPill = document.getElementById('upNextPill');
-      if (oldPill) oldPill.remove();
+      _clearUpNext();
 
       var pill = document.createElement('button');
+      pill.type = 'button';
       pill.id = 'upNextPill';
       pill.textContent = pillLabel;
-      pill.style.cssText = 'position:absolute;right:16px;top:64px;z-index:20;background:rgba(20,20,20,0.85);color:#fff;border:1px solid rgba(255,255,255,0.15);border-radius:20px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:\'DM Sans\',sans-serif;';
-      pill.onclick = function () { _clearUpNext(); onPlay(); };
+      // Kwen anba-dwat, byen lwen bawo tèt la (audio/CC/cast/fèmen), pou pa gen okenn chevochman
+      pill.style.cssText = 'position:absolute;right:16px;bottom:16px;z-index:20;background:rgba(20,20,20,0.85);color:#fff;border:1px solid rgba(255,255,255,0.15);border-radius:20px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:\'DM Sans\',sans-serif;pointer-events:auto;';
+      pill.onclick = function (e) { if (e) { e.preventDefault(); e.stopPropagation(); } _clearUpNext(); _safeCall(onPlay); };
       var wrap = document.getElementById('videoModal') || document.getElementById('videoPlayerModal') || document.getElementById('playerOverlay');
       if (wrap) wrap.appendChild(pill);
 
       _upNextTimer = setTimeout(function () {
-        _showUpNextCard(cardLabel, cardSublabel, function () { _clearUpNext(); onPlay(); });
+        _safeCall(function () {
+          _showUpNextCard(cardLabel, cardSublabel, onPlay);
+        });
       }, Math.max(5, estimatedSec - UP_NEXT_LEAD_SEC) * 1000);
     }
 
@@ -7889,6 +7899,7 @@
     }
 
     function playSeriesEp(mediaId, title, poster, year, rating, sourceType, seriesId, seasonNum, epNum) {
+      _safeCall(_clearUpNext); // netwaye rès yon ansyen sesyon "Pwochen..." si genyen
       const seriesModal = document.getElementById('seriesModal');
       if (seriesModal) seriesModal.style.display = 'none';
 
@@ -7929,7 +7940,7 @@
 
       // Planifye "Pwochen Episòd" pou seri sa a (si nou gen kontèks seriesId/season/epNum)
       if (seriesId != null && seasonNum != null && epNum != null) {
-        _scheduleUpNextLocalEpisode(seriesId, seasonNum, epNum);
+        _safeCall(function () { _scheduleUpNextLocalEpisode(seriesId, seasonNum, epNum); });
       }
     }
 
