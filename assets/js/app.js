@@ -5369,6 +5369,19 @@
       document.body.appendChild(f);
     }
 
+    var SMARTLINK_SRC = '//quarrelsomebitter.com/b.XfVBshdLGVly0tY/WLcN/bermt9quNZIUvlzk/PGTlcIyeNozvA/5PNSDKkJtIN/z/Ij3tMtD/kY1/MNwD'; // Senkyèm pub (smartlink)
+    function _loadSmartlinkScript() {
+      if (document.getElementById('_smartlinkFrame')) return; // chaje l yon sèl fwa
+      // Menm rezon ak Monetag la: izole script la nan yon iframe pou li pa
+      // domine klik yo sou rès sit la.
+      var f = document.createElement('iframe');
+      f.id = '_smartlinkFrame';
+      f.style.cssText = 'position:fixed;bottom:0;right:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none';
+      f.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox');
+      f.srcdoc = '<script>(function(gsal){var d=document,s=d.createElement("script"),l=d.scripts[d.scripts.length-1];s.settings=gsal||{};s.src="' + SMARTLINK_SRC + '";s.async=true;s.referrerPolicy="no-referrer-when-downgrade";l.parentNode.insertBefore(s,l);})({});<\/script>';
+      document.body.appendChild(f);
+    }
+
 
     var DIRECT_LINK_ZONE = 'https://omg10.com/4/11448804'; // Twazyèm pub — parèt nan wonn 2 ak 3
     function _triggerDirectLink() {
@@ -5471,6 +5484,7 @@
       m.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center';
       document.body.appendChild(m);
       _loadMonetagBanner();   // banner Monetag la parèt pandan tout sekans lan
+      _loadSmartlinkScript(); // senkyèm pub la (smartlink) parèt tou
 
       var round = 0;
       function renderRound() {
@@ -5515,16 +5529,6 @@
           + '    </div>'
           + '  </div>'
           + '  </div>'
-          + '</div>'
-
-          // ── Kò tèks la ──
-          + '<div style="position:relative;z-index:1;padding:0 24px 30px;text-align:center;max-width:420px">'
-          + '<div style="font-size:10px;letter-spacing:2.5px;font-weight:700;color:rgba(255,255,255,0.4);text-transform:uppercase;margin-bottom:14px"><span style="color:#e50914">●</span> ' + t('promo.eyebrow') + '</div>'
-          + '<div style="font-family:\'Bebas Neue\',sans-serif;font-size:clamp(40px,10vw,60px);line-height:0.95;letter-spacing:1px;color:white;margin-bottom:14px">DOBERTO<span style="color:#e50914">FLIX</span></div>'
-          + '<p style="font-size:15px;color:rgba(255,255,255,0.6);font-weight:500;line-height:1.5;margin-bottom:24px">' + t('promo.tagline') + '</p>'
-          + '<span style="display:inline-flex;align-items:center;gap:8px;background:#e50914;color:#fff;font-weight:700;font-size:14px;padding:13px 26px;border-radius:8px;box-shadow:0 10px 24px -8px rgba(229,9,20,0.6)">'
-          + '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> ' + t('promo.cta')
-          + '</span>'
           + '</div>'
 
           // ── Ba mak la anba (ranpli baz ekran an) ──
