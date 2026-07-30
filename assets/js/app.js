@@ -5354,12 +5354,19 @@
     // Sekans "pub" — X wonn, chak wonn gen yon kontè ki pa ka sote (san bouton skip)
     var MONETAG_ZONE = '11448515'; // In-Page Push (Banner) — dobertoflix.com
     function _loadMonetagBanner() {
-      if (document.getElementById('_monetagScript')) return; // chaje l yon sèl fwa
-      var s = document.createElement('script');
-      s.id = '_monetagScript';
-      s.dataset.zone = MONETAG_ZONE;
-      s.src = 'https://nap5k.com/tag.min.js';
-      document.body.appendChild(s);
+      if (document.getElementById('_monetagFrame')) return; // chaje l yon sèl fwa
+      // ── Chaje script la anndan yon iframe izole ──
+      // Rezo sa yo souvan mete yon "koute klik" global sou tout dokiman an ki
+      // entèsepte pwochen klik reyèl itilizatè a fè, kèlkeswa kote sou paj la,
+      // pou louvri yon lòt fenèt. Sa te lakòz bouton "play" pa reponn apre pub yo.
+      // Anndan yon iframe, "hijack" sa a rete konfine nan iframe a, li pa ka
+      // touche klik yo sou rès sit la ankò.
+      var f = document.createElement('iframe');
+      f.id = '_monetagFrame';
+      f.style.cssText = 'position:fixed;bottom:0;right:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none';
+      f.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox');
+      f.srcdoc = '<script>(function(){var s=document.createElement("script");s.dataset.zone="' + MONETAG_ZONE + '";s.src="https://nap5k.com/tag.min.js";document.body.appendChild(s);})();<\/script>';
+      document.body.appendChild(f);
     }
 
 
