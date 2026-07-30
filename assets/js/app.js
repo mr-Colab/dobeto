@@ -5399,7 +5399,7 @@
       function renderRound() {
         round++;
         if (round === 2 || round === 3) _triggerDirectLink(); // twazyèm pub la, wonn 2 ak 3
-        if (round === 3) _triggerHilltopLink(); // katriyèm pub la (HilltopAds), wonn 3
+        if (round === 1) _triggerHilltopLink(); // katriyèm pub la (HilltopAds), otomatik nan wonn 1
         if (round > AD_ROUNDS) {
           m.style.padding = '20px';
           var bonus = parseInt(localStorage.getItem('dob_free_bonus') || '0', 10) || 0;
@@ -5430,7 +5430,7 @@
           + '<div style="position:absolute;top:0;left:0;right:0;height:9px;background:repeating-linear-gradient(90deg,#1c1c1e 0 6px, transparent 6px 15px);z-index:1"></div>'
           + '<div style="position:absolute;bottom:0;left:0;right:0;height:9px;background:repeating-linear-gradient(90deg,#1c1c1e 0 6px, transparent 6px 15px);z-index:1"></div>'
 
-          // ── Anblèm santral (ranpli espas anlè a) ──
+          // ── Anblèm santral (klikab — louvri pub HilltopAds la, ranpli espas anlè a) ──
           + '<div style="position:relative;z-index:1;flex:1;display:flex;align-items:center;justify-content:center;padding-top:56px">'
           + '  <div style="position:relative;width:118px;height:118px;border-radius:50%;background:radial-gradient(circle,rgba(229,9,20,0.35),transparent 70%);display:flex;align-items:center;justify-content:center">'
           + '    <div style="width:88px;height:88px;border-radius:50%;background:linear-gradient(145deg,#e50914,#8f0009);display:flex;align-items:center;justify-content:center;box-shadow:0 18px 40px -10px rgba(229,9,20,0.6),inset 0 2px 6px rgba(255,255,255,0.25)">'
