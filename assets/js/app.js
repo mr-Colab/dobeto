@@ -6454,7 +6454,107 @@
       if (jwEl) jwEl.href = 'https://www.justwatch.com/fr/recherche?q=' + encTitle;
       if (ytEl) ytEl.href = 'https://www.youtube.com/results?search_query=' + encTitle + '+bande+annonce';
 
+      _dobResetNotifyUI(movieId, title, posterPath);
+
       noScreen.style.display = 'flex';
+    }
+
+    // ── Rezève / "Notifie-moi" pou tit ki poko disponib ──
+    var _notifyItem = null;
+    function _dobNotifyKey(id) { return 'dob_notify_' + id; }
+
+    function _dobResetNotifyUI(movieId, title, posterPath) {
+      _notifyItem = { id: movieId, title: title, poster: posterPath };
+      var btn     = document.getElementById('notifyBtn');
+      var btnIcon = document.getElementById('notifyBtnIcon');
+      var btnText = document.getElementById('notifyBtnText');
+      var form    = document.getElementById('notifyForm');
+      var msg     = document.getElementById('notifyMsg');
+      if (!btn) return;
+
+      var isEn = (typeof currentLang !== 'undefined' && currentLang === 'en');
+      if (form) form.style.display = 'none';
+      if (msg)  msg.style.display  = 'none';
+      btn.disabled = false;
+      btn.style.opacity = '1';
+      btn.style.cursor = 'pointer';
+
+      if (localStorage.getItem(_dobNotifyKey(movieId))) {
+        if (btnIcon) btnIcon.textContent = '✓';
+        if (btnText) btnText.textContent = isEn ? "We'll notify you when it's available" : 'Vous serez notifié(e) dès sa disponibilité';
+        btn.disabled = true;
+        btn.style.opacity = '0.6';
+        btn.style.cursor = 'default';
+      } else {
+        if (btnIcon) btnIcon.textContent = '🔔';
+        if (btnText) btnText.textContent = isEn ? 'Notify me when available' : 'Notifie-moi quand ce titre sera disponible';
+      }
+    }
+
+    function dobNotifyMeClick() {
+      if (!_notifyItem) return;
+      var user = JSON.parse(localStorage.getItem('currentUser') || '{}');
+      if (user && user.email) {
+        dobSubmitNotifyRequest(user.email);
+      } else {
+        var form = document.getElementById('notifyForm');
+        if (form) {
+          form.style.display = 'flex';
+          var inp = document.getElementById('notifyEmailInput');
+          if (inp) inp.focus();
+        }
+      }
+    }
+
+    async function dobSubmitNotifyRequest(emailArg) {
+      if (!_notifyItem) return;
+      var isEn  = (typeof currentLang !== 'undefined' && currentLang === 'en');
+      var input = document.getElementById('notifyEmailInput');
+      var email = (emailArg || (input ? input.value : '')).trim().toLowerCase();
+      var msg   = document.getElementById('notifyMsg');
+      var submitBtn = document.getElementById('notifySubmitBtn');
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        if (msg) { msg.style.display = 'block'; msg.style.color = '#ff4757'; msg.textContent = isEn ? 'Invalid email address' : 'Adresse email invalide'; }
+        return;
+      }
+
+      if (submitBtn) submitBtn.disabled = true;
+
+      try {
+        if (typeof SUPABASE_URL === 'undefined' || typeof SUPABASE_KEY === 'undefined') throw new Error('no-supabase');
+        await fetch(SUPABASE_URL + '/rest/v1/title_requests', {
+          method: 'POST',
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': 'Bearer ' + SUPABASE_KEY,
+            'Content-Type': 'application/json',
+            'Prefer': 'resolution=ignore-duplicates,return=minimal'
+          },
+          body: JSON.stringify({
+            tmdb_id: String(_notifyItem.id || ''),
+            title:   _notifyItem.title || '',
+            poster:  _notifyItem.poster || '',
+            email:   email,
+            lang:    (typeof currentLang !== 'undefined' ? currentLang : 'fr')
+          })
+        });
+
+        localStorage.setItem(_dobNotifyKey(_notifyItem.id), '1');
+        _dobResetNotifyUI(_notifyItem.id, _notifyItem.title, _notifyItem.poster);
+        var form = document.getElementById('notifyForm'); if (form) form.style.display = 'none';
+        if (msg) {
+          msg.style.display = 'block'; msg.style.color = '#2ecc71';
+          msg.textContent = isEn
+            ? "✓ Request saved! We'll email you as soon as this title is available."
+            : '✓ Demande enregistrée ! Vous recevrez un email dès que ce titre sera disponible.';
+        }
+        if (typeof showToast === 'function') showToast('🔔 ' + (isEn ? 'You will be notified' : 'Vous serez notifié(e)'));
+      } catch (e) {
+        if (msg) { msg.style.display = 'block'; msg.style.color = '#ff4757'; msg.textContent = isEn ? 'Something went wrong, try again.' : 'Une erreur est survenue, réessayez.'; }
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
     }
 
     function playEmbed(embedUrl, title, isYoutube) {
