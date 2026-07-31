@@ -103,6 +103,7 @@ export default async function handler(req, res) {
       return res.status(502).json({ error: 'OneSignal request failed', details: oneSignalData });
     }
 
+    console.log('OneSignal success:', JSON.stringify(oneSignalData));
     return res.status(200).json({ sent: true, oneSignalId: oneSignalData.id, recipients: oneSignalData.recipients });
   } catch (err) {
     console.error('notify-new-title error:', err);
