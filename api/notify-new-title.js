@@ -65,11 +65,8 @@ export default async function handler(req, res) {
     const title = item.title || item.name || 'Yon nouvo tit';
     const isSeries = (item.type === 'series' || item.media_type === 'tv');
     const kalite = isSeries ? 'Seri' : 'Fim';
-    const posterUrl = item.poster_path
-      ? (String(item.poster_path).startsWith('http')
-          ? item.poster_path
-          : `https://image.tmdb.org/t/p/w500${item.poster_path}`)
-      : undefined;
+    const posterUrl = item.poster || undefined;
+    const deepLink = `${SITE_URL}/?movie=${encodeURIComponent(item.id || '')}&type=${isSeries ? 'series' : 'movie'}`;
 
     const notifBody = {
       app_id: ONESIGNAL_APP_ID,
@@ -79,11 +76,11 @@ export default async function handler(req, res) {
         en: `New ${kalite}: ${title} is now available!`,
         fr: `Nouvo ${kalite} disponib: ${title} 🎬`,
       },
-      url: `${SITE_URL}/?play=${encodeURIComponent(item.id || '')}`,
+      url: deepLink,
       big_picture: posterUrl,
       chrome_web_image: posterUrl,
       web_buttons: [
-        { id: 'watch', text: 'Gade kounye a', url: `${SITE_URL}/?play=${encodeURIComponent(item.id || '')}` },
+        { id: 'watch', text: 'Gade kounye a', url: deepLink },
       ],
     };
 
