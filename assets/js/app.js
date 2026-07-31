@@ -230,6 +230,129 @@
     // ─── VIDEYO LOKAL — Rende HTML dirèkteman ───
     var _activeGenreFilter = null; // null = tout
 
+    // Kat rejenerab pou yon videyo lokal (menm estil ak renderLocalVideos,
+    // men reyitilizab pou lòt seksyon: Pi Gade, Rekòmande pou ou)
+    function createLocalCard(v, badgeHtml) {
+      const isSeries = v.type === 'tv' && v.seasons;
+      const onclick = isSeries
+        ? `openSeriesPage('${v.id}')`
+        : `openPlayer('${v.archiveId||v.driveId||v.id}','${(v.title||'').replace(/'/g,"\\'")}','${v.poster||''}','${v.year||''}','${v.rating||''}')`;
+      return `
+      <div class="movie-card" onclick="${onclick}">
+        <div class="card-thumb" style="background:linear-gradient(135deg,#1a0008,#3d0010);position:relative;overflow:hidden">
+          ${v.poster
+            ? `<img src="${v.poster}" style="width:100%;height:270px;object-fit:cover" alt="${v.title}">`
+            : `<div style="width:100%;height:270px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px">
+                 ${iconFallback(52)}
+                 <span style="font-size:11px;color:rgba(255,255,255,0.4);text-align:center;padding:0 12px">${v.title}</span>
+               </div>`}
+          <span class="card-hd" style="background:#e50914;color:white;border:none;font-size:9px">EXCLUSIF</span>
+          ${isSeries ? '<span class="card-genre-tag" style="background:#1a1aff">SÉRIE</span>' : `<span class="card-genre-tag">${v.genre||''}</span>`}
+          ${badgeHtml || ''}
+          <div class="card-overlay"><div class="play-circle">${isSeries ? '▶ EP' : '▶'}</div></div>
+        </div>
+        <div class="card-info">
+          <h4 title="${v.title}">${v.title}</h4>
+          <div class="card-meta">
+            <span class="rating"> ${v.rating||''}</span>
+            <span class="dot">•</span>
+            <span>${v.year||''}</span>
+            <span class="dot">•</span>
+            <span style="color:#e50914;font-size:10px;font-weight:700">${isSeries ? `${v.seasons.length > 1 ? v.seasons.length + ' S · ' : ''}${v.seasons.reduce((a,s)=>a+s.episodes.length,0)} EP` : '▶ DISPO'}</span>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    // Fòma nimewo vi (1200 → 1.2K, 15000 → 15K)
+    function formatViewCount(n) {
+      if (n >= 1000000) return (n/1000000).toFixed(1).replace('.0','') + 'M';
+      if (n >= 1000) return (n/1000).toFixed(1).replace('.0','') + 'K';
+      return String(n);
+    }
+
+    // ═══ PI GADE — vues reyèl (soti nan konbyen moun distenk ki fin gade chak tit) ═══
+    async function loadTrendingLocal() {
+      const section = document.getElementById('trendingLocalSection');
+      const row     = document.getElementById('trendingLocalRow');
+      if (!section || !row) return;
+      try {
+        const res = await fetch(
+          `${SUPABASE_URL}/rest/v1/trending_titles?select=id,data,view_count&order=view_count.desc&limit=18`,
+          { headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY } }
+        );
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const rows = await res.json();
+        const withViews = rows.filter(r => r.data && r.view_count > 0);
+        if (!withViews.length) { section.style.display = 'none'; return; }
+
+        row.innerHTML = withViews.map(r => {
+          const badge = `<span style="position:absolute;bottom:8px;left:8px;background:rgba(0,0,0,0.75);backdrop-filter:blur(4px);color:#f5c518;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;display:flex;align-items:center;gap:4px;">👁 ${formatViewCount(r.view_count)}</span>`;
+          return createLocalCard(r.data, badge);
+        }).join('');
+        section.style.display = 'block';
+      } catch (e) {
+        console.warn('loadTrendingLocal error:', e);
+        section.style.display = 'none';
+      }
+    }
+
+    // ═══ REKÒMANDE POU OU — sèlman soti nan katalòg pwòp DOBERTO-FLIX ═══
+    // Algorithm: gade istwa gade (localStorage dob_history), jwenn genre yo
+    // pi frekan pami tit ki reyèlman nan katalòg la, epi rekòmande lòt tit
+    // ki pataje pi plis genre yo, klase pa (kantite genre matche) → rating.
+    function computeCatalogRecommendations() {
+      const hist = JSON.parse(localStorage.getItem('dob_history') || '[]');
+      if (!hist.length || !LOCAL_VIDEOS.length) return { recs: [], refTitle: '', topGenre: '' };
+
+      const catalogById = new Map(LOCAL_VIDEOS.map(v => [String(v.id), v]));
+      const watchedIds   = new Set();
+      const genreCounts  = {};
+      let refTitle = '';
+
+      hist.forEach((h, i) => {
+        const cv = catalogById.get(String(h.id));
+        if (!cv) return; // te gade sou TMDB, pa nan katalòg pwòp nou an — inyore pou algorithm sa a
+        watchedIds.add(String(h.id));
+        if (i === 0 || !refTitle) refTitle = cv.title || refTitle;
+        (cv.genre || '').split(',').map(g => g.trim()).filter(Boolean).forEach(g => {
+          genreCounts[g] = (genreCounts[g] || 0) + 1;
+        });
+      });
+
+      const topGenres = Object.entries(genreCounts).sort((a,b) => b[1]-a[1]).map(e => e[0]);
+      if (!topGenres.length) return { recs: [], refTitle: '', topGenre: '' };
+
+      // Score chak tit ki poko gade a: +1 pou chak genre pataje ak preferans lan
+      const scored = LOCAL_VIDEOS
+        .filter(v => !watchedIds.has(String(v.id)))
+        .map(v => {
+          const vGenres = (v.genre || '').split(',').map(g => g.trim()).filter(Boolean);
+          const score   = vGenres.reduce((s,g) => s + (topGenres.includes(g) ? 1 : 0), 0);
+          return { v, score, rating: parseFloat(v.rating) || 0 };
+        })
+        .filter(x => x.score > 0)
+        .sort((a,b) => (b.score - a.score) || (b.rating - a.rating));
+
+      return { recs: scored.slice(0, 18).map(x => x.v), refTitle, topGenre: topGenres[0] };
+    }
+
+    function loadCatalogRecommendations() {
+      const section  = document.getElementById('catalogRecoSection');
+      const row      = document.getElementById('catalogRecoRow');
+      const subtitle = document.getElementById('catalogRecoSubtitle');
+      if (!section || !row) return;
+
+      const { recs, refTitle, topGenre } = computeCatalogRecommendations();
+      if (!recs.length) { section.style.display = 'none'; return; }
+
+      if (subtitle) {
+        subtitle.textContent = refTitle ? `· paske ou te gade "${refTitle.slice(0,26)}"` : (topGenre ? `· baze sou ${topGenre}` : '');
+      }
+      row.innerHTML = recs.map(v => createLocalCard(v)).join('');
+      section.style.display = 'block';
+    }
+
     function renderLocalVideos() {
       const localEl = document.getElementById('localVideos');
       if (!localEl || LOCAL_VIDEOS.length === 0) return;
@@ -7169,6 +7292,8 @@
         const staticOnly = STATIC_LOCAL_VIDEOS.filter(v => !remoteIds.has(v.id));
         LOCAL_VIDEOS = [...remote, ...staticOnly];
         renderLocalVideos();
+        loadTrendingLocal();
+        loadCatalogRecommendations();
       } catch(e) { console.warn('syncLocalVideosFromSupabase error:', e); }
     }
 
@@ -8597,6 +8722,7 @@
       setTimeout(function() {
         const s = document.getElementById('forYouSection');
         if (s && s.style.display !== 'none') loadForYouSection();
+        loadCatalogRecommendations();
       }, 1500);
 
       // 2) Sove nan Supabase (azyonn, pa bloke UI)
