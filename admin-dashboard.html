@@ -287,6 +287,26 @@
 </head>
 <body>
 
+<!-- ═══ AUTH GATE — bloke tout aksè jiskaske yon admin otorize konekte ═══ -->
+<div id="authGate" style="position:fixed;inset:0;z-index:99999;background:#080808;display:flex;align-items:center;justify-content:center;padding:20px;">
+  <div style="width:100%;max-width:360px;background:#111111;border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:32px 28px;">
+    <div style="text-align:center;margin-bottom:24px;">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:26px;color:#e50914;letter-spacing:1px;">DOBERTO-FLIX</div>
+      <div style="font-size:11px;color:#666;text-transform:uppercase;letter-spacing:1px;margin-top:2px;">Aksè Admin — Rezève</div>
+    </div>
+    <div class="field">
+      <label>Imel</label>
+      <input type="email" id="authEmail" placeholder="ou@imel.com" autocomplete="username">
+    </div>
+    <div class="field">
+      <label>Modpas</label>
+      <input type="password" id="authPassword" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <div id="authError" style="display:none;font-size:12px;color:#ff6b6b;background:rgba(229,9,20,0.1);border:1px solid rgba(229,9,20,0.3);border-radius:8px;padding:10px 12px;margin-bottom:14px;"></div>
+    <button class="btn btn-primary" style="width:100%;" id="authLoginBtn" onclick="attemptAdminLogin()">🔒 Konekte</button>
+  </div>
+</div>
+
 <!-- SIDEBAR -->
 <div id="sidebarBackdrop" onclick="toggleSidebar()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:99;"></div>
 <aside class="sidebar" id="sidebar">
@@ -313,6 +333,10 @@
     <div class="nav-section">Paramèt</div>
     <div class="nav-item" onclick="switchPanel('settings')">
       <span class="icon">⚙️</span> Paramètres
+    </div>
+    <div class="nav-section">Kont</div>
+    <div class="nav-item" onclick="logoutAdmin()" style="color:#ff6b6b;">
+      <span class="icon">🚪</span> Dekonekte
     </div>
   </nav>
 </aside>
@@ -633,14 +657,126 @@
 const SUPABASE_URL = 'https://sviymzflfhyvqlyxkabq.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN2aXltemZsZmh5dnFseXhrYWJxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1MjU5OTMsImV4cCI6MjA5NTEwMTk5M30.ih16oYJcIUxz6kSFBAoOaTc4tc5f-XItIBQoQA5_ixU';
 
+// ── ADMIN AUTH GATE ──────────────────────────────────────────────
+// Sèl imel ki gen dwa antre nan dashboard sa a.
+const ADMIN_EMAILS = ['dobertoflix@gmail.com', 'jeandoberto58@gmail.com', 'jeandoberto55@gmail.com'];
+
+function getAdminToken() {
+  return sessionStorage.getItem('df_admin_token') || null;
+}
+
+function adminAuthHeader() {
+  // Itilize token admin ki konekte a; si pa gen youn, itilize anon key (ekri ap echwe si RLS aktive kòrèkteman)
+  return 'Bearer ' + (getAdminToken() || SUPABASE_KEY);
+}
+
+function showAuthGate(msg) {
+  document.getElementById('authGate').style.display = 'flex';
+  const err = document.getElementById('authError');
+  if (msg) {
+    err.textContent = msg;
+    err.style.display = 'block';
+  } else {
+    err.style.display = 'none';
+  }
+}
+
+function hideAuthGate() {
+  document.getElementById('authGate').style.display = 'none';
+}
+
+async function attemptAdminLogin() {
+  const email = document.getElementById('authEmail').value.trim().toLowerCase();
+  const password = document.getElementById('authPassword').value;
+  const btn = document.getElementById('authLoginBtn');
+  const err = document.getElementById('authError');
+  err.style.display = 'none';
+
+  if (!email || !password) {
+    showAuthGate('Tanpri antre imel ak modpas.');
+    return;
+  }
+  if (!ADMIN_EMAILS.includes(email)) {
+    showAuthGate('❌ Aksè refize — imel sa a pa gen dwa admin.');
+    return;
+  }
+
+  btn.disabled = true; btn.textContent = '⏳ Verifikasyon...';
+  try {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+      method: 'POST',
+      headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+    if (!res.ok || data.error || !data.access_token) {
+      throw new Error(data.error_description || data.msg || 'Imel oswa modpas pa kòrèk.');
+    }
+    // Doub-verifye imel la (pa janm fè konfyans sèlman a sa moun antre nan chan an)
+    const returnedEmail = (data.user && data.user.email || '').toLowerCase();
+    if (!ADMIN_EMAILS.includes(returnedEmail)) {
+      throw new Error('Aksè refize — kont sa a pa gen dwa admin.');
+    }
+    sessionStorage.setItem('df_admin_token', data.access_token);
+    sessionStorage.setItem('df_admin_email', returnedEmail);
+    hideAuthGate();
+    startAdminApp();
+  } catch (e) {
+    showAuthGate('❌ ' + e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = '🔒 Konekte';
+  }
+}
+
+function logoutAdmin() {
+  sessionStorage.removeItem('df_admin_token');
+  sessionStorage.removeItem('df_admin_email');
+  location.reload();
+}
+
+async function checkExistingAdminSession() {
+  const token = getAdminToken();
+  const email = (sessionStorage.getItem('df_admin_email') || '').toLowerCase();
+  if (!token || !ADMIN_EMAILS.includes(email)) {
+    showAuthGate();
+    return;
+  }
+  try {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+      headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + token }
+    });
+    if (!res.ok) throw new Error('sesyon ekspire');
+    const user = await res.json();
+    if (!ADMIN_EMAILS.includes((user.email || '').toLowerCase())) throw new Error('pa otorize');
+    hideAuthGate();
+    startAdminApp();
+  } catch (e) {
+    sessionStorage.removeItem('df_admin_token');
+    sessionStorage.removeItem('df_admin_email');
+    showAuthGate();
+  }
+}
+
+document.getElementById('authPassword').addEventListener('keydown', e => {
+  if (e.key === 'Enter') attemptAdminLogin();
+});
+
+let _adminAppStarted = false;
+function startAdminApp() {
+  if (_adminAppStarted) return;
+  _adminAppStarted = true;
+  initCatalog();
+}
+// ── FEN ADMIN AUTH GATE ─────────────────────────────────────────
+
 // ── STATE ──
 let catalog = [];
 let settings = JSON.parse(localStorage.getItem('df_settings') || '{"supabase":"https://sviymzflfhyvqlyxkabq.supabase.co","site":"https://doberto-flix.vercel.app"}');
 let editingId = null;
 let epCounter = 0;
 
-// Init — chaje katalòg la sou Supabase (pa localStorage) pou li menm jan sou tout aparèy
-initCatalog();
+// Init — chaje katalòg la sou Supabase SÈLMAN apre yon admin otorize konekte
+checkExistingAdminSession();
 document.getElementById('cfg-supabase').value = settings.supabase;
 document.getElementById('cfg-site').value = settings.site;
 
@@ -931,7 +1067,7 @@ async function saveFilm() {
       method: 'POST',
       headers: {
         apikey: SUPABASE_KEY,
-        Authorization: 'Bearer ' + SUPABASE_KEY,
+        Authorization: adminAuthHeader(),
         'Content-Type': 'application/json',
         Prefer: 'resolution=merge-duplicates,return=minimal'
       },
@@ -968,7 +1104,7 @@ async function togglePublish(id) {
       method: 'PATCH',
       headers: {
         apikey: SUPABASE_KEY,
-        Authorization: 'Bearer ' + SUPABASE_KEY,
+        Authorization: adminAuthHeader(),
         'Content-Type': 'application/json',
         Prefer: 'return=minimal'
       },
@@ -991,7 +1127,7 @@ async function deleteFilm(id) {
   try {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/catalog?id=eq.${encodeURIComponent(id)}`, {
       method: 'DELETE',
-      headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
+      headers: { apikey: SUPABASE_KEY, Authorization: adminAuthHeader() }
     });
     if (!res.ok) throw new Error(await res.text() || ('HTTP ' + res.status));
     catalog = catalog.filter(x => x.id !== id);
@@ -1135,7 +1271,7 @@ async function generateVipCodes() {
       method: 'POST',
       headers: {
         'apikey': VIP_SUPABASE_KEY,
-        'Authorization': 'Bearer ' + VIP_SUPABASE_KEY,
+        'Authorization': adminAuthHeader(),
         'Content-Type': 'application/json',
         'Prefer': 'return=representation'
       },
@@ -1182,7 +1318,7 @@ async function loadVipCodesList() {
   try {
     const res = await fetch(
       `${VIP_SUPABASE_URL}/rest/v1/vip_codes?select=*&order=id.desc&limit=200`,
-      { headers: { 'apikey': VIP_SUPABASE_KEY, 'Authorization': 'Bearer ' + VIP_SUPABASE_KEY } }
+      { headers: { 'apikey': VIP_SUPABASE_KEY, 'Authorization': adminAuthHeader() } }
     );
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const rows = await res.json();
@@ -1224,7 +1360,7 @@ async function clearData() {
   try {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/catalog?id=not.is.null`, {
       method: 'DELETE',
-      headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
+      headers: { apikey: SUPABASE_KEY, Authorization: adminAuthHeader() }
     });
     if (!res.ok) throw new Error(await res.text() || ('HTTP ' + res.status));
     catalog = [];
