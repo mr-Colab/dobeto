@@ -73,7 +73,7 @@ export default async function handler(req, res) {
 
     const notifBody = {
       app_id: ONESIGNAL_APP_ID,
-      included_segments: ['Subscribed Users'],
+      included_segments: ['Total Subscriptions'],
       headings: { en: 'DOBERTO-FLIX', fr: 'DOBERTO-FLIX' },
       contents: {
         en: `New ${kalite}: ${title} is now available!`,
