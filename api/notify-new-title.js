@@ -24,7 +24,7 @@
 const ONESIGNAL_APP_ID = '189b796b-a832-4682-bf5c-e500afc2db1d';
 const SITE_URL = 'https://dobertoflix.com'; // ← chanje pou domèn reyèl ou a
 
-module.exports = async function handler(req, res) {
+export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
