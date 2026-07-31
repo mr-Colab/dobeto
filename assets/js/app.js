@@ -3408,6 +3408,9 @@
             const merged = rows.map(d => ({
               id: d.movie_id, type: d.movie_type, title: d.movie_title,
               posterPath: d.poster_path, watchedAt: new Date(d.watched_at).getTime(),
+              watchPercent: d.watch_percent || 0,
+              watchSeconds: d.watch_seconds || undefined,
+              durationSeconds: d.duration_seconds || undefined,
             }));
             localStorage.setItem('dob_history', JSON.stringify(merged));
             if (lbl) lbl.textContent = `${merged.length} films — synchronisé ✓`;
@@ -5331,8 +5334,12 @@
     ]; // Fèmen LOCAL_VIDEOS
     const STATIC_LOCAL_VIDEOS = LOCAL_VIDEOS.slice(); // Kopi orijinal (demo) pou n ka mele l ak Supabase pi ba
 
-    function getArchiveEmbedUrl(archiveId) {
-      return `https://archive.org/embed/${archiveId}`;
+    function getArchiveEmbedUrl(archiveId, resumeSec) {
+      var url = `https://archive.org/embed/${archiveId}`;
+      // Archive.org sipòte yon paramèt "start" (an segond) — best-effort,
+      // pa gen postMessage pou konfime li mache sou tout videyo.
+      if (resumeSec && resumeSec > 0) url += `?start=${Math.floor(resumeSec)}`;
+      return url;
     }
 
     // ── GOOGLE DRIVE PLAYER ──
@@ -5341,8 +5348,11 @@
     }
 
     // ── YOUTUBE PLAYER (kontni gratis/legal ki gen lisans sou YouTube) ──
+    // enablejsapi=1 + origin pèmèt nou pale ak iframe a ak postMessage
+    // (seekTo pou rekòmanse + koute pozisyon lekti a pou nou sove l).
     function getYoutubeEmbedUrl(youtubeId) {
-      return `https://www.youtube.com/embed/${youtubeId}?autoplay=1&rel=0&modestbranding=1`;
+      var origin = encodeURIComponent(location.origin);
+      return `https://www.youtube.com/embed/${youtubeId}?autoplay=1&rel=0&modestbranding=1&enablejsapi=1&origin=${origin}`;
     }
     function playYoutube(youtubeId, title) {
       // Nòt: nou pa ka detekte "embedding dezaktive" ak fetch() kliyan-sid
@@ -5819,7 +5829,9 @@
         } else if (local.sourceType === 'vimeo' && local.vimeoId) {
           playVimeo(local.vimeoId, local.title, movieId, posterPath);
         } else if (local.sourceType === 'archive' && local.archiveId) {
-          playEmbed(getArchiveEmbedUrl(local.archiveId), local.title);
+          let _archResumeSec = 0;
+          try { _archResumeSec = await getResumeSeconds(movieId); } catch(e) {}
+          playEmbed(getArchiveEmbedUrl(local.archiveId, _archResumeSec), local.title);
         } else if (local.sourceType === 'youtube' && local.youtubeId) {
           playYoutube(local.youtubeId, local.title);
         } else if (local.sourceType === 'webtorrent' && local.magnetURI) {
@@ -5857,17 +5869,24 @@
     }
 
     // -- VidSrc chain: vidsrc.to => vidsrc.me => 2embed --
+    // Chak sous resevwa _vidsrcResumeSec kòm 2yèm agiman: si nou gen yon pozisyon
+    // sove pou fim sa a, nou pase l bay sous la (resumeAt/startAt/t — non varyab
+    // chanje selon mirror la). Sa a se "best-effort": si mirror la pa okipe l,
+    // videyo a jis kòmanse nan kòmansman kòm anvan, anyen pa kase.
     var _VIDSRC_SOURCES = [
-      function(id) { return 'https://vidsrc.me/embed/movie?tmdb=' + id; },
-      function(id) { return 'https://www.2embed.cc/embed/' + id; },
-      function(id) { return 'https://vidsrc.to/embed/movie/' + id; }
+      function(id, rs) { return 'https://vidsrc.me/embed/movie?tmdb=' + id + (rs ? '&resumeAt=' + Math.floor(rs) + '&startAt=' + Math.floor(rs) : ''); },
+      function(id, rs) { return 'https://www.2embed.cc/embed/' + id + (rs ? '?resumeAt=' + Math.floor(rs) + '&startAt=' + Math.floor(rs) : ''); },
+      function(id, rs) { return 'https://vidsrc.to/embed/movie/' + id + (rs ? '?resumeAt=' + Math.floor(rs) + '&startAt=' + Math.floor(rs) : ''); }
     ];
     var _vidsrcIdx = 0;
     var _vidsrcCurrentMovie = null; // { movieId, title, posterPath } — pou bouton "Lòt sous"
+    var _vidsrcResumeSec = 0;
 
-    function _playVidSrcChain(movieId, title, posterPath, year, rating) {
+    async function _playVidSrcChain(movieId, title, posterPath, year, rating) {
       _vidsrcIdx = 0;
       _vidsrcCurrentMovie = { movieId: movieId, title: title, posterPath: posterPath };
+      if (typeof _vidsrcTvCurrent !== 'undefined') _vidsrcTvCurrent = null; // pa konfonn ak yon ansyen episòd
+      try { _vidsrcResumeSec = await getResumeSeconds(movieId); } catch(e) { _vidsrcResumeSec = 0; }
       _tryVidSrc(movieId, title, posterPath);
     }
 
@@ -5877,7 +5896,8 @@
         playWithFallback(movieId, title, posterPath);
         return;
       }
-      var url = _VIDSRC_SOURCES[_vidsrcIdx](movieId);
+      var _wasFirstVidsrcTry = (_vidsrcIdx === 0);
+      var url = _VIDSRC_SOURCES[_vidsrcIdx](movieId, _vidsrcResumeSec);
       _vidsrcIdx++;
 
       var video    = document.getElementById('mainVideo');
@@ -5916,6 +5936,7 @@
 
       wrap.style.position = 'relative';
       wrap.appendChild(iframe);
+      if (_wasFirstVidsrcTry && _vidsrcResumeSec > 0) _showResumeToast(_vidsrcResumeSec);
 
       // Bouclye pou anpeche klike sou iframe voye moun sou lòt sit (popunder/redirect)
       // Re-aparèt otomatikman apre chak tap, pou iframe a pa janm gen yon fenèt san limit
@@ -6005,20 +6026,8 @@
 
       video.play().catch(() => {});
 
-      // Badge sous + pwogresyon (menm konpòtman ak rès lekti a)
-      let _lastSavedPct = -1;
-      video.ontimeupdate = () => {
-        const pct = (video.currentTime / video.duration) * 100 || 0;
-        const pb = document.getElementById('progressBar');
-        if (pb) pb.value = pct;
-        const ct = document.getElementById('currentTime'); if (ct) ct.textContent = fmtTime(video.currentTime);
-        const tt = document.getElementById('totalTime');   if (tt) tt.textContent = fmtTime(video.duration);
-        const roundedPct = Math.floor(pct);
-        if (roundedPct !== _lastSavedPct && roundedPct % 5 === 0 && roundedPct > 0) {
-          _lastSavedPct = roundedPct;
-          saveWatchProgress(String(movieId), roundedPct);
-        }
-      };
+      // Badge sous + pwogresyon + rekòmanse otomatik kote ou te rete
+      _attachResumeTracking(video, String(movieId));
 
       // Si videyo a pa janm kòmanse jwe (lyen mò) → tonbe sou modal "Disponib sou"
       let _started = false;
@@ -6203,12 +6212,13 @@
 
     // -- VidSrc chain pou EPISÒD (menm 3 sous ak fim yo): vidsrc.to => vidsrc.me => 2embed --
     var _VIDSRC_TV_SOURCES = [
-      function(id,s,e) { return 'https://vidsrc.me/embed/tv?tmdb=' + id + '&season=' + s + '&episode=' + e; },
-      function(id,s,e) { return 'https://www.2embed.cc/embed/tv/' + id + '/' + s + '/' + e; },
-      function(id,s,e) { return 'https://vidsrc.to/embed/tv/' + id + '/' + s + '/' + e; }
+      function(id,s,e,rs) { return 'https://vidsrc.me/embed/tv?tmdb=' + id + '&season=' + s + '&episode=' + e + (rs ? '&resumeAt=' + Math.floor(rs) + '&startAt=' + Math.floor(rs) : ''); },
+      function(id,s,e,rs) { return 'https://www.2embed.cc/embed/tv/' + id + '/' + s + '/' + e + (rs ? '?resumeAt=' + Math.floor(rs) + '&startAt=' + Math.floor(rs) : ''); },
+      function(id,s,e,rs) { return 'https://vidsrc.to/embed/tv/' + id + '/' + s + '/' + e + (rs ? '?resumeAt=' + Math.floor(rs) + '&startAt=' + Math.floor(rs) : ''); }
     ];
     var _vidsrcTvIdx = 0;
     var _vidsrcTvCurrent = null; // { tmdbId, season, episode, title } — pou bouton "Lòt sous"
+    var _vidsrcTvResumeSec = 0;
 
     function _switchCurrentVidSrcSource() {
       if (_vidsrcTvCurrent) {
@@ -6220,7 +6230,7 @@
       }
     }
 
-    function _playVidSrcEpisode(tmdbId, season, episode, title) {
+    async function _playVidSrcEpisode(tmdbId, season, episode, title) {
       _markPlayerOpened();
       var oldModal = document.getElementById('vidsrcSeriesModal');
       if (oldModal) oldModal.remove();
@@ -6231,7 +6241,14 @@
       if (_vidsrcTvIdx >= _VIDSRC_TV_SOURCES.length) _vidsrcTvIdx = 0; // boukle si tout sous fin eseye
       _vidsrcTvCurrent = { tmdbId: tmdbId, season: season, episode: episode, title: title };
 
-      var url = _VIDSRC_TV_SOURCES[_vidsrcTvIdx](tmdbId, season, episode);
+      if (isNew) {
+        _vidsrcCurrentMovie = null; // pa konfonn ak yon ansyen fim
+        try { _vidsrcTvResumeSec = await getResumeSeconds(String(tmdbId) + '-s' + season + 'e' + episode); }
+        catch(e) { _vidsrcTvResumeSec = 0; }
+      }
+
+      var _wasFirstTvTry = (_vidsrcTvIdx === 0);
+      var url = _VIDSRC_TV_SOURCES[_vidsrcTvIdx](tmdbId, season, episode, _vidsrcTvResumeSec);
       var _thisIdx = _vidsrcTvIdx;
 
       var wrap = document.getElementById('videoModal') || document.getElementById('videoPlayerModal') || document.getElementById('playerOverlay');
@@ -6286,6 +6303,7 @@
         }, 700);
       };
       wrap.appendChild(shield);
+      if (_wasFirstTvTry && _vidsrcTvResumeSec > 0) _showResumeToast(_vidsrcTvResumeSec);
 
       // Kalkile/planifye kat "Pwochen Episòd" la pou episòd sa a
       _scheduleUpNext(tmdbId, season, episode, title);
@@ -6793,6 +6811,14 @@
         document.head.appendChild(s);
       }
 
+      // ── Rekòmanse kote ou te rete (best-effort, API ofisyèl YouTube/Vimeo) ──
+      const _embedMovieId = (typeof currentMovieData !== 'undefined' && currentMovieData) ? currentMovieData.movieId : null;
+      if (isYoutube) {
+        _ytSetupResumeTracking(iframe, _embedMovieId);
+      } else if (/player\.vimeo\.com/.test(embedUrl)) {
+        _vimeoSetupResumeTracking(iframe, _embedMovieId);
+      }
+
       // Detekte si Vimeo videyo a aksesib ouswa privé
       let loaded = false;
       iframe.onload = () => {
@@ -6945,6 +6971,7 @@
               video.style.display    = 'block';
               controls.style.display = 'flex';
               video.play().catch(function() {});
+              _attachResumeTracking(video, String((currentMovieData && currentMovieData.movieId) || ''));
             });
 
             const _wtInterval = setInterval(function() {
@@ -7028,48 +7055,273 @@
       noScreen.style.display = 'none';
       controls.style.display = 'flex';
       video.play();
-      let _lastSavedPct = -1;
-      video.ontimeupdate = () => {
-        const pct = (video.currentTime / video.duration) * 100 || 0;
-        document.getElementById('progressBar').value = pct;
-        document.getElementById('currentTime').textContent = fmtTime(video.currentTime);
-        document.getElementById('totalTime').textContent = fmtTime(video.duration);
-
-        // Sove pwogresyon chak 5% chanjman
-        const roundedPct = Math.floor(pct);
-        if (roundedPct !== _lastSavedPct && roundedPct % 5 === 0 && roundedPct > 0) {
-          _lastSavedPct = roundedPct;
-          saveWatchProgress(String(currentMovieData?.movieId||''), roundedPct);
-        }
-      };
+      _attachResumeTracking(video, String(currentMovieData?.movieId || ''));
     }
 
-    // ─── SOVE PWOGRESYON GADE ───
-    async function saveWatchProgress(movieId, pct) {
+    // ─── SOVE PWOGRESYON GADE (an pousantaj + an segond, pou rekòmanse egzak) ───
+    // Sèvi ak yon "upsert" (POST + merge-duplicates) olye yon PATCH sèl: konsa liy lan
+    // kreye otomatikman menm si l pa t egziste deja (sitou pou episòd seri, ki pa gen
+    // yon liy 'watch_history' kreye davans tankou fim yo).
+    // `extra` (opsyonèl) = { movie_type, movie_title, poster_path } — sèvi lè n ap
+    // kreye yon nouvo liy (ex: pou yon episòd) pou n pa vyole kolòn obligatwa yo.
+    async function saveWatchProgress(movieId, pct, currentTimeSec, durationSec, extra) {
       if (!movieId) return;
+      const secs = Math.floor(currentTimeSec || 0);
+      const dur  = Math.floor(durationSec || 0);
       // Mete ajou localStorage
       let hist = JSON.parse(localStorage.getItem('dob_history') || '[]');
       const idx = hist.findIndex(h => String(h.id) === String(movieId));
       if (idx !== -1) {
         hist[idx].watchPercent = pct;
+        if (secs > 0) hist[idx].watchSeconds = secs;
+        if (dur  > 0) hist[idx].durationSeconds = dur;
         localStorage.setItem('dob_history', JSON.stringify(hist));
       }
+      if (secs > 0) window._dobResumeCache[String(movieId)] = secs;
       // Mete ajou Supabase
       const token = getToken();
       const user  = JSON.parse(localStorage.getItem('currentUser') || '{}');
       if (!token || !user.email) return;
       try {
-        await fetch(`${SUPABASE_URL}/rest/v1/watch_history?user_email=eq.${encodeURIComponent(user.email)}&movie_id=eq.${encodeURIComponent(movieId)}`, {
-          method: 'PATCH',
+        const body = {
+          user_email : user.email,
+          movie_id   : String(movieId),
+          watch_percent: pct,
+          watched_at : new Date().toISOString(),
+        };
+        if (secs > 0) body.watch_seconds = secs;
+        if (dur  > 0) body.duration_seconds = dur;
+        if (extra && extra.movie_type)  body.movie_type  = extra.movie_type;
+        if (extra && extra.movie_title) body.movie_title = extra.movie_title;
+        body.poster_path = (extra && extra.poster_path) || '';
+        await fetch(`${SUPABASE_URL}/rest/v1/watch_history`, {
+          method: 'POST',
           headers: {
-            'apikey': SUPABASE_KEY,
+            'apikey'       : SUPABASE_KEY,
             'Authorization': 'Bearer ' + token,
-            'Content-Type': 'application/json',
+            'Content-Type' : 'application/json',
+            'Prefer'       : 'resolution=merge-duplicates,return=minimal',
           },
-          body: JSON.stringify({ watch_percent: pct, watched_at: new Date().toISOString() })
+          body: JSON.stringify(body)
         });
       } catch(e) {}
     }
+
+    // ─── REKÒMANSE KOTE OU TE RETE — jwenn pozisyon an segond ───
+    // 1) Kach memwa (pi rapid, deja chaje pandan sesyon an)
+    // 2) localStorage (fonksyone menm san koneksyon)
+    // 3) Supabase (pèmèt rekòmanse menm sou yon lòt aparèy)
+    window._dobResumeCache = window._dobResumeCache || {};
+
+    async function getResumeSeconds(movieId) {
+      if (!movieId) return 0;
+      const key = String(movieId);
+      if (window._dobResumeCache[key] !== undefined) return window._dobResumeCache[key];
+
+      let sec = 0;
+      try {
+        const hist = JSON.parse(localStorage.getItem('dob_history') || '[]');
+        const row = hist.find(h => String(h.id) === key);
+        if (row && row.watchSeconds && row.durationSeconds) {
+          const p = row.watchSeconds / row.durationSeconds;
+          if (p > 0.02 && p < 0.95) sec = row.watchSeconds;
+        }
+      } catch(e) {}
+
+      const token = getToken();
+      const user  = JSON.parse(localStorage.getItem('currentUser') || '{}');
+      if (token && user.email) {
+        try {
+          const rows = await fetch(
+            `${SUPABASE_URL}/rest/v1/watch_history?user_email=eq.${encodeURIComponent(user.email)}&movie_id=eq.${encodeURIComponent(key)}&select=watch_seconds,duration_seconds&limit=1`,
+            { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + token } }
+          ).then(r => r.json());
+          if (Array.isArray(rows) && rows[0] && rows[0].watch_seconds && rows[0].duration_seconds) {
+            const p2 = rows[0].watch_seconds / rows[0].duration_seconds;
+            if (p2 > 0.02 && p2 < 0.95) sec = rows[0].watch_seconds;
+          }
+        } catch(e) {}
+      }
+
+      window._dobResumeCache[key] = sec;
+      return sec;
+    }
+
+    function _showResumeToast(sec) {
+      try {
+        const video = document.getElementById('mainVideo');
+        const area  = (video && video.parentElement) || document.getElementById('videoModal');
+        if (!area) return;
+        document.querySelectorAll('.dobResumeToast').forEach(n => n.remove());
+        const t = document.createElement('div');
+        t.className = 'dobResumeToast';
+        t.textContent = '⏯ Ou kontinye a ' + fmtTime(sec);
+        t.style.cssText = 'position:absolute;top:16px;left:50%;transform:translate(-50%,0);background:rgba(0,0,0,0.85);color:#fff;padding:8px 18px;border-radius:20px;font-size:13px;font-weight:600;z-index:60;box-shadow:0 4px 14px rgba(0,0,0,0.45);pointer-events:none;';
+        if (getComputedStyle(area).position === 'static') area.style.position = 'relative';
+        area.appendChild(t);
+        setTimeout(() => { try { t.remove(); } catch(e) {} }, 3500);
+      } catch(e) {}
+    }
+
+    // Tache pwogresyon sou yon <video> ki anba kontwòl total nou (FHF, WebTorrent, demo):
+    // otomatikman rekòmanse nan dènye pozisyon lan + sove chak 5% chanjman.
+    function _attachResumeTracking(video, movieId) {
+      if (!video || !movieId) return;
+      let _lastSavedPct = -1;
+      let _resumed = false;
+
+      const onMeta = async function() {
+        if (_resumed) return;
+        _resumed = true;
+        try {
+          const sec = await getResumeSeconds(movieId);
+          if (sec > 0 && video.duration && sec < video.duration - 5) {
+            video.currentTime = sec;
+            _showResumeToast(sec);
+          }
+        } catch(e) {}
+      };
+      video.addEventListener('loadedmetadata', onMeta, { once: true });
+
+      video.ontimeupdate = function() {
+        const pct = (video.currentTime / video.duration) * 100 || 0;
+        const pb = document.getElementById('progressBar'); if (pb) pb.value = pct;
+        const ct = document.getElementById('currentTime'); if (ct) ct.textContent = fmtTime(video.currentTime);
+        const tt = document.getElementById('totalTime');   if (tt) tt.textContent = fmtTime(video.duration);
+        const roundedPct = Math.floor(pct);
+        if (roundedPct !== _lastSavedPct && roundedPct % 5 === 0 && roundedPct > 0) {
+          _lastSavedPct = roundedPct;
+          saveWatchProgress(String(movieId), roundedPct, video.currentTime, video.duration);
+        }
+      };
+    }
+
+    // ─── REKÒMANSE POU YOUTUBE (pwotokòl postMessage ofisyèl YouTube) ───
+    function _ytSetupResumeTracking(iframe, movieId) {
+      if (!iframe) return;
+      let _sought = false;
+      let _pingCount = 0;
+      const askInfo = function() {
+        try {
+          iframe.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: iframe.id || 'driveFrame' }), '*');
+        } catch(e) {}
+      };
+      const trySeek = async function() {
+        if (_sought || !movieId) { _sought = true; return; }
+        _sought = true;
+        try {
+          const sec = await getResumeSeconds(movieId);
+          if (sec > 0) {
+            iframe.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'seekTo', args: [sec, true] }), '*');
+            _showResumeToast(sec);
+          }
+        } catch(e) {}
+      };
+      const onLoad = function() {
+        setTimeout(function() {
+          askInfo();
+          trySeek();
+          const pinger = setInterval(function() {
+            _pingCount++;
+            if (!document.body.contains(iframe) || _pingCount > 400) { clearInterval(pinger); return; }
+            askInfo();
+          }, 3000);
+        }, 900);
+      };
+      iframe.addEventListener('load', onLoad, { once: true });
+    }
+
+    // ─── REKÒMANSE POU VIMEO (pwotokòl postMessage ofisyèl Vimeo Player) ───
+    function _vimeoSetupResumeTracking(iframe, movieId) {
+      if (!iframe) return;
+      let _sought = false;
+      const trySeekAndListen = async function() {
+        try { iframe.contentWindow.postMessage({ method: 'addEventListener', value: 'timeupdate' }, 'https://player.vimeo.com'); } catch(e) {}
+        if (_sought || !movieId) { _sought = true; return; }
+        _sought = true;
+        try {
+          const sec = await getResumeSeconds(movieId);
+          if (sec > 0) {
+            iframe.contentWindow.postMessage({ method: 'setCurrentTime', value: sec }, 'https://player.vimeo.com');
+            _showResumeToast(sec);
+          }
+        } catch(e) {}
+      };
+      iframe.addEventListener('load', function() { setTimeout(trySeekAndListen, 900); }, { once: true });
+    }
+
+    // Koute repons YouTube/Vimeo yo (anplis VidSrc pi ba) — sove pwogrè chak fwa nou jwenn li.
+    var _lastYtVimeoSaveAt = 0;
+    window.addEventListener('message', function(event) {
+      try {
+        let d = event.data;
+        if (typeof d === 'string') { try { d = JSON.parse(d); } catch(e) { return; } }
+        if (!d || typeof d !== 'object') return;
+
+        let curTime = null, dur = null;
+        // YouTube: {event:'infoDelivery', info:{currentTime, duration}}
+        if (d.event === 'infoDelivery' && d.info) {
+          curTime = d.info.currentTime;
+          dur     = d.info.duration;
+        }
+        // Vimeo: {event:'timeupdate', data:{seconds, duration}}
+        else if (d.event === 'timeupdate' && d.data) {
+          curTime = d.data.seconds;
+          dur     = d.data.duration;
+        }
+        if (curTime == null || !dur || dur <= 0) return;
+
+        const movieId = (typeof currentMovieData !== 'undefined' && currentMovieData) ? currentMovieData.movieId : null;
+        if (!movieId) return;
+
+        // Limite sove a chak ~4s pou pa fè twòp rekèt
+        const now = Date.now();
+        if (now - _lastYtVimeoSaveAt < 4000) return;
+        _lastYtVimeoSaveAt = now;
+
+        const pct = Math.floor((curTime / dur) * 100);
+        if (pct <= 0) return;
+        saveWatchProgress(String(movieId), pct, curTime, dur, {
+          movie_type : currentMovieData.type || 'movie',
+          movie_title: currentMovieData.title,
+          poster_path: currentMovieData.posterPath,
+        });
+      } catch(e) {}
+    });
+
+
+    // Kèk mirror VidSrc/2embed voye pozisyon lekti a bay paj la ak window.postMessage
+    // (fòma "PLAYER_EVENT" oswa "MEDIA_DATA"). Nou koute pou sa — si mirror aktyèl la
+    // pa sipòte l, mesaj sa a pa janm rive e anyen pa kase.
+    window.addEventListener('message', function(event) {
+      try {
+        const d = event.data;
+        if (!d || typeof d !== 'object') return;
+        const payload = (d.type === 'PLAYER_EVENT' || d.type === 'MEDIA_DATA') ? (d.data || d) : null;
+        if (!payload) return;
+
+        const curTime = payload.currentTime != null ? payload.currentTime
+                      : (payload.progress && payload.progress.watched != null ? payload.progress.watched : null);
+        const dur     = payload.duration != null ? payload.duration
+                      : (payload.progress && payload.progress.duration != null ? payload.progress.duration : null);
+        if (curTime == null || !dur || dur <= 0) return;
+
+        let key = null;
+        let extra = null;
+        if (typeof _vidsrcTvCurrent !== 'undefined' && _vidsrcTvCurrent) {
+          key = String(_vidsrcTvCurrent.tmdbId) + '-s' + _vidsrcTvCurrent.season + 'e' + _vidsrcTvCurrent.episode;
+          extra = { movie_type: 'tv', movie_title: _vidsrcTvCurrent.title + ' — S' + _vidsrcTvCurrent.season + 'E' + _vidsrcTvCurrent.episode };
+        } else if (typeof currentMovieData !== 'undefined' && currentMovieData && currentMovieData.movieId) {
+          key = String(currentMovieData.movieId);
+          extra = { movie_type: 'movie', movie_title: currentMovieData.title, poster_path: currentMovieData.posterPath };
+        }
+        if (!key) return;
+
+        const pct = Math.floor((curTime / dur) * 100);
+        if (pct <= 0) return;
+        saveWatchProgress(key, pct, curTime, dur, extra);
+      } catch(e) {}
+    });
 
         function fmtTime(s) {
       if (!s || isNaN(s)) return '0:00';
@@ -8298,7 +8550,11 @@
         if (sourceType === 'vimeo') {
           playVimeo(mediaId, title, mediaId, poster);
         } else if (sourceType === 'archive') {
-          playEmbed(getArchiveEmbedUrl(mediaId), title);
+          (async function() {
+            let _archResumeSec = 0;
+            try { _archResumeSec = await getResumeSeconds(mediaId); } catch(e) {}
+            playEmbed(getArchiveEmbedUrl(mediaId, _archResumeSec), title);
+          })();
         } else if (sourceType === 'youtube') {
           playYoutube(mediaId, title);
         } else if (sourceType === 'webtorrent') {
