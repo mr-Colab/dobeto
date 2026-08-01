@@ -1,12 +1,8 @@
-[
-  {
-    "relation": ["delegate_permission/common.handle_all_urls"],
-    "target": {
-      "namespace": "android_app",
-      "package_name": "com.dobertoflix.app",
-      "sha256_cert_fingerprints": [
-        "REMPLASE_AK_FINGERPRINT_PWABUILDER_BA_OU_A"
-      ]
-    }
-  }
-]
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.dobertoflix.twa",
+        "sha256_cert_fingerprints": ["F6:5F:E3:B3:F5:EA:0F:0C:39:18:A1:BF:9F:24:E9:20:5C:7E:C0:44:D7:2A:AB:74:86:3F:AE:4C:94:07:3B:97"]
+      }
+    }]
