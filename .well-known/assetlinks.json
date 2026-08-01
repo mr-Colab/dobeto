@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.dobertoflix.app",
+      "sha256_cert_fingerprints": [
+        "REMPLASE_AK_FINGERPRINT_PWABUILDER_BA_OU_A"
+      ]
+    }
+  }
+]
