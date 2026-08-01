@@ -556,6 +556,10 @@
           <label>Site URL</label>
           <input type="text" id="cfg-site" value="https://doberto-flix.vercel.app">
         </div>
+        <div class="field">
+          <label>🔔 Kle Sekrè Notifikasyon VIP (ADMIN_API_SECRET)</label>
+          <input type="password" id="cfg-vip-notify-secret" placeholder="Menm valè ak ADMIN_API_SECRET sou Vercel">
+        </div>
         <div style="border-top:1px solid var(--border);padding-top:16px;margin-top:8px;display:flex;gap:10px;">
           <button class="btn btn-primary" onclick="saveSettings()">💾 Sove</button>
           <button class="btn btn-secondary" onclick="clearData()">🗑️ Efase tout kontèni</button>
@@ -790,6 +794,7 @@ let epCounter = 0;
 checkExistingAdminSession();
 document.getElementById('cfg-supabase').value = settings.supabase;
 document.getElementById('cfg-site').value = settings.site;
+document.getElementById('cfg-vip-notify-secret').value = settings.vipNotifySecret || '';
 
 async function initCatalog() {
   const tbody = document.getElementById('tableBody');
@@ -1393,11 +1398,34 @@ async function loadHtProofsList() {
         </div>
         <div style="display:flex;gap:8px;">
           <button class="btn btn-primary btn-sm" onclick="approveHtProof(${r.id}, '${esc(r.email)}', '${esc(r.plan)}')">✅ Apwouve</button>
-          <button class="btn btn-secondary btn-sm" onclick="rejectHtProof(${r.id})">❌ Rejte</button>
+          <button class="btn btn-secondary btn-sm" onclick="rejectHtProof(${r.id}, '${esc(r.email)}')">❌ Rejte</button>
         </div>
       </div>`).join('');
   } catch (e) {
     box.innerHTML = `<div class="empty"><div class="icon">⚠️</div><p>Erè chajman: ${esc(e.message)}. Verifye ke tab "vip_payment_proofs" la egziste.</p></div>`;
+  }
+}
+
+// Voye yon notifikasyon push endividyèl bay itilizatè a (VIP apwouve/rejte).
+// Pa bloke flux la si sa echwe — se yon "bonus", pa yon eleman kritik.
+async function sendVipStatusNotification(email, status, plan) {
+  const secret = settings.vipNotifySecret;
+  if (!secret) {
+    console.warn('Pa gen kle sekrè notifikasyon VIP konfigire (Paramètres) — notification pa voye.');
+    return;
+  }
+  try {
+    const res = await fetch(`${settings.site}/api/notify-vip-status`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-secret': secret },
+      body: JSON.stringify({ email, status, plan })
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      console.warn('Notification VIP pa voye:', data.error || res.status);
+    }
+  } catch (e) {
+    console.warn('Notification VIP pa voye:', e.message);
   }
 }
 
@@ -1442,6 +1470,9 @@ async function approveHtProof(id, email, plan) {
     );
     if (!proofRes.ok) throw new Error('Echèk mete ajou demand lan (' + proofRes.status + ')');
 
+    // 3. Notifye itilizatè a ke VIP li aktive (pa bloke si sa echwe)
+    sendVipStatusNotification(email, 'approved', plan);
+
     showToast('✅ VIP aktive pou ' + email, 'ok');
     loadHtProofsList();
   } catch (e) {
@@ -1449,7 +1480,7 @@ async function approveHtProof(id, email, plan) {
   }
 }
 
-async function rejectHtProof(id) {
+async function rejectHtProof(id, email) {
   if (!confirm('Rejte demand sa a?')) return;
   try {
     const res = await fetch(
@@ -1466,6 +1497,10 @@ async function rejectHtProof(id) {
       }
     );
     if (!res.ok) throw new Error('HTTP ' + res.status);
+
+    // Notifye itilizatè a ke demand VIP li refize (pa bloke si sa echwe)
+    if (email) sendVipStatusNotification(email, 'rejected');
+
     showToast('Demand rejte.', 'ok');
     loadHtProofsList();
   } catch (e) {
@@ -1473,10 +1508,12 @@ async function rejectHtProof(id) {
   }
 }
 
+
 // ── SETTINGS ──
 function saveSettings() {
   settings.supabase = document.getElementById('cfg-supabase').value.trim();
   settings.site = document.getElementById('cfg-site').value.trim();
+  settings.vipNotifySecret = document.getElementById('cfg-vip-notify-secret').value.trim();
   localStorage.setItem('df_settings', JSON.stringify(settings));
   showToast('✅ Paramèt sove!', 'ok');
 }
