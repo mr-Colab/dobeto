@@ -482,6 +482,17 @@
           </tbody>
         </table>
       </div>
+
+      <div class="section-header" style="margin-top:28px;">
+        <div>
+          <div class="section-title">🧾 Prèv Peman Ayiti (MonCash / NatCash)</div>
+          <div class="section-sub">Demand ki poko apwouve — verifye foto a epi apwouve pou bay aksè VIP</div>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="loadHtProofsList()">🔄 Rafrechi</button>
+      </div>
+      <div id="htProofsList">
+        <div class="empty"><div class="icon">🧾</div><p>Klike "Rafrechi" pou chaje demand yo.</p></div>
+      </div>
     </div>
 
     <!-- PANEL: PUSH -->
@@ -820,7 +831,7 @@ function switchPanel(id) {
   document.getElementById('topbarTitle').textContent = titles[id] || '';
   document.getElementById('topbarTitle').closest('.topbar').querySelector('.topbar-actions').style.display = id === 'films' ? 'flex' : 'none';
   if (id === 'export') renderExport();
-  if (id === 'vip') loadVipCodesList();
+  if (id === 'vip') { loadVipCodesList(); loadHtProofsList(); }
   // Fèmen sidebar la otomatikman sou mobil apre yon chwa
   if (window.innerWidth <= 900) {
     document.getElementById('sidebar').classList.remove('open');
@@ -1344,6 +1355,118 @@ async function loadVipCodesList() {
     }).join('');
   } catch (e) {
     tbody.innerHTML = `<tr><td colspan="5"><div class="empty"><div class="icon">⚠️</div><p>Erè chajman: ${esc(e.message)}. Verifye ke tab "vip_codes" la egziste.</p></div></td></tr>`;
+  }
+}
+
+// ── PRÈV PEMAN AYITI (MonCash / NatCash) ──
+const HT_PLAN_DAYS = { week: 7, month: 30, quarter: 90, year: 365 };
+const HT_METHOD_LABEL = { moncash: 'MonCash', natcash: 'NatCash' };
+
+async function loadHtProofsList() {
+  const box = document.getElementById('htProofsList');
+  box.innerHTML = '<div class="empty"><div class="icon">⏳</div><p>Chajman...</p></div>';
+  try {
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/vip_payment_proofs?status=eq.pending&select=*&order=created_at.desc&limit=100`,
+      { headers: { 'apikey': SUPABASE_KEY, 'Authorization': adminAuthHeader() } }
+    );
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const rows = await res.json();
+
+    if (!rows.length) {
+      box.innerHTML = '<div class="empty"><div class="icon">✅</div><p>Pa gen demand ki ap tann kounye a.</p></div>';
+      return;
+    }
+
+    box.innerHTML = rows.map(r => `
+      <div style="display:flex;gap:14px;align-items:flex-start;background:var(--surface);border:1px solid var(--border);
+        border-radius:12px;padding:14px;margin-bottom:12px;flex-wrap:wrap;">
+        <a href="${esc(r.receipt_url || '')}" target="_blank" rel="noopener">
+          <img src="${esc(r.receipt_url || '')}" alt="resi" style="width:90px;height:90px;object-fit:cover;border-radius:8px;border:1px solid var(--border);">
+        </a>
+        <div style="flex:1;min-width:180px;">
+          <div style="font-weight:700;">${esc(r.email)}</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px;">
+            ${esc(HT_METHOD_LABEL[r.method] || r.method)} · Plan: ${esc(r.plan)} · $${esc(String(r.amount_usd != null ? r.amount_usd : '—'))}
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">${new Date(r.created_at).toLocaleString('fr-FR')}</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-primary btn-sm" onclick="approveHtProof(${r.id}, '${esc(r.email)}', '${esc(r.plan)}')">✅ Apwouve</button>
+          <button class="btn btn-secondary btn-sm" onclick="rejectHtProof(${r.id})">❌ Rejte</button>
+        </div>
+      </div>`).join('');
+  } catch (e) {
+    box.innerHTML = `<div class="empty"><div class="icon">⚠️</div><p>Erè chajman: ${esc(e.message)}. Verifye ke tab "vip_payment_proofs" la egziste.</p></div>`;
+  }
+}
+
+async function approveHtProof(id, email, plan) {
+  if (!confirm(`Apwouve peman ${email} epi bay li aksè VIP (${plan})?`)) return;
+  try {
+    const days = HT_PLAN_DAYS[plan] || 30;
+    const expiresAt = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
+
+    // 1. Bay kont lan VIP — sous verite a se tab `profiles`
+    const profRes = await fetch(
+      `${SUPABASE_URL}/rest/v1/profiles?on_conflict=email`,
+      {
+        method: 'POST',
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': adminAuthHeader(),
+          'Content-Type': 'application/json',
+          'Prefer': 'resolution=merge-duplicates,return=minimal'
+        },
+        body: JSON.stringify({ email: email, is_vip: true, vip_expires_at: expiresAt })
+      }
+    );
+    if (!profRes.ok) throw new Error('Echèk mete VIP sou pwofil la (' + profRes.status + ')');
+
+    // 2. Make demand lan kòm apwouve
+    const proofRes = await fetch(
+      `${SUPABASE_URL}/rest/v1/vip_payment_proofs?id=eq.${id}`,
+      {
+        method: 'PATCH',
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': adminAuthHeader(),
+          'Content-Type': 'application/json',
+          'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify({ status: 'approved', reviewed_at: new Date().toISOString() })
+      }
+    );
+    if (!proofRes.ok) throw new Error('Echèk mete ajou demand lan (' + proofRes.status + ')');
+
+    showToast('✅ VIP aktive pou ' + email, 'ok');
+    loadHtProofsList();
+  } catch (e) {
+    showToast('❌ Erè: ' + e.message, 'err');
+  }
+}
+
+async function rejectHtProof(id) {
+  if (!confirm('Rejte demand sa a?')) return;
+  try {
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/vip_payment_proofs?id=eq.${id}`,
+      {
+        method: 'PATCH',
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': adminAuthHeader(),
+          'Content-Type': 'application/json',
+          'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify({ status: 'rejected', reviewed_at: new Date().toISOString() })
+      }
+    );
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    showToast('Demand rejte.', 'ok');
+    loadHtProofsList();
+  } catch (e) {
+    showToast('❌ Erè: ' + e.message, 'err');
   }
 }
 

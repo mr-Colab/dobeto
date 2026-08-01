@@ -5314,6 +5314,24 @@
           </div>
         </div>
 
+        <!-- Peman Ayiti: MonCash / NatCash — parèt sèlman pou moun ki gen sanble yo Ayiti -->
+        <div id="htPaySection" style="display:none;">
+          <div style="color:rgba(255,255,255,0.5);font-size:11px;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Peman Ayiti (MonCash / NatCash)</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+            <div id="htMethodBtn_moncash" onclick="selectHtMethod('moncash')" style="cursor:pointer;border-radius:10px;padding:12px 8px;text-align:center;font-weight:800;font-size:13px;"></div>
+            <div id="htMethodBtn_natcash" onclick="selectHtMethod('natcash')" style="cursor:pointer;border-radius:10px;padding:12px 8px;text-align:center;font-weight:800;font-size:13px;"></div>
+          </div>
+          <div id="htTransferInfo" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:12px 14px;margin-bottom:10px;font-size:12px;color:rgba(255,255,255,0.75);line-height:1.6;"></div>
+          <input type="file" id="htReceiptFile" accept="image/png,image/jpeg,image/jpg" style="display:none" onchange="_htFileChosen(this)">
+          <div id="htReceiptDrop" onclick="document.getElementById('htReceiptFile').click()" style="cursor:pointer;border:1.5px dashed rgba(255,255,255,0.2);border-radius:10px;padding:16px;text-align:center;margin-bottom:10px;">
+            <div style="color:rgba(255,255,255,0.5);font-size:12px;" id="htReceiptLabel">📎 Klike pou chwazi foto resi peman an (PNG/JPG, maks 5 Mo)</div>
+          </div>
+          <div id="htSubmitMsg" style="font-size:12px;text-align:center;margin-bottom:8px;min-height:16px;"></div>
+          <button id="htSubmitBtn" onclick="submitHtPaymentProof()" style="width:100%;background:linear-gradient(135deg,#1db954,#17a34a);color:white;border:none;border-radius:10px;padding:13px;font-weight:800;font-size:14px;cursor:pointer;margin-bottom:14px;">
+            Voye prèv peman m
+          </button>
+        </div>
+
         <div style="background:rgba(245,197,24,0.06);border:1px solid rgba(245,197,24,0.15);border-radius:10px;padding:14px;margin-bottom:14px;">
           <div data-dk="vip.afterPay.title" style="color:#f5c518;font-size:12px;font-weight:700;margin-bottom:6px;">📧 Après le paiement :</div>
           <div style="color:rgba(255,255,255,0.7);font-size:12px;line-height:1.5;">
@@ -5425,6 +5443,160 @@
         msg.style.color = 'rgba(255,255,255,0.6)';
         msg.textContent = 'Montan pou peye: $' + VIP_PLANS[_vipSelectedPlan].price + ' (≈ ' + formatHtg(VIP_PLANS[_vipSelectedPlan].price) + ') — ' + VIP_PLANS[_vipSelectedPlan].label;
       }
+    }
+    const htSection = document.getElementById('htPaySection');
+    if (htSection) {
+      htSection.style.display = _isLikelyHaiti() ? 'block' : 'none';
+      if (htSection.style.display === 'block') selectHtMethod(_htMethod);
+    }
+  }
+
+  // ── Peman Ayiti: MonCash / NatCash ──────────────────────────────
+  function _isLikelyHaiti() {
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+      if (tz === 'America/Port-au-Prince') return true;
+      const lang = (navigator.language || '').toLowerCase();
+      if (lang.indexOf('ht') === 0 || lang.indexOf('-ht') !== -1) return true;
+    } catch (e) {}
+    return false;
+  }
+
+  const HT_PAYMENT_INFO = {
+    moncash: { label: 'MonCash', number: '+509 44 74 18 28', name: 'Doberto Jean', color: '#1db954' },
+    natcash: { label: 'NatCash', number: '+509 35 87 84 42', name: 'Doberto Jean', color: '#00c2ff' }
+  };
+  var _htMethod = 'moncash';
+  var _htReceiptFile = null;
+
+  function selectHtMethod(method) {
+    if (!HT_PAYMENT_INFO[method]) return;
+    _htMethod = method;
+    Object.keys(HT_PAYMENT_INFO).forEach(function (key) {
+      const btn = document.getElementById('htMethodBtn_' + key);
+      if (!btn) return;
+      const active = key === method;
+      const c = HT_PAYMENT_INFO[key].color;
+      btn.textContent = HT_PAYMENT_INFO[key].label;
+      btn.style.background = active ? 'rgba(29,185,84,0.12)' : 'rgba(255,255,255,0.04)';
+      btn.style.border = active ? ('2px solid ' + c) : '2px solid transparent';
+      btn.style.color = active ? c : 'rgba(255,255,255,0.6)';
+    });
+    const info = HT_PAYMENT_INFO[method];
+    const box = document.getElementById('htTransferInfo');
+    if (box) {
+      box.innerHTML =
+        '<div>📞 Numéro ' + info.label + ' : <b style="color:white;">' + info.number + '</b></div>' +
+        '<div>👤 Nom Destinataire : <b style="color:white;">' + info.name + '</b></div>';
+    }
+  }
+
+  function _htFileChosen(input) {
+    const file = input.files && input.files[0];
+    const label = document.getElementById('htReceiptLabel');
+    const msg = document.getElementById('htSubmitMsg');
+    if (!file) return;
+    if (!/^image\/(png|jpe?g)$/i.test(file.type)) {
+      if (msg) { msg.style.color = '#e50914'; msg.textContent = 'Fòma envalid — chwazi yon foto PNG oswa JPG.'; }
+      input.value = '';
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      if (msg) { msg.style.color = '#e50914'; msg.textContent = 'Foto a twò gwo (maks 5 Mo).'; }
+      input.value = '';
+      return;
+    }
+    _htReceiptFile = file;
+    if (label) label.textContent = '✅ ' + file.name;
+    if (msg) msg.textContent = '';
+  }
+
+  async function submitHtPaymentProof() {
+    const msg = document.getElementById('htSubmitMsg');
+    const btn = document.getElementById('htSubmitBtn');
+    let user = {};
+    try { user = JSON.parse(localStorage.getItem('currentUser') || '{}'); } catch (e) {}
+
+    if (!user.email) {
+      if (msg) { msg.style.color = '#e50914'; msg.textContent = 'Konekte sou kont ou anvan.'; }
+      return;
+    }
+    if (!_htReceiptFile) {
+      if (msg) { msg.style.color = '#e50914'; msg.textContent = 'Chwazi foto resi peman an dabò.'; }
+      return;
+    }
+
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ Ap voye...'; }
+    if (msg) { msg.style.color = 'rgba(255,255,255,0.5)'; msg.textContent = 'Ap voye prèv peman an...'; }
+
+    try {
+      const SUPABASE_URL = 'https://sviymzflfhyvqlyxkabq.supabase.co';
+      const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN2aXltemZsZmh5dnFseXhrYWJxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1MjU5OTMsImV4cCI6MjA5NTEwMTk5M30.ih16oYJcIUxz6kSFBAoOaTc4tc5f-XItIBQoQA5_ixU';
+
+      const ext = (_htReceiptFile.name.split('.').pop() || 'jpg').toLowerCase();
+      const safeEmail = user.email.replace(/[^a-z0-9]/gi, '_');
+      const fileName = Date.now() + '_' + safeEmail + '_' + _htMethod + '.' + ext;
+
+      const upRes = await fetch(
+        `${SUPABASE_URL}/storage/v1/object/vip-receipts/${fileName}`,
+        {
+          method: 'POST',
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': 'Bearer ' + SUPABASE_KEY,
+            'Content-Type': _htReceiptFile.type
+          },
+          body: _htReceiptFile
+        }
+      );
+      if (!upRes.ok) {
+        const errTxt = await upRes.text();
+        throw new Error('Echèk voye foto a (' + upRes.status + '): ' + errTxt);
+      }
+
+      const receiptUrl = `${SUPABASE_URL}/storage/v1/object/public/vip-receipts/${fileName}`;
+      const plan = (typeof _vipSelectedPlan !== 'undefined') ? _vipSelectedPlan : 'month';
+      const amount = (typeof VIP_PLANS !== 'undefined' && VIP_PLANS[plan]) ? VIP_PLANS[plan].price : null;
+
+      const insRes = await fetch(
+        `${SUPABASE_URL}/rest/v1/vip_payment_proofs`,
+        {
+          method: 'POST',
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': 'Bearer ' + SUPABASE_KEY,
+            'Content-Type': 'application/json',
+            'Prefer': 'return=minimal'
+          },
+          body: JSON.stringify({
+            email: user.email,
+            plan: plan,
+            amount_usd: amount,
+            method: _htMethod,
+            receipt_path: fileName,
+            receipt_url: receiptUrl,
+            status: 'pending'
+          })
+        }
+      );
+      if (!insRes.ok) {
+        const errTxt = await insRes.text();
+        throw new Error('Echèk anrejistre demand la (' + insRes.status + '): ' + errTxt);
+      }
+
+      if (msg) { msg.style.color = '#4dff91'; msg.textContent = '✅ Prèv peman voye! N ap verifye l talè.'; }
+      _htReceiptFile = null;
+      const label = document.getElementById('htReceiptLabel');
+      if (label) label.textContent = '📎 Klike pou chwazi foto resi peman an (PNG/JPG, maks 5 Mo)';
+      const fileInput = document.getElementById('htReceiptFile');
+      if (fileInput) fileInput.value = '';
+      setTimeout(closeVipModal, 2200);
+
+    } catch (e) {
+      console.error('Erè submitHtPaymentProof:', e);
+      if (msg) { msg.style.color = '#e50914'; msg.textContent = 'Erè: ' + e.message; }
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = 'Voye prèv peman m'; }
     }
   }
   function closeVipModal() {
