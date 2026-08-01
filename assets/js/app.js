@@ -8815,6 +8815,16 @@
       document.getElementById('userAvatar').textContent = name.charAt(0).toUpperCase();
       showPage('homePage');
 
+      // Lye abònman OneSignal ak imel kont sa a (External ID) pou n ka
+      // voye l notifikasyon pèsonèl (VIP apwouve/refize) pita.
+      try {
+        if (window.OneSignalDeferred) {
+          window.OneSignalDeferred.push(function (OneSignal) {
+            OneSignal.login(email).catch(function(e) { console.warn('OneSignal.login echwe:', e); });
+          });
+        }
+      } catch (e) {}
+
       // Sous verite VIP la se Supabase (tab `profiles`), pa localStorage.
       // Chak koneksyon, re-senkronize estati VIP REYÈL kont sa a.
       if (typeof refreshVipStatusFromSupabase === 'function') {
@@ -8929,6 +8939,14 @@
         try { await supa.signOut(token); } catch(e) {}
       }
       clearToken();
+
+      try {
+        if (window.OneSignalDeferred) {
+          window.OneSignalDeferred.push(function (OneSignal) {
+            OneSignal.logout().catch(function(e) { console.warn('OneSignal.logout echwe:', e); });
+          });
+        }
+      } catch (e) {}
 
       // IMPÒTAN: VIP ak foto pwofil te konn estoke sèlman nan localStorage
       // (pou aparèy la, PA pou kont lan) — sa te lakòz yo "eritye" bay
