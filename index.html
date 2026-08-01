@@ -8485,6 +8485,16 @@ document.addEventListener('DOMContentLoaded', _checkReservationsAvailability);
   });
   </script>
 
+  <script>
+  // Anrejistre service worker a — aktive kach offline ak bouton aksyon nan notifikasyon push
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function() {
+      navigator.serviceWorker.register('/sw.js', { scope: '/' })
+        .then(function(reg) { console.log('[SW] Anrejistre, scope:', reg.scope); })
+        .catch(function(err) { console.error('[SW] Echèk anrejistreman:', err); });
+    });
+  }
+  </script>
 
 </body>
 </html>
