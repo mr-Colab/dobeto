@@ -1414,14 +1414,17 @@ async function approveHtProof(id, email, plan) {
         method: 'POST',
         headers: {
           'apikey': SUPABASE_KEY,
-          'Authorization': adminAuthHeader(),
+          'Authorization': 'Bearer ' + SUPABASE_KEY,
           'Content-Type': 'application/json',
           'Prefer': 'resolution=merge-duplicates,return=minimal'
         },
         body: JSON.stringify({ email: email, is_vip: true, vip_expires_at: expiresAt })
       }
     );
-    if (!profRes.ok) throw new Error('Echèk mete VIP sou pwofil la (' + profRes.status + ')');
+    if (!profRes.ok) {
+      const errBody = await profRes.text();
+      throw new Error('Echèk mete VIP sou pwofil la (' + profRes.status + ') ' + errBody);
+    }
 
     // 2. Make demand lan kòm apwouve
     const proofRes = await fetch(
