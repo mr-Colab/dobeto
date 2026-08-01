@@ -5470,18 +5470,45 @@
 
 
     // ─────────────────────────────────────────────────────────────
-    // ── LIMIT GRATIS: 2 fim/seri gratis, apre sa → chwazi VIP oswa gade pub ──
+    // ── LIMIT GRATIS: 4 fim/seri gratis, apre sa → chwazi VIP oswa gade pub ──
     // contentKey dwe yon idantifyan inik pou chak fim/seri (pa chak episòd),
     // konsa rejwe menm kontni an pa konte de fwa.
-    var FREE_LIMIT = 2;
+    var FREE_LIMIT = 4;
     var _pendingAdUnlock = null; // fonksyon pou rejwe fim/seri a otomatikman apre pub yo fini
     var AD_ROUNDS = 3;        // konbyen "pub" pou gade pou debloke plis
     var AD_BONUS_UNLOCKS = 2; // konbyen kontni anplis yo genyen apre yo fin gade pub yo
     var AD_DURATION_SEC = 15; // konbyen segond chak "pub" dire
 
     function _checkFreeLimitGate(contentKey, _replayFn) {
-      // ── Tout pub ak limit "gade pub pou debloke" retire nèt — kontni jwe san restriksyon ──
-      return true;
+      try {
+        // VIP gen aksè san limit
+        if (typeof isVIP === 'function' && isVIP()) return true;
+
+        var key = String(contentKey);
+        var watched = [];
+        try { watched = JSON.parse(localStorage.getItem('dob_free_watched') || '[]'); } catch(e) { watched = []; }
+        if (!Array.isArray(watched)) watched = [];
+
+        // Deja gade kontni sa a anvan → gratis pou rejwe l, pa konte de fwa
+        if (watched.indexOf(key) !== -1) return true;
+
+        var bonus = parseInt(localStorage.getItem('dob_free_bonus') || '0', 10) || 0;
+        var allowed = FREE_LIMIT + bonus;
+
+        if (watched.length < allowed) {
+          watched.push(key);
+          localStorage.setItem('dob_free_watched', JSON.stringify(watched));
+          return true;
+        }
+
+        // Limit atenn — mande itilizatè a chwazi VIP oswa gade pub
+        _pendingAdUnlock = _replayFn;
+        if (typeof openFreeLimitChoiceModal === 'function') openFreeLimitChoiceModal();
+        return false;
+      } catch (e) {
+        console.error('Erè _checkFreeLimitGate:', e);
+        return true; // an ka erè, pa bloke itilizatè a
+      }
     }
 
     // Modal chwa: Vin VIP OSWA gade pub pou debloke plis kontni gratis
