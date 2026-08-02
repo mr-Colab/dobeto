@@ -4138,8 +4138,9 @@
           // parèt nan rechèch la tou, olye toujou tonbe sou "pa nan katalòg".
           const _nrm  = s => (s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
           const _qKey = _nrm(query);
+          const _haitiPool = (typeof _haitiAll === 'function') ? _haitiAll() : [];
           _lastLocalSearchResults = _qKey
-            ? LOCAL_VIDEOS.filter(v => _nrm(v.title).includes(_qKey))
+            ? [...LOCAL_VIDEOS, ..._haitiPool].filter(v => _nrm(v.title).includes(_qKey))
             : [];
 
           if (!items.length && !_lastLocalSearchResults.length) {
@@ -5897,6 +5898,26 @@
           String(v.id) === String(movieId)
         );
         if (!local && title) local = _findByTitle();
+      }
+
+      // ── 2c. Si toujou pa gen match nan LOCAL_VIDEOS, chèche tou nan katalòg
+      // separe "Espas Ayisyen" (HAITI_DYNAMIC/HAITI_VIDEOS, tab haitian_titles) ──
+      if (!local && typeof _haitiAll === 'function') {
+        const _haiti = _haitiAll();
+        let localHaiti = _haiti.find(v =>
+          String(v.driveId) === String(movieId) ||
+          String(v.archiveId) === String(movieId) ||
+          String(v.id) === String(movieId)
+        );
+        if (!localHaiti && title) {
+          const normalize = s => (s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+          const searchKey = normalize(title).slice(0, 10);
+          localHaiti = _haiti.find(v => {
+            const vKey = normalize(v.title);
+            return vKey.includes(searchKey) || searchKey.includes(normalize(v.title).slice(0,10));
+          });
+        }
+        if (localHaiti) local = localHaiti;
       }
 
       if (local) {
