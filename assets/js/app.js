@@ -4646,7 +4646,6 @@
       closeModal();
       const page = document.getElementById('actorPage');
       if (!page) return;
-      page.style.display = 'block';
       document.getElementById('actorName').textContent = personName || '';
       document.getElementById('actorMovies').innerHTML = skeletonCards ? skeletonCards() : '';
       showPage('actorPage');
