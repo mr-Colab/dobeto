@@ -3680,6 +3680,23 @@
       </div>
     </div>
 
+    <!-- Hollywood Stars -->
+    <div class="content-section" id="hollywoodStarsSection">
+      <div class="section-header">
+        <div class="section-title">Hollywood <span class="accent">Stars</span></div>
+      </div>
+      <div class="movies-row" id="hollywoodStarsRow"></div>
+    </div>
+
+    <!-- Top 10 -->
+    <div class="content-section">
+      <div class="section-header">
+        <div class="section-title">Top <span class="accent">10 Haïti</span></div>
+        <button class="section-more" onclick="showMorePage('top10Movies','Top 10 Haïti', async(p)=>(await tmdb('/trending/movie/week','&page='+p)).results.map(m=>createMovieCard(m,'movie')).join(''))">Voir plus →</button>
+      </div>
+      <div class="top10-row" id="top10Movies"></div>
+    </div>
+
     <!-- DOBERTO EXCLUSIVE -->
     <div id="localSection" style="display:block">
       <div class="content-section">
@@ -4081,14 +4098,6 @@
       <div class="movies-row" id="imdbTop250Row"></div>
     </div>
 
-    <!-- Hollywood Stars -->
-    <div class="content-section" id="hollywoodStarsSection">
-      <div class="section-header">
-        <div class="section-title">Hollywood <span class="accent">Stars</span></div>
-      </div>
-      <div class="movies-row" id="hollywoodStarsRow"></div>
-    </div>
-
     <!-- Black Women Movie -->
     <div class="content-section" id="blackWomenMovieSection">
       <div class="section-header">
@@ -4096,15 +4105,6 @@
         <button class="section-more" onclick="showMorePage('blackWomenMovieRow','Black Women Movie', async(p)=>(await tmdb('/discover/movie','&with_keywords=10092&with_genres=18&sort_by=popularity.desc&page='+p)).results.map(m=>createMovieCard(m,'movie')).join(''))">Plus →</button>
       </div>
       <div class="movies-row" id="blackWomenMovieRow"></div>
-    </div>
-
-    <!-- Top 10 -->
-    <div class="content-section">
-      <div class="section-header">
-        <div class="section-title">Top <span class="accent">10 Haïti</span></div>
-        <button class="section-more" onclick="showMorePage('top10Movies','Top 10 Haïti', async(p)=>(await tmdb('/trending/movie/week','&page='+p)).results.map(m=>createMovieCard(m,'movie')).join(''))">Voir plus →</button>
-      </div>
-      <div class="top10-row" id="top10Movies"></div>
     </div>
 
     <!-- ===== PARTENAIRES ===== -->
