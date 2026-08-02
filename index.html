@@ -3693,6 +3693,15 @@
       </div>
     </div>
 
+    <!-- Nouvo sou DOBERTO-FLIX (repozisyone pou plis vizibilite sou akèy la) -->
+    <div class="content-section">
+      <div class="section-header">
+        <div class="section-title">🆕 <span class="accent">Nouvo</span> sou DOBERTO-FLIX</div>
+        <button class="section-more" onclick="showMorePage('newMovies','Nouvo sou DOBERTO-FLIX', async(p)=>(await tmdb('/movie/now_playing','&page='+p)).results.map(m=>createMovieCard(m,'movie')).join(''))">Voir plus →</button>
+      </div>
+      <div class="movies-row" id="newMovies"></div>
+    </div>
+
     <!-- PI GADE — vues reyèl (soti nan watch_history, konte moun ki gade vre) -->
     <div class="content-section" id="trendingLocalSection" style="display:none;">
       <div class="section-header">
@@ -3767,15 +3776,6 @@
         <button class="section-more" onclick="loadFhfTrendingMore()">Voir plus →</button>
       </div>
       <div class="movies-row" id="fhfTrendingRow"></div>
-    </div>
-
-    <!-- Nouvelles Sorties -->
-    <div class="content-section">
-      <div class="section-header">
-        <div class="section-title">Nouvelles <span class="accent">Sorties</span></div>
-        <button class="section-more" onclick="showMorePage('newMovies','Nouvelles Sorties', async(p)=>(await tmdb('/movie/now_playing','&page='+p)).results.map(m=>createMovieCard(m,'movie')).join(''))">Voir plus →</button>
-      </div>
-      <div class="movies-row" id="newMovies"></div>
     </div>
 
     <!-- Séries Tendances -->
