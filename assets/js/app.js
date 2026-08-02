@@ -833,6 +833,8 @@
       // ── Tout lòt seksyon yo toujou chaje, kèlkeswa si premye rekèt la reyisi oswa echwe ──
       // (chak fonksyon sa yo gen pwòp fallback demo pa yo si TMDB echwe)
       try {
+        // Chaje ranje "🇭🇹 Espas Ayisyen" — byen bonè pou li vizib rapid sou akèy la
+        setTimeout(() => { if (typeof renderHaitianHomeSection === 'function') renderHaitianHomeSection(); }, 60);
         // Chaje vrè istwa gade itilizatè a
         setTimeout(() => loadContinueWatchingSection(), 100);
         // Chaje Black Shows
