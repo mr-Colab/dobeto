@@ -7251,19 +7251,11 @@
     if (bioInput) localStorage.setItem('dob_pub_bio', bioInput.value);
   }
 
-  function sharePublicProfile() {
-    var user = localStorage.getItem('dob_user_name') || localStorage.getItem('dob_username') || 'Utilisateur';
-    try { user = JSON.parse(user); } catch(e) {}
-    var bio = localStorage.getItem('dob_pub_bio') || '';
-    var text = 'Gade profil mwen sou DOBERTO-FLIX!\n👤 ' + user + (bio ? '\n"' + bio + '"' : '') + '\n🎬 https://dobertoflix.com';
-    if (navigator.share) {
-      navigator.share({ title: 'Profil ' + user, text: text, url: 'https://dobertoflix.com' }).catch(function(){});
-    } else if (navigator.clipboard) {
-      navigator.clipboard.writeText(text).then(function(){ _showWpToast('Lyen kopye!'); }).catch(function(){});
-    } else {
-      _showWpToast('Pataje profil ou: ' + user);
-    }
-  }
+  // NÒT: sharePublicProfile() te gen yon dezyèm kopi (kraze) isit la ki te
+  // ranplase an silans bon vèsyon ki nan assets/js/app.js la (paske fichye sa
+  // chaje pi ta). Kopi kraze a te pataje yon lyen jenerik olye de vrè lyen
+  // pwofil moun nan. Retire l — vèsyon app.js la (pi ba nan paj la, chaje avan)
+  // se sèl la k ap itilize kounye a.
 
   // 
   //   FRENN
