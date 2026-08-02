@@ -7659,7 +7659,7 @@
       if (_playerHistoryPushed) {
         _playerHistoryPushed = false;
         if (!fromPopstate) {
-          try { history.back(); } catch(e) {}
+          window._skipNextPopstate = true; try { history.back(); } catch(e) {}
         }
       }
     }
@@ -9556,7 +9556,7 @@
     }
 
     // Koute bouton Back / Forward navigatè a
-    window.addEventListener('popstate', function(e) {
+    window.addEventListener('popstate', function(e) { if (window._skipNextPopstate) { window._skipNextPopstate = false; return; }
       // Si pleyè videyo a louvri, fèmen l olye navige (evite bug overlap)
       const vidModal = document.getElementById('videoModal');
       if (vidModal && vidModal.style.display !== 'none' && vidModal.style.display !== '') {
