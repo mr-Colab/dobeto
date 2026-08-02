@@ -250,9 +250,7 @@
     // Badge vi a parèt otomatikman si nou gen yon konte pou tit sa a.
     function createLocalCard(v, forceBadgeHtml) {
       const isSeries = v.type === 'tv' && v.seasons;
-      const onclick = isSeries
-        ? `openSeriesPage('${v.id}')`
-        : `openPlayer('${v.archiveId||v.driveId||v.id}','${(v.title||'').replace(/'/g,"\\'")}','${v.poster||''}','${v.year||''}','${v.rating||''}')`;
+      const onclick = `openMovieDetail('${v.id}','${v.type||'movie'}')`;
       const vc = LOCAL_VIEW_COUNTS[String(v.id)];
       const badgeHtml = forceBadgeHtml !== undefined
         ? forceBadgeHtml
@@ -460,9 +458,7 @@
       const localV = LOCAL_VIDEOS.find(v => normalize(v.title) === normalize(title));
       const dispo = localV ? `<span style="color:#e50914;font-size:10px;font-weight:700">▶ DISPO</span>` : '';
       const clickAction = localV
-        ? (localV.type==='tv' && localV.seasons
-            ? `openSeriesPage('${localV.id}')`
-            : `openPlayer('${localV.archiveId||localV.driveId||localV.id}','${localV.title.replace(/'/g,"\\'")}','${localV.poster||''}','${localV.year}','${localV.rating}')`)
+        ? `openMovieDetail('${localV.id}','${localV.type||'movie'}')`
         : `openMovieDetail(${item.id},'${type}')`;
 
       const dataAttrs = !localV
@@ -2412,11 +2408,17 @@
       window._currentRatingId = id;
       window._currentRatingType = type;
       window._currentRatingSelected = 0;
-      // ── 1. Chèche lokal pa ID ──
+      // ── 1. Chèche lokal pa ID (LOCAL_VIDEOS, epi Espas Ayisyen si pa jwenn) ──
       let localMatch = LOCAL_VIDEOS.find(v =>
         String(v.driveId) === String(id) ||
         String(v.archiveId) === String(id) || String(v.id) === String(id)
       );
+      if (!localMatch && typeof _haitiAll === 'function') {
+        localMatch = _haitiAll().find(v =>
+          String(v.driveId) === String(id) ||
+          String(v.archiveId) === String(id) || String(v.id) === String(id)
+        );
+      }
 
       if (localMatch) {
         openLocalDetail(localMatch);
@@ -5893,6 +5895,39 @@
       }
     }
 
+    // ── Ti animasyon "Chajman..." ki parèt pandan yon ti moman anvan videyo a kòmanse jwe ──
+    function _showPlayerLoadingSplash(posterPath) {
+      const old = document.getElementById('_playerLoadingSplash');
+      if (old) old.remove();
+      const video = document.getElementById('mainVideo');
+      const container = video ? video.parentElement : null;
+      if (!container) return;
+      if (getComputedStyle(container).position === 'static') container.style.position = 'relative';
+      const imgSrc = posterPath
+        ? (posterPath.startsWith('http') ? posterPath : IMG_BASE + '/w780' + posterPath)
+        : '';
+      const el = document.createElement('div');
+      el.id = '_playerLoadingSplash';
+      el.style.cssText = 'position:absolute;inset:0;z-index:30;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;';
+      el.innerHTML = `
+        ${imgSrc ? `<img src="${imgSrc}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.32;filter:blur(3px);transform:scale(1.05);">` : ''}
+        <div style="position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:14px;">
+          <div style="width:50px;height:50px;border:3px solid rgba(255,255,255,0.15);border-top-color:#e50914;border-radius:50%;animation:spin 0.8s linear infinite"></div>
+          <div style="color:rgba(255,255,255,0.85);font-size:13px;font-weight:600;letter-spacing:0.5px;">Chargement…</div>
+        </div>`;
+      container.appendChild(el);
+      if (!document.getElementById('spinStyle')) {
+        const s = document.createElement('style');
+        s.id = 'spinStyle';
+        s.textContent = '@keyframes spin{to{transform:rotate(360deg)}}';
+        document.head.appendChild(s);
+      }
+      setTimeout(() => {
+        const e = document.getElementById('_playerLoadingSplash');
+        if (e) { e.style.transition = 'opacity 0.25s ease'; e.style.opacity = '0'; setTimeout(() => e.remove(), 260); }
+      }, 900);
+    }
+
     function _openPlayerDirect(movieId, title, posterPath, year, rating) {
       _safeCall(_clearUpNext); // netwaye rès yon ansyen sesyon "Pwochen..." si genyen
       // ── Garanti modal la louvri TOUJOU, kèlkeswa sa k pase apre ──
@@ -5925,6 +5960,9 @@
           lbl.textContent = labels[_currentAudioLang] || 'FR';
         }
       } catch(e) {}
+
+      // ── Ti animasyon chajman anvan videyo a kòmanse jwe ──
+      try { _showPlayerLoadingSplash(posterPath); } catch(e) {}
 
       // ── Kòmanse fim dirèkteman (pa gen pub anvan) ──
       try {
