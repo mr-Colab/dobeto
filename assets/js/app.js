@@ -892,6 +892,14 @@
         setTimeout(() => initSexLoveCrimeSection(), 3500);
         // Chaje Lurking Monsters
         setTimeout(() => initLurkingMonstersSection(), 3650);
+        // Chaje Disaster
+        setTimeout(() => initDisasterSection(), 3800);
+        // Chaje IMDB TOP250
+        setTimeout(() => initImdbTop250Section(), 3950);
+        // Chaje Hollywood Stars
+        setTimeout(() => initHollywoodStarsSection(), 4100);
+        // Chaje Black Women Movie
+        setTimeout(() => initBlackWomenMovieSection(), 4250);
       } catch(err2) {
         console.error('Erè chajman seksyon segondè:', err2);
       }
@@ -1999,6 +2007,87 @@
         if (data.results && data.results.length)
           el.insertAdjacentHTML('beforeend', data.results.slice(0,14).map(m=>createMovieCard(m,'movie')).join(''));
       } catch(e) {}
+    }
+
+    // ── DISASTER MOVIES ──
+    async function initDisasterSection() {
+      const el = document.getElementById('disasterRow');
+      if (!el) return;
+      el.innerHTML = skeletonCards();
+      try {
+        const data = DEMO_MODE
+          ? { results: DEMO_MOVIES }
+          : await tmdb('/discover/movie', '&with_keywords=10617&sort_by=popularity.desc&vote_count.gte=30');
+        const results = (data.results && data.results.length) ? data.results : DEMO_MOVIES;
+        revealSection('disasterRow', results.slice(0,14).map(m => createMovieCard(m,'movie')).join(''));
+      } catch(e) {
+        revealSection('disasterRow', DEMO_MOVIES.map(m => createMovieCard(m,'movie')).join(''));
+      }
+    }
+
+    // ── IMDB TOP250 ──
+    async function initImdbTop250Section() {
+      const el = document.getElementById('imdbTop250Row');
+      if (!el) return;
+      el.innerHTML = skeletonCards();
+      try {
+        const data = DEMO_MODE
+          ? { results: DEMO_MOVIES }
+          : await tmdb('/discover/movie', '&sort_by=vote_average.desc&vote_count.gte=5000');
+        const results = (data.results && data.results.length) ? data.results : DEMO_MOVIES;
+        revealSection('imdbTop250Row', results.slice(0,14).map(m => createMovieCard(m,'movie')).join(''));
+      } catch(e) {
+        revealSection('imdbTop250Row', DEMO_MOVIES.map(m => createMovieCard(m,'movie')).join(''));
+      }
+    }
+
+    // ── HOLLYWOOD STARS (kat aktè, pa fim) ──
+    function createActorHomeCard(p) {
+      const photo = p.profile_path ? `${IMG_BASE}/w342${p.profile_path}` : '';
+      const safeName = (p.name||'').replace(/'/g,"\\'");
+      return `
+      <div class="movie-card" onclick="openActorPage(${p.id},'${safeName}')">
+        <div class="card-thumb" style="position:relative;overflow:hidden;background:#1a1a1a">
+          ${photo
+            ? `<img src="${photo}" style="width:100%;height:270px;object-fit:cover" alt="${(p.name||'').replace(/"/g,'&quot;')}">`
+            : `<div style="width:100%;height:270px;display:flex;align-items:center;justify-content:center">${iconFallback(52)}</div>`}
+          <div class="card-overlay"><div class="play-circle">👤</div></div>
+        </div>
+        <div class="card-info">
+          <h4 title="${(p.name||'').replace(/"/g,'&quot;')}">${p.name||''}</h4>
+          <div class="card-meta"><span>${p.known_for_department||'Acting'}</span></div>
+        </div>
+      </div>`;
+    }
+    async function initHollywoodStarsSection() {
+      const el = document.getElementById('hollywoodStarsRow');
+      if (!el) return;
+      el.innerHTML = skeletonCards();
+      try {
+        const data = await tmdb('/person/popular', '');
+        const results = (data.results || []).filter(p => p.profile_path);
+        if (!results.length) { const sec = document.getElementById('hollywoodStarsSection'); if (sec) sec.style.display = 'none'; return; }
+        revealSection('hollywoodStarsRow', results.slice(0,14).map(p => createActorHomeCard(p)).join(''));
+      } catch(e) {
+        const sec = document.getElementById('hollywoodStarsSection');
+        if (sec) sec.style.display = 'none';
+      }
+    }
+
+    // ── BLACK WOMEN MOVIE ──
+    async function initBlackWomenMovieSection() {
+      const el = document.getElementById('blackWomenMovieRow');
+      if (!el) return;
+      el.innerHTML = skeletonCards();
+      try {
+        const data = DEMO_MODE
+          ? { results: DEMO_MOVIES }
+          : await tmdb('/discover/movie', '&with_keywords=10092&with_genres=18&sort_by=popularity.desc&vote_count.gte=5');
+        const results = (data.results && data.results.length) ? data.results : DEMO_MOVIES;
+        revealSection('blackWomenMovieRow', results.slice(0,14).map(m => createMovieCard(m,'movie')).join(''));
+      } catch(e) {
+        revealSection('blackWomenMovieRow', DEMO_MOVIES.map(m => createMovieCard(m,'movie')).join(''));
+      }
     }
 
     // ── MUST-WATCH BLACK SHOWS ──
