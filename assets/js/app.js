@@ -835,6 +835,7 @@
       try {
         // Chaje ranje "🇭🇹 Espas Ayisyen" — byen bonè pou li vizib rapid sou akèy la
         setTimeout(() => { if (typeof renderHaitianHomeSection === 'function') renderHaitianHomeSection(); }, 60);
+        setTimeout(() => { if (typeof loadHaitianTitlesFromSupabase === 'function') loadHaitianTitlesFromSupabase(); }, 90);
         // Chaje vrè istwa gade itilizatè a
         setTimeout(() => loadContinueWatchingSection(), 100);
         // Chaje Black Shows
@@ -9358,7 +9359,7 @@
       if (pageId === 'downloadsPage') setTimeout(renderDownloads, 200);
       if (pageId === 'profilePage') setTimeout(() => { renderProfileSelector(); renderAccountInfo(); renderWatchHistory(); dobRefreshHero(); refreshParentalUI(); }, 200);
       if (pageId === 'dramaPage') setTimeout(() => loadDramaFiltered('all'), 100);
-      if (pageId === 'haitiPage')  setTimeout(() => renderHaitiPage(), 100);
+      if (pageId === 'haitiPage')  setTimeout(() => { renderHaitiPage(); if (typeof loadHaitianTitlesFromSupabase === 'function') loadHaitianTitlesFromSupabase(); }, 100);
       if (pageId === 'liveTVPage') setTimeout(() => renderLiveTVPage(), 100);
       if (pageId === 'sportsPage') setTimeout(() => renderSportsPage(), 100);
       window.scrollTo({ top: 0, behavior: 'smooth' });
