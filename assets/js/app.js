@@ -5508,7 +5508,7 @@
     // (seekTo pou rekòmanse + koute pozisyon lekti a pou nou sove l).
     function getYoutubeEmbedUrl(youtubeId) {
       var origin = encodeURIComponent(location.origin);
-      return `https://www.youtube.com/embed/${youtubeId}?autoplay=1&rel=0&modestbranding=1&enablejsapi=1&origin=${origin}`;
+      return `https://www.youtube.com/embed/${youtubeId}?autoplay=1&rel=0&modestbranding=1&enablejsapi=1&controls=0&origin=${origin}`;
     }
     function playYoutube(youtubeId, title) {
       // Nòt: nou pa ka detekte "embedding dezaktive" ak fetch() kliyan-sid
