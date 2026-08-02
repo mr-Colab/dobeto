@@ -4063,6 +4063,41 @@
       <div class="movies-row" id="lurkingMonstersRow"></div>
     </div>
 
+    <!-- Disaster -->
+    <div class="content-section" id="disasterSection">
+      <div class="section-header">
+        <div class="section-title"><span class="accent">Disaster</span></div>
+        <button class="section-more" onclick="showMorePage('disasterRow','Disaster', async(p)=>(await tmdb('/discover/movie','&with_keywords=10617&sort_by=popularity.desc&page='+p)).results.map(m=>createMovieCard(m,'movie')).join(''))">Plus →</button>
+      </div>
+      <div class="movies-row" id="disasterRow"></div>
+    </div>
+
+    <!-- IMDB TOP250 -->
+    <div class="content-section" id="imdbTop250Section">
+      <div class="section-header">
+        <div class="section-title">IMDB <span class="accent">TOP250</span></div>
+        <button class="section-more" onclick="showMorePage('imdbTop250Row','IMDB TOP250', async(p)=>(await tmdb('/discover/movie','&sort_by=vote_average.desc&vote_count.gte=5000&page='+p)).results.map(m=>createMovieCard(m,'movie')).join(''))">Plus →</button>
+      </div>
+      <div class="movies-row" id="imdbTop250Row"></div>
+    </div>
+
+    <!-- Hollywood Stars -->
+    <div class="content-section" id="hollywoodStarsSection">
+      <div class="section-header">
+        <div class="section-title">Hollywood <span class="accent">Stars</span></div>
+      </div>
+      <div class="movies-row" id="hollywoodStarsRow"></div>
+    </div>
+
+    <!-- Black Women Movie -->
+    <div class="content-section" id="blackWomenMovieSection">
+      <div class="section-header">
+        <div class="section-title">Black <span class="accent">Women Movie</span></div>
+        <button class="section-more" onclick="showMorePage('blackWomenMovieRow','Black Women Movie', async(p)=>(await tmdb('/discover/movie','&with_keywords=10092&with_genres=18&sort_by=popularity.desc&page='+p)).results.map(m=>createMovieCard(m,'movie')).join(''))">Plus →</button>
+      </div>
+      <div class="movies-row" id="blackWomenMovieRow"></div>
+    </div>
+
     <!-- Top 10 -->
     <div class="content-section">
       <div class="section-header">
