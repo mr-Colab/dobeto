@@ -1257,15 +1257,20 @@
         </div>`;
       }
       const title = m.title||m.name||'';
+      const year   = raw ? raw.slice(0,4) : '—';
+      const rating = m.vote_average ? m.vote_average.toFixed(1) : '—';
+      const mediaType = m._type === 'tv' ? 'tv' : 'movie';
       const poster = m.poster_path ? `https://image.tmdb.org/t/p/w342${m.poster_path}` : '';
       const typeBadge = m._type === 'tv' ? `<span style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,0.65);color:#aaa;font-size:9px;font-weight:700;padding:3px 7px;border-radius:6px;z-index:2;letter-spacing:.5px">SÉRIE</span>` : '';
       // Deterministic "booked" count based on TMDB id, so it doesn't change on every render
       const seed = (m.id||0) % 15000 + 3000;
-      return `<div class="movie-card" style="flex-shrink:0;width:140px">
-        <div class="card-thumb" style="position:relative;overflow:hidden">
+      // data-tmdb-id/data-media-type/etc. tou pèmèt hover-preview trailer (desktop) travay otomatikman sou kart sa yo
+      return `<div class="movie-card" data-tmdb-id="${m.id}" data-media-type="${mediaType}" data-title="${title.replace(/"/g,'&quot;')}" data-year="${year}" data-rating="${rating}" style="flex-shrink:0;width:140px">
+        <div class="card-thumb" onclick="playUpcomingTrailer(this)" style="position:relative;overflow:hidden;cursor:pointer">
           <img src="${poster}" alt="${title}" style="width:100%;height:210px;object-fit:cover;display:block" onerror="this.style.display='none'">
           ${dateTag}
           ${typeBadge}
+          <div class="card-overlay"><div class="play-circle">▶</div></div>
           <div style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,0.85));padding:20px 8px 8px">
             <div style="color:rgba(255,100,100,0.9);font-size:11px;font-weight:700">🔥 ${seed.toLocaleString()} booked</div>
           </div>
@@ -1273,9 +1278,34 @@
         <div class="card-info">
           <h4 style="font-size:12px">${title}</h4>
           <div class="rappel-btn" data-id="${m.id}" data-title="${title.replace(/"/g,'&quot;')}" onclick="toggleRappel(this)" style="color:#00c6ff;font-size:11px;font-weight:600;margin-top:4px;cursor:pointer">☰+ Rappel!</div>
+          <div onclick="playUpcomingTrailer(this)" style="color:#e50914;font-size:11px;font-weight:600;margin-top:4px;cursor:pointer">🎬 Trailer</div>
         </div>
       </div>`;
     }
+
+    // Chèche trailer/teaser YouTube TMDB pou yon tit k ap vini epi ouvè l nan modal trailer ki deja egziste a
+    window.playUpcomingTrailer = async function(el) {
+      const card = el.closest ? el.closest('.movie-card') : null;
+      if (!card) return;
+      const id    = card.dataset.tmdbId;
+      const type  = card.dataset.mediaType || 'movie';
+      const title = card.dataset.title || '';
+      if (!id) return;
+      try {
+        const videos = DEMO_MODE ? { results: [] } : await tmdb(`/${type}/${id}/videos`);
+        const vids = videos.results || [];
+        const clip = vids.find(v => v.site === 'YouTube' && v.type === 'Trailer' && (v.official === true || v.official === undefined))
+                  || vids.find(v => v.site === 'YouTube' && (v.type === 'Trailer' || v.type === 'Teaser'))
+                  || vids.find(v => v.site === 'YouTube');
+        if (clip) {
+          openTrailerModal(clip.key, title);
+        } else if (typeof showToast === 'function') {
+          showToast(`Trailer pas encore disponible pour "${title}"`);
+        }
+      } catch(e) {
+        if (typeof showToast === 'function') showToast('Erreur réseau — réessayez');
+      }
+    };
 
     // ─── UPCOMING CALENDAR ───
     async function initUpcomingSection() {
