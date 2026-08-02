@@ -4133,7 +4133,16 @@
 
           _lastSearchResults = items;
 
-          if (!items.length) {
+          // ── Chèche tou nan pwòp katalòg nou an (LOCAL_VIDEOS) ──
+          // Sa asire tit ekslizif/mizik ou ajoute (ki pa egziste sou TMDB)
+          // parèt nan rechèch la tou, olye toujou tonbe sou "pa nan katalòg".
+          const _nrm  = s => (s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+          const _qKey = _nrm(query);
+          _lastLocalSearchResults = _qKey
+            ? LOCAL_VIDEOS.filter(v => _nrm(v.title).includes(_qKey))
+            : [];
+
+          if (!items.length && !_lastLocalSearchResults.length) {
             results.innerHTML = '';
             noResult.style.display = 'block';
             return;
@@ -4150,6 +4159,7 @@
     }
     // ─── FILTRE AVANSE ───
     var _lastSearchResults = [];
+    var _lastLocalSearchResults = [];
 
     // ─── FILTRE AVANSE — NOUVEAUX HELPERS ───
     function toggleFilterPanel() {
@@ -4276,10 +4286,18 @@
         }
       }
 
-      if (!filtered.length) { results.innerHTML=''; noResult.style.display='block'; return; }
+      // Filtre kalite pou match lokal yo tou (si yon filtè tip aktive)
+      let localFiltered = _lastLocalSearchResults;
+      if (type) localFiltered = localFiltered.filter(v => v.type === type);
+
+      if (!filtered.length && !localFiltered.length) { results.innerHTML=''; noResult.style.display='block'; return; }
       noResult.style.display='none';
 
-      results.innerHTML = filtered.map(m => {
+      const localHtml = localFiltered
+        .map(v => createLocalCard(v).replace('onclick="', 'onclick="closeSearch();'))
+        .join('');
+
+      results.innerHTML = localHtml + filtered.map(m => {
         const t    = m.title||m.name||'';
         const p    = m.poster_path && (m.poster_path.startsWith('http') ? m.poster_path : posterUrl(m.poster_path,'w185'));
         const y    = (m.release_date||m.first_air_date||'').slice(0,4);
