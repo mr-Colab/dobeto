@@ -35,11 +35,12 @@
     }
 
     // ── Konstwi liy badj hero a: TYPE · ★ rating · HD/4K · ane, tankou HandyFlix ──
-    function buildHeroBadgeRow({ isSeries=false, rating=null, year=null, quality='HD' } = {}) {
+    function buildHeroBadgeRow({ isSeries=false, rating=null, year=null, quality='HD', ratingSource=null } = {}) {
       const parts = [];
       parts.push(`<span class="hero-badge-pill">${isSeries ? 'SÉRIE' : 'FILM'}</span>`);
       if (rating && rating !== '—') {
-        parts.push(`<span class="hero-badge-pill rating">${ICONS.star(12)} ${rating}</span>`);
+        const rtTag = ratingSource === 'rt' ? '<span style="font-size:9px;font-weight:800;opacity:0.75;margin-right:3px;">RT</span>' : '';
+        parts.push(`<span class="hero-badge-pill rating">${rtTag}${ratingSource === 'rt' ? '' : ICONS.star(12)} ${rating}</span>`);
       }
       parts.push(`<span class="hero-badge-pill quality">${quality}</span>`);
       if (year && year !== '—') {
@@ -77,6 +78,19 @@
         if (!res.ok) return null;
         const data = await res.json();
         return (data && data.Response !== 'False' && data.imdbRating && data.imdbRating !== 'N/A') ? data.imdbRating : null;
+      } catch(e) { return null; }
+    }
+
+    // ── Rotten Tomatoes — soti nan menm rekèt OMDb a (tab "Ratings") ──
+    async function omdbRottenTomatoes(imdbId) {
+      if (!imdbId || OMDB_KEY === 'METE_KLE_OMDB_OU_LA') return null;
+      try {
+        const res = await fetch(`https://www.omdbapi.com/?i=${imdbId}&apikey=${OMDB_KEY}`);
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (!data || data.Response === 'False' || !Array.isArray(data.Ratings)) return null;
+        const rt = data.Ratings.find(r => r.Source === 'Rotten Tomatoes');
+        return (rt && rt.Value) ? rt.Value : null; // egzanp: "94%"
       } catch(e) { return null; }
     }
 
@@ -8438,8 +8452,14 @@
       try {
         const data = await tmdb('/trending/all/week');
         const items = (data && data.results ? data.results : []).filter(m => m.backdrop_path).slice(0, limit);
-        return items.map(m => {
+        const slides = await Promise.all(items.map(async (m) => {
           const isTv = m.media_type === 'tv' || (!!m.name && !m.title);
+          // ── Chèche nòt Rotten Tomatoes (pa OMDb, ki mande imdb_id) ──
+          let rtRating = null;
+          try {
+            const ext = await tmdb(`/${isTv ? 'tv' : 'movie'}/${m.id}/external_ids`);
+            if (ext && ext.imdb_id) rtRating = await omdbRottenTomatoes(ext.imdb_id);
+          } catch(e) {}
           return {
             id: 'tmdb-' + m.id,
             tmdbId: m.id,
@@ -8448,11 +8468,13 @@
             description: m.overview || '',
             backdrop: `${IMG_BASE}/original${m.backdrop_path}`,
             poster: m.poster_path ? `${IMG_BASE}/w780${m.poster_path}` : '',
-            rating: m.vote_average ? m.vote_average.toFixed(1) : '—',
+            rating: rtRating || (m.vote_average ? m.vote_average.toFixed(1) : '—'),
+            ratingSource: rtRating ? 'rt' : 'tmdb',
             year: (m.release_date || m.first_air_date || '').slice(0,4) || '—',
             genre: (m.genre_ids||[]).slice(0,3).map(id => (window._tmdbGenres||{})[id]).filter(Boolean).join(', ')
           };
-        });
+        }));
+        return slides;
       } catch(e) { return []; }
     }
 
@@ -8527,7 +8549,7 @@
         // Mete nouvo texte
         if (htitle) htitle.textContent = v.title;
         const hbadges = document.getElementById('heroBadgeRow');
-        if (hbadges) hbadges.innerHTML = buildHeroBadgeRow({ isSeries: v.type === 'tv', rating: v.rating, year: v.year, quality: 'HD' });
+        if (hbadges) hbadges.innerHTML = buildHeroBadgeRow({ isSeries: v.type === 'tv', rating: v.rating, year: v.year, quality: 'HD', ratingSource: v.ratingSource });
         if (hdesc)  hdesc.textContent  = v.description ? v.description.slice(0, 110) + '…' : '';
         // Update genre pills
         const genrePills = document.getElementById('heroGenrePills');
