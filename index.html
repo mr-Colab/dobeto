@@ -8204,11 +8204,9 @@ function createHaitianHomeCard(v) {
   const mediaId   = v.archiveId || v.driveId || '';
   const safeTitle = (v.title||'').replace(/'/g, "\\'");
   const safePoster = (v.poster||'').replace(/'/g, "\\'");
-  const clickAction = isSeries
-    ? `openSeriesPage('${v.id}')`
-    : mediaId
-      ? `openPlayer('${mediaId}','${safeTitle}','${safePoster}','${v.year||''}','${v.rating||''}')`
-      : `toggleReservation('${v.id}','${safeTitle}')`;
+  const clickAction = (mediaId || isSeries)
+    ? `openMovieDetail('${v.id}','${v.type||'movie'}')`
+    : `toggleReservation('${v.id}','${safeTitle}')`;
   const isPlaceholder = !mediaId && !isSeries;
   const isReserved = isPlaceholder && typeof _isReserved === 'function' && _isReserved(v.id);
   const safeAlt = (v.title||'').replace(/"/g,'&quot;');
