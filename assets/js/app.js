@@ -1,4 +1,4 @@
-// ─── TMDB CONFIG ───
+﻿// ─── TMDB CONFIG ───
     // 🔑 Ranplase ak pwòp kle API ou a: https://www.themoviedb.org/settings/api
     const TMDB_PROXY  = 'https://sviymzflfhyvqlyxkabq.supabase.co/functions/v1/tmdb-proxy';
     const FANART_PROXY = 'https://sviymzflfhyvqlyxkabq.supabase.co/functions/v1/fanart-proxy';
@@ -8853,7 +8853,10 @@
       // #loginPage/#registerPage ladan l). Si w fè sa, tokèn Supabase voye tounen
       // an (#access_token=...) antre an konfli ak hash ki te deja la a, epi
       // konneksyon an "pèdi" san erè vizib. Toujou voye URL rasin lan, san hash.
-      const cleanRedirect = window.location.origin + window.location.pathname + window.location.search;
+      const isNativeApp = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+      const cleanRedirect = isNativeApp
+        ? 'com.dobertoflix.app://auth-callback'
+        : window.location.origin + window.location.pathname + window.location.search;
       try {
         const res = await fetch(`${SUPABASE_URL}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(cleanRedirect)}&lang=fr`, {
           method: 'GET',
@@ -10386,6 +10389,26 @@
       initTheme();
       checkiOSInstall();
       checkGoogleCallback();
+    if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
+      window.Capacitor.Plugins.App.addListener('appUrlOpen', async (event) => {
+        const hashIndex = event.url.indexOf('#');
+        if (hashIndex === -1) return;
+        const params = new URLSearchParams(event.url.substring(hashIndex + 1));
+        const access_token = params.get('access_token');
+        if (!access_token) return;
+        try {
+          const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+            headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${access_token}` }
+          });
+          const user = await res.json();
+          if (user && user.email) {
+            const name = user.user_metadata?.full_name || user.email.split('@')[0];
+            loginUser(name, user.email, access_token);
+          }
+        } catch (e) { console.error('Google callback error (native):', e); }
+        if (window.Capacitor.Plugins.Browser) window.Capacitor.Plugins.Browser.close();
+      });
+    }
       applyLang();
       _checkPasswordRecoveryLink();
 
