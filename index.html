@@ -8206,9 +8206,56 @@ function createHaitianHomeCard(v) {
 function renderHaitianHomeSection() {
   const el = document.getElementById('haitianHomeRow');
   const section = document.getElementById('haitianHomeSection');
-  if (!el || typeof HAITI_VIDEOS === 'undefined') return;
-  if (!HAITI_VIDEOS.length) { if (section) section.style.display = 'none'; return; }
-  el.innerHTML = HAITI_VIDEOS.map(v => createHaitianHomeCard(v)).join('');
+  const all = _haitiAll();
+  if (!el) return;
+  if (!all.length) { if (section) section.style.display = 'none'; return; }
+  if (section) section.style.display = '';
+  el.innerHTML = all.map(v => createHaitianHomeCard(v)).join('');
+}
+
+// ── Kontni Ayisyen ajoute nan Panèl Admin (estoke sou Supabase, "haitian_titles") ──
+// Sèvi ak fetch dirèk (PostgREST) — pa depann de SDK supabase-js, ki pa chaje sou paj sa a.
+const HT_SB_URL = 'https://sviymzflfhyvqlyxkabq.supabase.co';
+const HT_SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN2aXltemZsZmh5dnFseXhrYWJxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1MjU5OTMsImV4cCI6MjA5NTEwMTk5M30.ih16oYJcIUxz6kSFBAoOaTc4tc5f-XItIBQoQA5_ixU';
+let HAITI_DYNAMIC = [];
+
+function _haitiAll() {
+  return HAITI_DYNAMIC.concat(HAITI_VIDEOS);
+}
+
+// Chaje tit Ayisyen ke admin la ajoute sou Supabase, epi mete ajou ranje akèy la + paj Ayiti a
+async function loadHaitianTitlesFromSupabase() {
+  try {
+    const res = await fetch(
+      `${HT_SB_URL}/rest/v1/haitian_titles?select=*&is_active=eq.true&order=created_at.desc`,
+      { headers: { apikey: HT_SB_KEY, Authorization: 'Bearer ' + HT_SB_KEY } }
+    );
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const rows = await res.json();
+    HAITI_DYNAMIC = (rows || []).map(row => ({
+      id: 'sb_' + row.id,
+      _sbId: row.id,
+      title: row.title,
+      type: row.type || 'movie',
+      genre: row.genre || '',
+      year: row.year || '',
+      poster: row.poster || '',
+      archiveId: row.archive_id || '',
+      driveId: row.drive_id || '',
+      description: row.description || '',
+      rating: row.rating || '',
+    }));
+  } catch (e) {
+    // Si tab la poko kreye sou Supabase, oswa rezo a echwe — kontinye ak lis estatik la sèlman
+    HAITI_DYNAMIC = [];
+  }
+  renderHaitianHomeSection();
+  const haitiPageEl = document.getElementById('haitiPage');
+  if (haitiPageEl && haitiPageEl.classList.contains('active')) {
+    const src = _haitiAll();
+    const filtered = _haitiCurrentFilter === 'all' ? src : src.filter(v => v.type === _haitiCurrentFilter);
+    _renderHaitiGrid(filtered);
+  }
 }
 
 let _haitiCurrentFilter = 'all';
@@ -8220,7 +8267,7 @@ function renderHaitiPage() {
     btn.style.background = isAll ? '#e50914' : 'rgba(255,255,255,0.07)';
     btn.style.color = isAll ? 'white' : 'rgba(255,255,255,0.5)';
   });
-  _renderHaitiGrid(HAITI_VIDEOS);
+  _renderHaitiGrid(_haitiAll());
 }
 
 function filterHaiti(type) {
@@ -8230,7 +8277,8 @@ function filterHaiti(type) {
     btn.style.background = active ? '#e50914' : 'rgba(255,255,255,0.07)';
     btn.style.color = active ? 'white' : 'rgba(255,255,255,0.5)';
   });
-  const filtered = type === 'all' ? HAITI_VIDEOS : HAITI_VIDEOS.filter(v => v.type === type);
+  const source = _haitiAll();
+  const filtered = type === 'all' ? source : source.filter(v => v.type === type);
   _renderHaitiGrid(filtered);
 }
 
@@ -8314,7 +8362,7 @@ function toggleReservation(id, title) {
   }
   // Rerann griy la pou badj "🔔 Rezève" a mete ajou
   if (typeof _renderHaitiGrid === 'function') {
-    var filtered = _haitiCurrentFilter === 'all' ? HAITI_VIDEOS : HAITI_VIDEOS.filter(v => v.type === _haitiCurrentFilter);
+    var filtered = _haitiCurrentFilter === 'all' ? _haitiAll() : _haitiAll().filter(v => v.type === _haitiCurrentFilter);
     _renderHaitiGrid(filtered);
   }
   // Mete ajou ranje "Espas Ayisyen" sou akèy la tou
@@ -8328,7 +8376,7 @@ function _checkReservationsAvailability() {
     if (!list.length) return;
     var stillPending = [];
     list.forEach(function (id) {
-      var item = HAITI_VIDEOS.find(function (v) { return v.id === id; });
+      var item = _haitiAll().find(function (v) { return v.id === id; });
       var nowAvailable = item && ((item.archiveId && item.archiveId.trim()) || (item.driveId && item.driveId.trim()) || item.seasons);
       if (item && nowAvailable) {
         if (typeof showToast === 'function') showToast('🎬 "' + item.title + '" kounye a disponib! Al gade l.');
@@ -8604,6 +8652,101 @@ document.addEventListener('DOMContentLoaded', _checkReservationsAvailability);
         <div id="adminSendMsg" style="font-size:12px;margin-top:10px;min-height:16px;text-align:center;"></div>
       </div>
 
+      <!-- 🇭🇹 Ajoute Fim/Seri nan Espas Ayisyen -->
+      <div style="background:#111;border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:20px;margin-bottom:16px;">
+        <div style="display:flex;align-items:center;gap:7px;margin-bottom:16px;">
+          <svg width="16" height="11" viewBox="0 0 3 2" style="display:inline-block;border-radius:2px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,0.25)"><rect width="3" height="1" y="0" fill="#00209F"/><rect width="3" height="1" y="1" fill="#D21034"/></svg>
+          <div style="font-size:13px;font-weight:800;color:white;">Ajoute nan Espas Ayisyen</div>
+        </div>
+
+        <!-- Tit -->
+        <div style="margin-bottom:12px;">
+          <div style="font-size:10px;color:#555;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Tit *</div>
+          <input id="adminHtTitle" type="text" placeholder="Ex: Ti Kay La"
+            style="width:100%;background:#1a1a1a;border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:white;padding:10px 12px;font-size:13px;outline:none;box-sizing:border-box;"
+            onfocus="this.style.borderColor='#e50914'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'">
+        </div>
+
+        <!-- Tip + Ane -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+          <div>
+            <div style="font-size:10px;color:#555;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Tip</div>
+            <select id="adminHtType" style="width:100%;background:#1a1a1a;border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:white;padding:10px 12px;font-size:13px;outline:none;">
+              <option value="movie">Fim</option>
+              <option value="tv">Seri</option>
+              <option value="doc">Dokimantè</option>
+              <option value="music">Mizik</option>
+            </select>
+          </div>
+          <div>
+            <div style="font-size:10px;color:#555;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Ane</div>
+            <input id="adminHtYear" type="text" placeholder="2024"
+              style="width:100%;background:#1a1a1a;border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:white;padding:10px 12px;font-size:13px;outline:none;box-sizing:border-box;"
+              onfocus="this.style.borderColor='#e50914'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'">
+          </div>
+        </div>
+
+        <!-- Genre + Nòt -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+          <div>
+            <div style="font-size:10px;color:#555;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Genre</div>
+            <input id="adminHtGenre" type="text" placeholder="Drame"
+              style="width:100%;background:#1a1a1a;border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:white;padding:10px 12px;font-size:13px;outline:none;box-sizing:border-box;"
+              onfocus="this.style.borderColor='#e50914'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'">
+          </div>
+          <div>
+            <div style="font-size:10px;color:#555;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Nòt (0-10)</div>
+            <input id="adminHtRating" type="text" placeholder="8.0"
+              style="width:100%;background:#1a1a1a;border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:white;padding:10px 12px;font-size:13px;outline:none;box-sizing:border-box;"
+              onfocus="this.style.borderColor='#e50914'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'">
+          </div>
+        </div>
+
+        <!-- Poster URL -->
+        <div style="margin-bottom:12px;">
+          <div style="font-size:10px;color:#555;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Lyen Poster (URL imaj)</div>
+          <input id="adminHtPoster" type="text" placeholder="https://..."
+            style="width:100%;background:#1a1a1a;border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:white;padding:10px 12px;font-size:13px;outline:none;box-sizing:border-box;"
+            onfocus="this.style.borderColor='#e50914'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'">
+        </div>
+
+        <!-- Archive.org ID -->
+        <div style="margin-bottom:12px;">
+          <div style="font-size:10px;color:#555;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Archive.org Identifier (si videyo a sou Archive.org)</div>
+          <input id="adminHtArchive" type="text" placeholder="ex: ranmase-2022"
+            style="width:100%;background:#1a1a1a;border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:white;padding:10px 12px;font-size:13px;outline:none;box-sizing:border-box;"
+            onfocus="this.style.borderColor='#e50914'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'">
+        </div>
+
+        <!-- Google Drive ID -->
+        <div style="margin-bottom:12px;">
+          <div style="font-size:10px;color:#555;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Google Drive File ID (si videyo a sou Drive)</div>
+          <input id="adminHtDrive" type="text" placeholder="ex: 1AbCdEfGhIjKlmNoPqRs"
+            style="width:100%;background:#1a1a1a;border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:white;padding:10px 12px;font-size:13px;outline:none;box-sizing:border-box;"
+            onfocus="this.style.borderColor='#e50914'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'">
+        </div>
+
+        <!-- Deskripsyon -->
+        <div style="margin-bottom:16px;">
+          <div style="font-size:10px;color:#555;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Deskripsyon</div>
+          <textarea id="adminHtDesc" placeholder="Yon ti rezime kontni an..." rows="3"
+            style="width:100%;background:#1a1a1a;border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:white;padding:10px 12px;font-size:13px;outline:none;box-sizing:border-box;resize:none;font-family:inherit;"
+            onfocus="this.style.borderColor='#e50914'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'"></textarea>
+        </div>
+
+        <button id="adminHtSaveBtn" onclick="_adminAddHaitianTitle()"
+          style="width:100%;background:linear-gradient(90deg,#00209F,#D21034);border:none;color:white;padding:14px;border-radius:10px;font-size:15px;font-weight:800;cursor:pointer;transition:opacity 0.2s;">
+          Ajoute nan Espas Ayisyen
+        </button>
+        <div id="adminHtMsg" style="font-size:12px;margin-top:10px;min-height:16px;text-align:center;"></div>
+
+        <!-- Lis tit ki ajoute deja -->
+        <div style="margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.07);">
+          <div style="font-size:10px;color:#555;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;">Tit ki ajoute nan Supabase</div>
+          <div id="adminHtList"><div style="color:#555;font-size:12px;padding:8px 0;">Chajman...</div></div>
+        </div>
+      </div>
+
     </div>
   </div>
 
@@ -8636,6 +8779,123 @@ document.addEventListener('DOMContentLoaded', _checkReservationsAvailability);
       const el = document.getElementById('adminSubCount');
       if (el) el.textContent = count || 0;
     } catch(e) {}
+
+    // Chaje lis tit Ayisyen ki deja ajoute
+    if (typeof _adminLoadHaitianList === 'function') _adminLoadHaitianList();
+  }
+
+  // ── Admin: ajoute yon fim/seri Ayisyen sou Supabase (tab "haitian_titles") ──
+  async function _adminAddHaitianTitle() {
+    const titleEl = document.getElementById('adminHtTitle');
+    const title   = (titleEl?.value || '').trim();
+    const type    = document.getElementById('adminHtType')?.value || 'movie';
+    const genre   = (document.getElementById('adminHtGenre')?.value || '').trim();
+    const year    = (document.getElementById('adminHtYear')?.value || '').trim();
+    const rating  = (document.getElementById('adminHtRating')?.value || '').trim();
+    const poster  = (document.getElementById('adminHtPoster')?.value || '').trim();
+    const archiveId = (document.getElementById('adminHtArchive')?.value || '').trim();
+    const driveId   = (document.getElementById('adminHtDrive')?.value || '').trim();
+    const desc      = (document.getElementById('adminHtDesc')?.value || '').trim();
+    const btn   = document.getElementById('adminHtSaveBtn');
+    const msgEl = document.getElementById('adminHtMsg');
+
+    if (!title) {
+      if (msgEl) { msgEl.style.color = '#e50914'; msgEl.textContent = '⚠ Mete yon tit.'; }
+      return;
+    }
+
+    if (btn) { btn.disabled = true; btn.textContent = 'Ap ajoute...'; }
+    if (msgEl) msgEl.textContent = '';
+
+    try {
+      const res = await fetch(`${HT_SB_URL}/rest/v1/haitian_titles`, {
+        method: 'POST',
+        headers: {
+          apikey: HT_SB_KEY,
+          Authorization: 'Bearer ' + HT_SB_KEY,
+          'Content-Type': 'application/json',
+          Prefer: 'return=representation'
+        },
+        body: JSON.stringify({
+          title, type, genre, year, rating, poster,
+          archive_id: archiveId, drive_id: driveId, description: desc
+        })
+      });
+      if (!res.ok) {
+        const errBody = await res.text().catch(()=> '');
+        throw new Error('HTTP ' + res.status + (errBody ? ' — ' + errBody : ''));
+      }
+
+      if (msgEl) { msgEl.style.color = '#4caf50'; msgEl.textContent = '✅ "' + title + '" ajoute nan Espas Ayisyen!'; }
+      ['adminHtTitle','adminHtGenre','adminHtYear','adminHtRating','adminHtPoster','adminHtArchive','adminHtDrive','adminHtDesc'].forEach(id => {
+        const e = document.getElementById(id);
+        if (e) e.value = '';
+      });
+
+      await _adminLoadHaitianList();
+      if (typeof loadHaitianTitlesFromSupabase === 'function') await loadHaitianTitlesFromSupabase();
+    } catch (e) {
+      if (msgEl) {
+        msgEl.style.color = '#e50914';
+        const isMissingTable = /404|relation.*does not exist/i.test(e.message || '');
+        msgEl.textContent = isMissingTable
+          ? '⚠ Tab "haitian_titles" pa kreye sou Supabase ankò. Kreye l dabò (SQL nan dokiman an).'
+          : 'Erè: ' + (e.message || 'Eseye ankò.');
+      }
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = 'Ajoute nan Espas Ayisyen'; }
+    }
+  }
+
+  // ── Admin: chaje lis tit Ayisyen ki deja ajoute, ak bouton efase ──
+  async function _adminLoadHaitianList() {
+    const wrap = document.getElementById('adminHtList');
+    if (!wrap) return;
+    wrap.innerHTML = '<div style="color:#555;font-size:12px;padding:8px 0;">Chajman...</div>';
+    try {
+      const res = await fetch(
+        `${HT_SB_URL}/rest/v1/haitian_titles?select=id,title,type,year,is_active&order=created_at.desc`,
+        { headers: { apikey: HT_SB_KEY, Authorization: 'Bearer ' + HT_SB_KEY } }
+      );
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const rows = await res.json();
+      if (!rows || !rows.length) {
+        wrap.innerHTML = '<div style="color:#555;font-size:12px;padding:8px 0;">Poko gen tit ajoute.</div>';
+        return;
+      }
+      const typeLabel = { movie:'Fim', tv:'Seri', doc:'Dokimantè', music:'Mizik' };
+      wrap.innerHTML = rows.map(row => `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#1a1a1a;border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:8px 10px;margin-bottom:6px;">
+          <div style="min-width:0;">
+            <div style="color:white;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${row.title}</div>
+            <div style="color:#555;font-size:10px;">${typeLabel[row.type] || row.type || 'Fim'} • ${row.year || '—'}</div>
+          </div>
+          <button onclick="_adminDeleteHaitianTitle('${row.id}')"
+            style="background:rgba(229,9,20,0.15);border:1px solid rgba(229,9,20,0.3);color:#e50914;border-radius:6px;padding:6px 10px;font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0;">Efase</button>
+        </div>`).join('');
+    } catch (e) {
+      const isMissingTable = /404/.test(e.message || '');
+      wrap.innerHTML = isMissingTable
+        ? '<div style="color:#f5c518;font-size:11px;padding:8px 0;">⚠ Tab "haitian_titles" pa kreye sou Supabase ankò.</div>'
+        : '<div style="color:#e50914;font-size:11px;padding:8px 0;">Erè chajman lis la.</div>';
+    }
+  }
+
+  // ── Admin: efase yon tit Ayisyen sou Supabase ──
+  async function _adminDeleteHaitianTitle(id) {
+    if (!confirm('Efase tit sa a nan Espas Ayisyen?')) return;
+    try {
+      const res = await fetch(`${HT_SB_URL}/rest/v1/haitian_titles?id=eq.${id}`, {
+        method: 'DELETE',
+        headers: { apikey: HT_SB_KEY, Authorization: 'Bearer ' + HT_SB_KEY }
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      await _adminLoadHaitianList();
+      if (typeof loadHaitianTitlesFromSupabase === 'function') await loadHaitianTitlesFromSupabase();
+      if (typeof showToast === 'function') showToast('🗑 Tit la efase.');
+    } catch (e) {
+      alert('Erè pandan efase a: ' + (e.message || ''));
+    }
   }
 
   async function _adminSendEmail() {
