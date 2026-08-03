@@ -94,20 +94,32 @@
       } catch(e) { return null; }
     }
 
+    const TMDB_CACHE_TTL = 10 * 60 * 1000;
     async function tmdb(endpoint, params='') {
+      const cacheKey = `tmdb_c_${endpoint}_${params}_${(typeof currentLang!=='undefined'&&currentLang==='en')?'en-US':'fr-FR'}`;
+      try {
+        const cached = localStorage.getItem(cacheKey);
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          if (Date.now() - parsed.ts < TMDB_CACHE_TTL) return parsed.data;
+        }
+      } catch(eCache) {}
       const apiLang = (typeof currentLang !== 'undefined' && currentLang === 'en') ? 'en-US' : 'fr-FR';
       const url = `${TMDB_PROXY}?endpoint=${encodeURIComponent(endpoint)}&language=${apiLang}&params=${encodeURIComponent(params)}`;
       try {
         const res = await fetch(url);
         if (!res.ok) throw new Error('TMDB ' + res.status);
         const data = await res.json();
+        try { localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), data })); } catch(eSave) {}
         return data;
       } catch(e) {
         try {
           const url2 = `${TMDB_PROXY}?endpoint=${encodeURIComponent(endpoint)}&params=${encodeURIComponent(params)}`;
           const res2 = await fetch(url2);
           if (!res2.ok) throw new Error('TMDB error');
-          return res2.json();
+          const data2 = await res2.json();
+          try { localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), data: data2 })); } catch(eSave2) {}
+          return data2;
         } catch(e2) {
           DEMO_MODE = true;
           throw e2;
