@@ -10171,13 +10171,15 @@
         <div style="position:fixed;bottom:0;left:0;right:0;z-index:100101;background:#1a1a1a;
           border-radius:20px 20px 0 0;padding:24px 20px 36px;animation:slideUp 0.3s ease">
           <div style="width:40px;height:4px;background:#333;border-radius:2px;margin:0 auto 20px"></div>
-          <p style="font-size:13px;color:#888;margin-bottom:16px;text-align:center">Partager <strong style="color:white">"${title}"</strong></p>
-          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px">
+          <p style="font-size:13px;color:#888;margin-bottom:16px;text-align:center">${currentLang==='en'?'Share':'Partager'} <strong style="color:white">"${title}"</strong></p>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px">
             ${[
-              { icon:'💬', name:'WhatsApp', url:`https://wa.me/?text=${encodeURIComponent(text+' '+url)}` },
-              { icon:'📘', name:'Facebook', url:`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}&quote=${encodeURIComponent(text)}` },
-              { icon:'', name:'Twitter',  url:`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}` },
-              { icon:'✉', name:'Email',    url:`mailto:?subject=${encodeURIComponent('DOBERTO-FLIX — '+title)}&body=${encodeURIComponent(text+'\n\n'+url)}` },
+              { icon:'<svg viewBox="0 0 24 24" width="24" height="24"><path fill="#25D366" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.79.47 3.48 1.29 4.94L2 22l5.28-1.38a9.87 9.87 0 0 0 4.76 1.21h.01c5.46 0 9.9-4.45 9.9-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm5.8 14.06c-.24.68-1.4 1.32-1.93 1.4-.5.08-1.11.11-1.79-.11-.41-.13-.94-.31-1.62-.6-2.85-1.23-4.71-4.1-4.85-4.29-.14-.19-1.16-1.54-1.16-2.94 0-1.4.73-2.08 1-2.37.24-.26.53-.32.71-.32h.5c.16 0 .38-.03.58.44.24.57.79 1.96.86 2.1.07.14.11.31.02.5-.09.19-.14.31-.28.47-.14.16-.29.36-.42.48-.14.14-.28.29-.12.57.16.28.71 1.17 1.53 1.9 1.05.93 1.94 1.22 2.22 1.36.28.14.44.12.6-.07.16-.19.68-.79.87-1.06.19-.28.37-.23.63-.14.26.09 1.63.77 1.91.91.28.14.47.21.54.33.07.12.07.68-.17 1.36z"/></svg>', name:'WhatsApp', url:`https://wa.me/?text=${encodeURIComponent(text+' '+url)}` },
+              { icon:'<svg viewBox="0 0 24 24" width="24" height="24"><path fill="#1877F2" d="M22 12a10 10 0 1 0-11.5 9.9v-7H7.9V12h2.6V9.8c0-2.6 1.5-4 3.9-4 1.1 0 2.3.2 2.3.2v2.5h-1.3c-1.3 0-1.7.8-1.7 1.6V12h2.9l-.5 2.9h-2.4v7A10 10 0 0 0 22 12z"/></svg>', name:'Facebook', url:`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}&quote=${encodeURIComponent(text)}` },
+              { icon:'<svg viewBox="0 0 24 24" width="24" height="24"><path fill="#fff" d="M18.9 2H22l-7.6 8.7L23 22h-6.9l-5.4-6.6L4.4 22H1.3l8.1-9.3L1 2h7l4.9 6z"/></svg>', name:'Twitter',  url:`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}` },
+              { icon:'<svg viewBox="0 0 24 24" width="24" height="24"><path fill="#8E8E93" d="M2 5.5A1.5 1.5 0 0 1 3.5 4h17A1.5 1.5 0 0 1 22 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 18.5v-13zm2 .7v.3l8 5.8 8-5.8v-.3H4zm16 2.4-7.4 5.4a1 1 0 0 1-1.2 0L4 8.6V18h16V8.6z"/></svg>', name:'Email', url:`mailto:?subject=${encodeURIComponent('DOBERTO-FLIX — '+title)}&body=${encodeURIComponent(text+'\n\n'+url)}` },
+              { icon:'<svg viewBox="0 0 24 24" width="24" height="24"><path fill="#29B6F6" d="M22 4.5 19 20c-.2.9-.8 1.1-1.6.7l-4.4-3.3-2.1 2c-.2.2-.4.4-.9.4l.3-4.6L18.9 7c.4-.3-.1-.5-.6-.2L7.4 13.6l-4.4-1.4c-1-.3-1-1 .2-1.4L20.6 3.7c.8-.3 1.5.2 1.4.8z"/></svg>', name:'Telegram', url:`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}` },
+              { icon:'<svg viewBox="0 0 24 24" width="24" height="24"><path fill="#8E8E93" d="M4 3.5A1.5 1.5 0 0 0 2.5 5v11A1.5 1.5 0 0 0 4 17.5h2v3.3c0 .4.5.7.8.4l4.2-3.7H20a1.5 1.5 0 0 0 1.5-1.5V5A1.5 1.5 0 0 0 20 3.5H4z"/></svg>', name:'SMS', url:`sms:?body=${encodeURIComponent(text+' '+url)}` },
             ].map(s=>`
               <a href="${s.url}" target="_blank" onclick="document.getElementById('shareSheet').remove()"
                 style="display:flex;flex-direction:column;align-items:center;gap:8px;
@@ -10185,7 +10187,7 @@
                 border-radius:12px;padding:16px 8px;text-decoration:none;transition:background 0.2s"
                 onmouseover="this.style.background='rgba(255,255,255,0.1)'"
                 onmouseout="this.style.background='rgba(255,255,255,0.05)'">
-                <span style="font-size:28px">${s.icon}</span>
+                <span style="display:flex;align-items:center;justify-content:center;width:28px;height:28px">${s.icon}</span>
                 <span style="font-size:11px;color:#888">${s.name}</span>
               </a>`).join('')}
           </div>
@@ -10195,11 +10197,11 @@
             align-items:center;justify-content:center;gap:8px;transition:background 0.2s"
             onmouseover="this.style.background='rgba(255,255,255,0.1)'"
             onmouseout="this.style.background='rgba(255,255,255,0.06)'">
-            🔗 Copier le lien
+            <svg viewBox="0 0 24 24" width="16" height="16" style="vertical-align:-3px;margin-right:4px"><path fill="none" stroke="white" stroke-width="2" d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.5 1.4"/><path fill="none" stroke="white" stroke-width="2" d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.4-1.4"/></svg>${currentLang==='en'?'Copy link':'Copier le lien'}
           </button>
           <button onclick="document.getElementById('shareSheet').remove()" style="width:100%;margin-top:10px;
             background:none;border:none;color:#555;font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;padding:8px">
-            Annuler
+            ${currentLang==='en'?'Cancel':'Annuler'}
           </button>
         </div>`;
 
