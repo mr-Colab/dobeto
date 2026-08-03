@@ -17,6 +17,17 @@
     align-items: center;
     padding: 24px 20px 60px;
   }
+  .lang-switch {
+    align-self: flex-end;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
   .logo {
     display: flex;
     align-items: center;
@@ -132,45 +143,68 @@
 </head>
 <body>
 
+  <button class="lang-switch" onclick="toggleLang()" id="langBtn">EN</button>
+
   <div class="logo">
     <div class="logo-box">D</div>
     <div class="logo-text">DOBERTO<span>-FLIX</span></div>
   </div>
 
-  <h1>Gade fim &amp; seri gratis dirèkteman sou telefòn ou</h1>
-  <p class="subtitle">Enstale app Android DOBERTO-FLIX la — HD, san limit, san Google Play.</p>
+  <h1 data-fr="Regardez films &amp; séries gratuitement sur votre téléphone" data-en="Watch movies &amp; series free on your phone">Regardez films &amp; séries gratuitement sur votre téléphone</h1>
+  <p class="subtitle" data-fr="Installez l'application Android DOBERTO-FLIX — HD, sans limite, sans Google Play." data-en="Install the DOBERTO-FLIX Android app — HD, unlimited, no Google Play needed.">Installez l'application Android DOBERTO-FLIX — HD, sans limite, sans Google Play.</p>
 
   <a href="/doberto-flix.apk" download class="download-btn">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-    Telechaje App la
+    <span data-fr="Télécharger l'App" data-en="Download the App">Télécharger l'App</span>
   </a>
-  <div class="file-info">Fichye .apk · Android 8.0+</div>
+  <div class="file-info" data-fr="Fichier .apk · Android 8.0+" data-en="APK file · Android 8.0+">Fichier .apk · Android 8.0+</div>
 
   <div class="steps">
-    <h2>Kijan pou enstale l</h2>
+    <h2 data-fr="Comment l'installer" data-en="How to install it">Comment l'installer</h2>
     <div class="step">
       <div class="step-num">1</div>
-      <div class="step-text">Klike bouton <strong>"Telechaje App la"</strong> anwo a.</div>
+      <div class="step-text" data-fr='Cliquez sur <strong>"Télécharger l&#39;App"</strong> ci-dessus.' data-en='Tap <strong>"Download the App"</strong> above.'>Cliquez sur <strong>"Télécharger l'App"</strong> ci-dessus.</div>
     </div>
     <div class="step">
       <div class="step-num">2</div>
-      <div class="step-text">Telefòn ou ka mande w otorize <strong>"sous enkoni"</strong> (Unknown sources) — aksepte l, sa nòmal pou app ki pa soti sou Google Play.</div>
+      <div class="step-text" data-fr='Votre téléphone peut demander d&#39;autoriser les <strong>"sources inconnues"</strong> — acceptez, c&#39;est normal pour une app qui ne vient pas de Google Play.' data-en='Your phone may ask to allow <strong>"unknown sources"</strong> — accept it, this is normal for apps not from Google Play.'>Votre téléphone peut demander d'autoriser les <strong>"sources inconnues"</strong> — acceptez, c'est normal pour une app qui ne vient pas de Google Play.</div>
     </div>
     <div class="step">
       <div class="step-num">3</div>
-      <div class="step-text">Klike sou fichye <strong>doberto-flix.apk</strong> ki telechaje a, epi klike <strong>Enstale</strong>.</div>
+      <div class="step-text" data-fr='Ouvrez le fichier <strong>doberto-flix.apk</strong> téléchargé, puis appuyez sur <strong>Installer</strong>.' data-en='Open the downloaded <strong>doberto-flix.apk</strong> file, then tap <strong>Install</strong>.'>Ouvrez le fichier <strong>doberto-flix.apk</strong> téléchargé, puis appuyez sur <strong>Installer</strong>.</div>
     </div>
     <div class="step">
       <div class="step-num">4</div>
-      <div class="step-text">Louvri app la, konekte, epi kòmanse gade!</div>
+      <div class="step-text" data-fr="Ouvrez l'app, connectez-vous, et profitez!" data-en="Open the app, sign in, and enjoy!">Ouvrez l'app, connectez-vous, et profitez!</div>
     </div>
   </div>
 
   <div class="safety-note">
-    <strong>San danje?</strong> Wi — app sa a soti dirèkteman sou sèvè ofisyèl DOBERTO-FLIX (dobertoflix.com), pa gen okenn lojisyèl parazit ladan l. Android ap toujou montre yon avètisman jenerik pou nenpòt app ki pa soti sou Play Store — sa pa vle di li danjere.
+    <strong data-fr="Est-ce sûr ?" data-en="Is this safe?">Est-ce sûr ?</strong>
+    <span data-fr=" Oui — cette application provient directement du serveur officiel DOBERTO-FLIX (dobertoflix.com), sans aucun logiciel indésirable. Android affiche toujours un avertissement générique pour toute app hors Play Store — cela ne signifie pas qu'elle est dangereuse." data-en=" Yes — this app comes directly from the official DOBERTO-FLIX server (dobertoflix.com), with no bundled malware. Android always shows a generic warning for apps outside the Play Store — that doesn't mean it's dangerous.">
+     Oui — cette application provient directement du serveur officiel DOBERTO-FLIX (dobertoflix.com), sans aucun logiciel indésirable. Android affiche toujours un avertissement générique pour toute app hors Play Store — cela ne signifie pas qu'elle est dangereuse.
+    </span>
   </div>
 
   <footer>© 2026 DOBERTO-FLIX · dobertoflix.com</footer>
+
+<script>
+  var lang = localStorage.getItem('dob_lang') || 'fr';
+  function applyLang() {
+    document.documentElement.lang = lang;
+    document.getElementById('langBtn').textContent = lang === 'fr' ? 'EN' : 'FR';
+    document.querySelectorAll('[data-fr]').forEach(function(el) {
+      var val = lang === 'en' ? el.getAttribute('data-en') : el.getAttribute('data-fr');
+      if (val) el.innerHTML = val;
+    });
+  }
+  function toggleLang() {
+    lang = lang === 'fr' ? 'en' : 'fr';
+    localStorage.setItem('dob_lang', lang);
+    applyLang();
+  }
+  applyLang();
+</script>
 
 </body>
 </html>
