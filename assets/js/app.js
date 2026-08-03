@@ -9065,7 +9065,8 @@
       if (!user.name) return;
       const handle = user.name.toLowerCase().replace(/\s+/g, '');
       const url = `${location.origin}/?user=${encodeURIComponent(handle)}`;
-      if (navigator.share) {
+      const isNativeAppShare = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+      if (navigator.share && !isNativeAppShare) {
         navigator.share({ title: `Profil ${user.name} — DOBERTO-FLIX`, url });
       } else {
         navigator.clipboard.writeText(url).then(() => showToast('🔗 Lyen kopye!'));
@@ -10166,8 +10167,8 @@
       const sheet = document.createElement('div');
       sheet.id = 'shareSheet';
       sheet.innerHTML = `
-        <div onclick="document.getElementById('shareSheet').remove()" style="position:fixed;inset:0;z-index:9800;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px)"></div>
-        <div style="position:fixed;bottom:0;left:0;right:0;z-index:9801;background:#1a1a1a;
+        <div onclick="document.getElementById('shareSheet').remove()" style="position:fixed;inset:0;z-index:100100;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px)"></div>
+        <div style="position:fixed;bottom:0;left:0;right:0;z-index:100101;background:#1a1a1a;
           border-radius:20px 20px 0 0;padding:24px 20px 36px;animation:slideUp 0.3s ease">
           <div style="width:40px;height:4px;background:#333;border-radius:2px;margin:0 auto 20px"></div>
           <p style="font-size:13px;color:#888;margin-bottom:16px;text-align:center">Partager <strong style="color:white">"${title}"</strong></p>
@@ -10203,7 +10204,8 @@
         </div>`;
 
       // Essaye Web Share API natif (Android/iOS)
-      if (navigator.share) {
+      const isNativeAppShare = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+      if (navigator.share && !isNativeAppShare) {
         navigator.share({ title: 'DOBERTO-FLIX — '+title, text, url }).catch(()=>{});
         return;
       }
