@@ -7099,24 +7099,6 @@
       const controls = document.getElementById('playerControls');
       const embedUrl = getDriveEmbedUrl(driveId);
 
-      // ── Google Drive fèt pou anbakman "peyizaj" (òdinatè), pa pòtre
-      // telefòn — kèlkeswa ki bwat/rapò nou ba li, UI entèn li pa rann
-      // byen an pòtre. Lock ekran an peyizaj pandan l ap jwe; closePlayer()
-      // deja retounen an pòtre lè fim nan fèmen. (Fullscreen anvan: sou
-      // pifò navigatè mobil, screen.orientation.lock mande dokiman an
-      // fullscreen anvan li aksepte — si sa echwe san silans, ekran an
-      // senpleman pa vire, anyen pa kase.) ──
-      try {
-        const modalEl = document.getElementById('videoModal');
-        const doLock = function() {
-          try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function(){}); }
-          catch(e) {}
-        };
-        const reqFs = modalEl && (modalEl.requestFullscreen || modalEl.webkitRequestFullscreen);
-        if (reqFs) { Promise.resolve(reqFs.call(modalEl)).then(doLock).catch(doLock); }
-        else { doLock(); }
-      } catch(e) {}
-
       // Itilize iframe pou Google Drive (pi fiab pase <video> dirèk)
       video.style.display = 'none';
       noScreen.style.display = 'none';
@@ -7132,16 +7114,9 @@
       iframe.src = embedUrl;
       iframe.allow = 'autoplay; fullscreen';
       iframe.allowFullscreen = true;
-      // Pa etire iframe a plen ekran an (100% height): sou telefòn pòtre,
-      // sa fè "preview" Google Drive a vin twò wo e kontwòl entèn Google yo
-      // (barre pwogrè, boutons) gaye tèt anba san sans, ak gwo espas nwa.
-      // Google Drive limenm rekòmande yon bwat 4:3 (640×480) pou "preview"
-      // iframe la — se sa fòma UI entèn li (barre skrèl + kontwòl) prevwa,
-      // pa yon 16:9 estrikteman videyo. playerArea a (flex+center) santre l.
       iframe.style.cssText = `
-        aspect-ratio:4/3; width:auto; height:auto;
-        max-width:100%; max-height:100%;
-        border:none; background:#000; display:block; margin:auto;
+        width:100%; height:100%; border:none;
+        position:absolute; inset:0; background:#000;
       `;
       playerArea.appendChild(iframe);
 
@@ -7693,12 +7668,6 @@
       try {
         if (screen.orientation && screen.orientation.lock) {
           screen.orientation.lock('portrait').catch(() => {});
-        }
-      } catch(e) {}
-      try {
-        const exitFs = document.exitFullscreen || document.webkitExitFullscreen;
-        if ((document.fullscreenElement || document.webkitFullscreenElement) && exitFs) {
-          exitFs.call(document).catch(function(){});
         }
       } catch(e) {}
 
