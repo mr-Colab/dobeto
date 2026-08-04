@@ -2345,7 +2345,7 @@
     // ─── HERO DYNAMIK ───
     async function updateHero(movie) {
       // Eseye Fanart pou hero background
-      let bg = movie.backdrop_path ? `${IMG_BASE}/original${movie.backdrop_path}` : '';
+      let bg = movie.backdrop_path ? `${IMG_BASE}/w1280${movie.backdrop_path}` : '';
       try {
         if (movie.imdb_id) {
           const fa = await fanart(movie.imdb_id, 'movies');
@@ -8491,7 +8491,7 @@
             type: isTv ? 'tv' : 'movie',
             title: m.title || m.name || '',
             description: m.overview || '',
-            backdrop: `${IMG_BASE}/original${m.backdrop_path}`,
+            backdrop: `${IMG_BASE}/w1280${m.backdrop_path}`,
             poster: m.poster_path ? `${IMG_BASE}/w780${m.poster_path}` : '',
             rating: rtRating || (m.vote_average ? m.vote_average.toFixed(1) : '—'),
             ratingSource: rtRating ? 'rt' : 'tmdb',
@@ -8556,6 +8556,11 @@
       const hdesc = document.getElementById('heroDesc');
       const heroContent = document.querySelector('.hero-content') || htitle?.parentElement;
       if (!heroBg) return;
+
+      // Kòmanse telechaje imaj la an paralèl ak fondu a, pou l gen tan
+      // rive nan cache navigatè a anvan n bezwen l — evite yon "twou nwa"
+      // pandan imaj la ap telechaje.
+      try { const _pre = new Image(); _pre.src = v.backdrop || v.poster; } catch(e) {}
 
       // Fondu soti — background
       heroBg.style.transition = 'opacity 0.6s ease';
@@ -8655,7 +8660,7 @@
               if (heroBg) {
                 heroBg.style.background = `
                   linear-gradient(to top, rgba(10,10,10,0.95) 0%, rgba(10,10,10,0.55) 22%, transparent 48%),
-                  url('https://image.tmdb.org/t/p/original${details.backdrop_path}') top center / cover no-repeat`;
+                  url('https://image.tmdb.org/t/p/w1280${details.backdrop_path}') top center / cover no-repeat`;
               }
             }
           } catch(e) {}
