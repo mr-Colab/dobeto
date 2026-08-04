@@ -8719,8 +8719,8 @@
 
     // ─── SERIES PAGE ───
     function openSeriesPage(seriesId) {
-      const series = LOCAL_VIDEOS.find(v => v.id === seriesId);
-      if (!series || !series.seasons) return;
+      const series = LOCAL_VIDEOS.find(v => String(v.id) === String(seriesId));
+      if (!series || !series.seasons) { showToast('Kontni sa a poko disponib.'); return; }
       // ── Limit 5 gratis, apre sa VIP (seri a konte kòm 1 sèl inite, tout episòd gratis apre) ──
       if (!_checkFreeLimitGate('series_' + seriesId, function () { openSeriesPage(seriesId); })) return;
 
@@ -8778,7 +8778,7 @@
     }
 
     function renderSeriesEps(seriesId, seasonNum) {
-      const series = LOCAL_VIDEOS.find(v => v.id === seriesId);
+      const series = LOCAL_VIDEOS.find(v => String(v.id) === String(seriesId));
       if (!series) return;
       const season = series.seasons.find(s => s.season === seasonNum);
       if (!season) return;
