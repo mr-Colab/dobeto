@@ -792,6 +792,14 @@
       };
       const ids = ['popularMovies','newMovies','trendingSeries','top10Movies','continueWatching'];
       ids.forEach(id => { const el=document.getElementById(id); if(el) el.innerHTML=skeletonCards(); });
+      // ── Tout lòt ranje ki chaje pita (Hollywood Stars, IMDB Top250, Marvel,
+      // elt.) ka pran jiska 4+ segond anvan setTimeout pa yo deklanche pi ba.
+      // San sa, itilizatè a wè tit seksyon an ("Hollywood Stars") ak yon gwo
+      // twou vid anba l pandan tout tan sa a. Ranpli yo ak menm skeleton
+      // "shimmer" la depi kòmansman, pou yo pa janm parèt vid. ──
+      document.querySelectorAll('.content-section .movies-row').forEach(el => {
+        if (el && !el.innerHTML.trim()) el.innerHTML = skeletonCards();
+      });
 
       try {
         let popular, nowPlaying, trending, topRated, tvTrending;
@@ -2337,7 +2345,7 @@
     // ─── HERO DYNAMIK ───
     async function updateHero(movie) {
       // Eseye Fanart pou hero background
-      let bg = movie.backdrop_path ? `${IMG_BASE}/original${movie.backdrop_path}` : '';
+      let bg = movie.backdrop_path ? `${IMG_BASE}/w1280${movie.backdrop_path}` : '';
       try {
         if (movie.imdb_id) {
           const fa = await fanart(movie.imdb_id, 'movies');
@@ -2426,6 +2434,11 @@
     }
 
     async function openMovieDetail(id, type='movie') {
+      // Kèk kat (istwa, rekòmandasyon, elt.) konstwi onclick la ak yon chan
+      // ki ka manke (ex: '${h.type}'), sa ki ka bay yon string vid '' oswa
+      // literalman "undefined" — pa menm bagay ak yon vrè JS `undefined`,
+      // kidonk default paramèt la pa ka ratrape sa. Normalize l isit la.
+      if (!type || type === 'undefined' || type === 'null') type = 'movie';
       // ── Gad Kontrol Parantal ──
       if (isKidsMode()) {
         showToast('Contenu non disponible en Mode Enfants');
@@ -2435,14 +2448,26 @@
       window._currentRatingType = type;
       window._currentRatingSelected = 0;
       // ── 1. Chèche lokal pa ID (LOCAL_VIDEOS, epi Espas Ayisyen si pa jwenn) ──
+      // NÒT: mache tou verifye 'type' a — san sa, yon ID fim/seri TMDB ka
+      // matche pa aksidan ak yon lòt antre lokal ki gen menm nimewo ID men
+      // ki se yon lòt kalite kontni nèt (sa te fè yon klik sou yon seri TV
+      // voye moun nan yon fim/seri lokal ki pa gen anyen pou wè avè l).
       let localMatch = LOCAL_VIDEOS.find(v =>
-        String(v.driveId) === String(id) ||
-        String(v.archiveId) === String(id) || String(v.id) === String(id)
+        (v.type || 'movie') === type && (
+          (v.driveId && String(v.driveId) === String(id)) ||
+          (v.archiveId && String(v.archiveId) === String(id)) ||
+          (v.id && String(v.id) === String(id)) ||
+          (v.tmdbId && String(v.tmdbId) === String(id))
+        )
       );
       if (!localMatch && typeof _haitiAll === 'function') {
         localMatch = _haitiAll().find(v =>
-          String(v.driveId) === String(id) ||
-          String(v.archiveId) === String(id) || String(v.id) === String(id)
+          (v.type || 'movie') === type && (
+            (v.driveId && String(v.driveId) === String(id)) ||
+            (v.archiveId && String(v.archiveId) === String(id)) ||
+            (v.id && String(v.id) === String(id)) ||
+            (v.tmdbId && String(v.tmdbId) === String(id))
+          )
         );
       }
 
@@ -6025,7 +6050,8 @@
         String(v.driveId) === String(movieId) ||
         String(v.archiveId) === String(movieId) ||
         String(v.youtubeId) === String(movieId) ||
-        String(v.id) === String(movieId)
+        String(v.id) === String(movieId) ||
+        String(v.tmdbId) === String(movieId)
       );
 
       // ── 2. Si pa jwenn pa ID, eseye match pa titre (pi fleksib) ──
@@ -6047,7 +6073,8 @@
           String(v.driveId) === String(movieId) ||
           String(v.archiveId) === String(movieId) ||
           String(v.youtubeId) === String(movieId) ||
-          String(v.id) === String(movieId)
+          String(v.id) === String(movieId) ||
+          String(v.tmdbId) === String(movieId)
         );
         if (!local && title) local = _findByTitle();
       }
@@ -6571,7 +6598,8 @@
         String(v.archiveId) === String(tmdbId) ||
         String(v.youtubeId) === String(tmdbId) ||
         String(v.id) === String(tmdbId) ||
-        String(v.vimeoId) === String(tmdbId)
+        String(v.vimeoId) === String(tmdbId) ||
+        String(v.tmdbId) === String(tmdbId)
       );
       if (!_localSeriesMatch && title) {
         const _normalize = s => (s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -8478,7 +8506,7 @@
             type: isTv ? 'tv' : 'movie',
             title: m.title || m.name || '',
             description: m.overview || '',
-            backdrop: `${IMG_BASE}/original${m.backdrop_path}`,
+            backdrop: `${IMG_BASE}/w1280${m.backdrop_path}`,
             poster: m.poster_path ? `${IMG_BASE}/w780${m.poster_path}` : '',
             rating: rtRating || (m.vote_average ? m.vote_average.toFixed(1) : '—'),
             ratingSource: rtRating ? 'rt' : 'tmdb',
@@ -8543,6 +8571,11 @@
       const hdesc = document.getElementById('heroDesc');
       const heroContent = document.querySelector('.hero-content') || htitle?.parentElement;
       if (!heroBg) return;
+
+      // Kòmanse telechaje imaj la an paralèl ak fondu a, pou l gen tan
+      // rive nan cache navigatè a anvan n bezwen l — evite yon "twou nwa"
+      // pandan imaj la ap telechaje.
+      try { const _pre = new Image(); _pre.src = v.backdrop || v.poster; } catch(e) {}
 
       // Fondu soti — background
       heroBg.style.transition = 'opacity 0.6s ease';
@@ -8642,7 +8675,7 @@
               if (heroBg) {
                 heroBg.style.background = `
                   linear-gradient(to top, rgba(10,10,10,0.95) 0%, rgba(10,10,10,0.55) 22%, transparent 48%),
-                  url('https://image.tmdb.org/t/p/original${details.backdrop_path}') top center / cover no-repeat`;
+                  url('https://image.tmdb.org/t/p/w1280${details.backdrop_path}') top center / cover no-repeat`;
               }
             }
           } catch(e) {}
@@ -8686,8 +8719,8 @@
 
     // ─── SERIES PAGE ───
     function openSeriesPage(seriesId) {
-      const series = LOCAL_VIDEOS.find(v => v.id === seriesId);
-      if (!series || !series.seasons) return;
+      const series = LOCAL_VIDEOS.find(v => String(v.id) === String(seriesId));
+      if (!series || !series.seasons) { showToast('Kontni sa a poko disponib.'); return; }
       // ── Limit 5 gratis, apre sa VIP (seri a konte kòm 1 sèl inite, tout episòd gratis apre) ──
       if (!_checkFreeLimitGate('series_' + seriesId, function () { openSeriesPage(seriesId); })) return;
 
@@ -8745,7 +8778,7 @@
     }
 
     function renderSeriesEps(seriesId, seasonNum) {
-      const series = LOCAL_VIDEOS.find(v => v.id === seriesId);
+      const series = LOCAL_VIDEOS.find(v => String(v.id) === String(seriesId));
       if (!series) return;
       const season = series.seasons.find(s => s.season === seasonNum);
       if (!season) return;
