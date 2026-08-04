@@ -7099,6 +7099,24 @@
       const controls = document.getElementById('playerControls');
       const embedUrl = getDriveEmbedUrl(driveId);
 
+      // ── Google Drive fèt pou anbakman "peyizaj" (òdinatè), pa pòtre
+      // telefòn — kèlkeswa ki bwat/rapò nou ba li, UI entèn li pa rann
+      // byen an pòtre. Lock ekran an peyizaj pandan l ap jwe; closePlayer()
+      // deja retounen an pòtre lè fim nan fèmen. (Fullscreen anvan: sou
+      // pifò navigatè mobil, screen.orientation.lock mande dokiman an
+      // fullscreen anvan li aksepte — si sa echwe san silans, ekran an
+      // senpleman pa vire, anyen pa kase.) ──
+      try {
+        const modalEl = document.getElementById('videoModal');
+        const doLock = function() {
+          try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function(){}); }
+          catch(e) {}
+        };
+        const reqFs = modalEl && (modalEl.requestFullscreen || modalEl.webkitRequestFullscreen);
+        if (reqFs) { Promise.resolve(reqFs.call(modalEl)).then(doLock).catch(doLock); }
+        else { doLock(); }
+      } catch(e) {}
+
       // Itilize iframe pou Google Drive (pi fiab pase <video> dirèk)
       video.style.display = 'none';
       noScreen.style.display = 'none';
@@ -7675,6 +7693,12 @@
       try {
         if (screen.orientation && screen.orientation.lock) {
           screen.orientation.lock('portrait').catch(() => {});
+        }
+      } catch(e) {}
+      try {
+        const exitFs = document.exitFullscreen || document.webkitExitFullscreen;
+        if ((document.fullscreenElement || document.webkitFullscreenElement) && exitFs) {
+          exitFs.call(document).catch(function(){});
         }
       } catch(e) {}
 
