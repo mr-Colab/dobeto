@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
@@ -2258,18 +2258,45 @@
   </style>
   <script defer src="/_vercel/insights/script.js"></script>
   <!-- Pub Adsterra — Social Bar ak Popunder retire (te voye itilizatè sou lòt sit) -->
-  <!-- OneSignal Push Notifications -->
-  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <!-- OneSignal Push Notifications (Sit Web + APK Capacitor) -->
   <script>
-    window.OneSignalDeferred = window.OneSignalDeferred || [];
-    OneSignalDeferred.push(async function(OneSignal) {
-      await OneSignal.init({
-        appId: "189b796b-a832-4682-bf5c-e500afc2db1d",
-        serviceWorkerPath: "/OneSignalSDKWorker.js",
-        notifyButton: { enable: false },
-        allowLocalhostAsSecureOrigin: true,
-      });
-    });
+    (function() {
+      var isNativeApp = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
+
+      if (isNativeApp) {
+        var tries = 0;
+        var pollNative = setInterval(function() {
+          tries++;
+          var native = window.OneSignal;
+          if (native && native.initialize) {
+            clearInterval(pollNative);
+            native.initialize("189b796b-a832-4682-bf5c-e500afc2db1d");
+            native.Notifications.requestPermission(true);
+            window.OneSignal = native;
+            var queued = window.OneSignalDeferred.slice();
+            window.OneSignalDeferred.push = function(fn) { fn(native); };
+            queued.forEach(function(fn) { fn(native); });
+          } else if (tries > 20) {
+            clearInterval(pollNative);
+            console.warn('OneSignal natif pa jwenn apre 6s.');
+          }
+        }, 300);
+      } else {
+        var s = document.createElement('script');
+        s.src = "https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js";
+        s.defer = true;
+        document.head.appendChild(s);
+        window.OneSignalDeferred.push(async function(OneSignal) {
+          await OneSignal.init({
+            appId: "189b796b-a832-4682-bf5c-e500afc2db1d",
+            serviceWorkerPath: "/OneSignalSDKWorker.js",
+            notifyButton: { enable: false },
+            allowLocalhostAsSecureOrigin: true,
+          });
+        });
+      }
+    })();
   </script>
 
   <!-- Vimeo Player SDK — pou detekte pause/play sou videyo -->
