@@ -2434,6 +2434,11 @@
     }
 
     async function openMovieDetail(id, type='movie') {
+      // Kèk kat (istwa, rekòmandasyon, elt.) konstwi onclick la ak yon chan
+      // ki ka manke (ex: '${h.type}'), sa ki ka bay yon string vid '' oswa
+      // literalman "undefined" — pa menm bagay ak yon vrè JS `undefined`,
+      // kidonk default paramèt la pa ka ratrape sa. Normalize l isit la.
+      if (!type || type === 'undefined' || type === 'null') type = 'movie';
       // ── Gad Kontrol Parantal ──
       if (isKidsMode()) {
         showToast('Contenu non disponible en Mode Enfants');
