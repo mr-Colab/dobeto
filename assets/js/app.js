@@ -792,6 +792,14 @@
       };
       const ids = ['popularMovies','newMovies','trendingSeries','top10Movies','continueWatching'];
       ids.forEach(id => { const el=document.getElementById(id); if(el) el.innerHTML=skeletonCards(); });
+      // ── Tout lòt ranje ki chaje pita (Hollywood Stars, IMDB Top250, Marvel,
+      // elt.) ka pran jiska 4+ segond anvan setTimeout pa yo deklanche pi ba.
+      // San sa, itilizatè a wè tit seksyon an ("Hollywood Stars") ak yon gwo
+      // twou vid anba l pandan tout tan sa a. Ranpli yo ak menm skeleton
+      // "shimmer" la depi kòmansman, pou yo pa janm parèt vid. ──
+      document.querySelectorAll('.content-section .movies-row').forEach(el => {
+        if (el && !el.innerHTML.trim()) el.innerHTML = skeletonCards();
+      });
 
       try {
         let popular, nowPlaying, trending, topRated, tvTrending;
