@@ -7114,9 +7114,16 @@
       iframe.src = embedUrl;
       iframe.allow = 'autoplay; fullscreen';
       iframe.allowFullscreen = true;
+      // Pa etire iframe a plen ekran an (100% height): sou telefòn pòtre,
+      // sa fè "preview" Google Drive a vin twò wo (pa 16:9) e kontwòl entèn
+      // Google yo (barre pwogrè, boutons) gaye tèt anba san sans, ak gwo
+      // espas nwa. Kenbe l nan yon bwat 16:9 santre — menm jan videyo
+      // "normal" ta parèt — playerArea a (flex + align/justify:center)
+      // deja santre l otomatikman.
       iframe.style.cssText = `
-        width:100%; height:100%; border:none;
-        position:absolute; inset:0; background:#000;
+        aspect-ratio:16/9; width:auto; height:auto;
+        max-width:100%; max-height:100%;
+        border:none; background:#000; display:block; margin:auto;
       `;
       playerArea.appendChild(iframe);
 
