@@ -2443,16 +2443,26 @@
       window._currentRatingType = type;
       window._currentRatingSelected = 0;
       // ── 1. Chèche lokal pa ID (LOCAL_VIDEOS, epi Espas Ayisyen si pa jwenn) ──
+      // NÒT: mache tou verifye 'type' a — san sa, yon ID fim/seri TMDB ka
+      // matche pa aksidan ak yon lòt antre lokal ki gen menm nimewo ID men
+      // ki se yon lòt kalite kontni nèt (sa te fè yon klik sou yon seri TV
+      // voye moun nan yon fim/seri lokal ki pa gen anyen pou wè avè l).
       let localMatch = LOCAL_VIDEOS.find(v =>
-        String(v.driveId) === String(id) ||
-        String(v.archiveId) === String(id) || String(v.id) === String(id) ||
-        String(v.tmdbId) === String(id)
+        (v.type || 'movie') === type && (
+          (v.driveId && String(v.driveId) === String(id)) ||
+          (v.archiveId && String(v.archiveId) === String(id)) ||
+          (v.id && String(v.id) === String(id)) ||
+          (v.tmdbId && String(v.tmdbId) === String(id))
+        )
       );
       if (!localMatch && typeof _haitiAll === 'function') {
         localMatch = _haitiAll().find(v =>
-          String(v.driveId) === String(id) ||
-          String(v.archiveId) === String(id) || String(v.id) === String(id) ||
-          String(v.tmdbId) === String(id)
+          (v.type || 'movie') === type && (
+            (v.driveId && String(v.driveId) === String(id)) ||
+            (v.archiveId && String(v.archiveId) === String(id)) ||
+            (v.id && String(v.id) === String(id)) ||
+            (v.tmdbId && String(v.tmdbId) === String(id))
+          )
         );
       }
 
