@@ -2437,12 +2437,14 @@
       // ── 1. Chèche lokal pa ID (LOCAL_VIDEOS, epi Espas Ayisyen si pa jwenn) ──
       let localMatch = LOCAL_VIDEOS.find(v =>
         String(v.driveId) === String(id) ||
-        String(v.archiveId) === String(id) || String(v.id) === String(id)
+        String(v.archiveId) === String(id) || String(v.id) === String(id) ||
+        String(v.tmdbId) === String(id)
       );
       if (!localMatch && typeof _haitiAll === 'function') {
         localMatch = _haitiAll().find(v =>
           String(v.driveId) === String(id) ||
-          String(v.archiveId) === String(id) || String(v.id) === String(id)
+          String(v.archiveId) === String(id) || String(v.id) === String(id) ||
+          String(v.tmdbId) === String(id)
         );
       }
 
@@ -6025,7 +6027,8 @@
         String(v.driveId) === String(movieId) ||
         String(v.archiveId) === String(movieId) ||
         String(v.youtubeId) === String(movieId) ||
-        String(v.id) === String(movieId)
+        String(v.id) === String(movieId) ||
+        String(v.tmdbId) === String(movieId)
       );
 
       // ── 2. Si pa jwenn pa ID, eseye match pa titre (pi fleksib) ──
@@ -6047,7 +6050,8 @@
           String(v.driveId) === String(movieId) ||
           String(v.archiveId) === String(movieId) ||
           String(v.youtubeId) === String(movieId) ||
-          String(v.id) === String(movieId)
+          String(v.id) === String(movieId) ||
+          String(v.tmdbId) === String(movieId)
         );
         if (!local && title) local = _findByTitle();
       }
@@ -6571,7 +6575,8 @@
         String(v.archiveId) === String(tmdbId) ||
         String(v.youtubeId) === String(tmdbId) ||
         String(v.id) === String(tmdbId) ||
-        String(v.vimeoId) === String(tmdbId)
+        String(v.vimeoId) === String(tmdbId) ||
+        String(v.tmdbId) === String(tmdbId)
       );
       if (!_localSeriesMatch && title) {
         const _normalize = s => (s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
