@@ -2386,6 +2386,10 @@
           } else if (tries > 20) {
             clearInterval(pollNative);
             dbgLog('window.OneSignal PA JWENN. cordova=' + (!!window.cordova));
+            try {
+              var modKeys = Object.keys((window.cordova && window.cordova.define && window.cordova.define.moduleMap) || {});
+              dbgLog('Modules define (' + modKeys.length + '): ' + modKeys.filter(function(k){return k.indexOf('onesignal')>-1 || k.indexOf('plugin_list')>-1;}).join(' | '));
+            } catch(e) { dbgLog('erè moduleMap: ' + e.message); }
             var pluginKeys = Object.keys((window.Capacitor && window.Capacitor.Plugins) || {});
             dbgLog('Plugins (' + pluginKeys.length + '): ' + pluginKeys.join(' | '));
             dbgLog('cordova.plugins? ' + JSON.stringify(Object.keys((window.cordova && window.cordova.plugins) || {})));
