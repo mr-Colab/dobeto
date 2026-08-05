@@ -2374,15 +2374,16 @@
           var native = window.OneSignal;
           if (native && native.initialize) {
             clearInterval(pollNative);
+            dbgLog('window.OneSignal jwenn apre ' + (tries*300) + 'ms');
             native.initialize("189b796b-a832-4682-bf5c-e500afc2db1d");
-            native.Notifications.requestPermission(true);
+            native.Notifications.requestPermission(true).then(function(g){ dbgLog('permission: ' + g); }).catch(function(e){ dbgLog('permission erè: ' + e.message); });
             window.OneSignal = native;
             var queued = window.OneSignalDeferred.slice();
             window.OneSignalDeferred.push = function(fn) { fn(native); };
             queued.forEach(function(fn) { fn(native); });
           } else if (tries > 20) {
             clearInterval(pollNative);
-            console.warn('OneSignal natif pa jwenn apre 6s.');
+            dbgLog('window.OneSignal PA JWENN. cordova=' + (!!window.cordova) + ' Plugins=' + JSON.stringify(Object.keys((window.Capacitor && window.Capacitor.Plugins) || {})));
           }
         }, 300);
       } else {
