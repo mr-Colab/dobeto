@@ -2431,6 +2431,28 @@
             <span class="dpb-left">${ICONS.play(15)}<span class="dpb-label">Regarder</span></span>
             <span class="dpb-sub">HD</span>
           </button>
+          <div class="detail-icon-row">
+            <button class="detail-icon-btn ${isInWatchlist(v.id)?'active':''}" id="wlBtn${v.id}" onclick="toggleWatchlist('${v.id}','${v.type||'movie'}','${safeTitle}')">
+              <span class="dib-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+              Ma Liste
+            </button>
+            <button class="detail-icon-btn ${_downloads&&_downloads.find(d=>d.id===v.id)?'active':''}" id="offlineBtn${v.id}" onclick="saveForOffline('${v.id}','${v.type||'movie'}','${safeTitle}','${v.poster||''}','${v.year||''}')">
+              <span class="dib-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
+              Save
+            </button>
+            <button class="detail-icon-btn" id="likeBtn${v.id}" onclick="toggleLike('${v.id}','${v.type||'movie'}','like')">
+              <span class="dib-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 12v8h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg></span>
+              <span id="likeCount${v.id}">J'aime</span>
+            </button>
+            <button class="detail-icon-btn" onclick="shareMovie('${safeTitle}','${v.id}','${v.type||'movie'}')">
+              <span class="dib-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></span>
+              Partager
+            </button>
+            <button class="detail-icon-btn" id="dislikeBtn${v.id}" onclick="toggleLike('${v.id}','${v.type||'movie'}','dislike')">
+              <span class="dib-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 15v4a3 3 0 0 0 3 3l4-12V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3H10z"/><path d="M17 2h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg></span>
+              <span id="dislikeCount${v.id}">Non</span>
+            </button>
+          </div>
         </div>
 
         <!-- Synopsis -->
@@ -3145,15 +3167,12 @@
 
     function _applyLikeBtnStyle(btn, active) {
       if (!btn) return;
-      btn.style.background     = active ? 'rgba(0,200,100,0.18)' : 'rgba(255,255,255,0.08)';
-      btn.style.borderColor    = active ? 'rgba(0,200,100,0.5)'  : 'rgba(255,255,255,0.2)';
-      btn.style.color          = active ? '#00c864' : 'white';
+      btn.classList.toggle('active', active);
     }
     function _applyDislikeBtnStyle(btn, active) {
       if (!btn) return;
-      btn.style.background     = active ? 'rgba(229,9,20,0.18)' : 'rgba(255,255,255,0.08)';
-      btn.style.borderColor    = active ? 'rgba(229,9,20,0.5)'  : 'rgba(255,255,255,0.2)';
-      btn.style.color          = active ? '#e50914' : 'white';
+      btn.classList.toggle('active', active);
+      if (active) { btn.style.color = '#e50914'; } else { btn.style.color = ''; }
     }
 
     async function toggleLike(movieId, movieType, vote) {
@@ -4816,7 +4835,7 @@
         if (ttl)  ttl.textContent='Sauvegardé!';
         if (sub)  sub.textContent = posterCached ? 'Affiche disponible hors-ligne ✓' : 'Métadonnées sauvegardées';
         var btn = document.getElementById('offlineBtn'+id);
-        if (btn) { btn.textContent='✓ Sauvegardé'; btn.style.background='rgba(0,200,100,0.2)'; btn.style.borderColor='rgba(0,200,100,0.5)'; }
+        if (btn) btn.classList.add('active');
         renderDownloads();
         setTimeout(function(){ if(modal) modal.style.display='none'; }, 1800);
       });
@@ -9290,7 +9309,7 @@
       // Sync Supabase si konekte
       syncWatchlist(wl);
       const btn = document.getElementById(`wlBtn${id}`);
-      if (btn) btn.textContent = isInWatchlist(id) ? '✓ Dans Ma Liste' : '+ Ma Liste';
+      if (btn) btn.classList.toggle('active', isInWatchlist(id));
       showToast(added ? `✅ "${title}" ajouté à Ma Liste` : `🗑 "${title}" retiré de Ma Liste`);
     }
     async function syncWatchlist(wl) {
