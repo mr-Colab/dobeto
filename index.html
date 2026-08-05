@@ -3902,7 +3902,7 @@
     <!--  REKÒMANDASYON POU OU  -->
     <div class="content-section" id="forYouSection" style="display:none;">
       <div class="section-header">
-        <div class="section-title"><span class="accent">Pou Ou</span> <span id="forYouSubtitle" style="font-size:11px;color:rgba(255,255,255,0.35);font-weight:400;font-family:'DM Sans',sans-serif;letter-spacing:0;text-transform:none;margin-left:6px;"></span></div>
+        <div class="section-title"><span class="accent">Pour Vous</span> <span id="forYouSubtitle" style="font-size:11px;color:rgba(255,255,255,0.35);font-weight:400;font-family:'DM Sans',sans-serif;letter-spacing:0;text-transform:none;margin-left:6px;"></span></div>
         <button class="section-more" onclick="showMorePage('forYouRow','Recommandations pour vous', async(p)=>loadForYouPage(p))">Voir plus →</button>
       </div>
       <div class="movies-row" id="forYouRow"></div>
@@ -5491,7 +5491,7 @@
 
         <!-- Peman Ayiti: MonCash / NatCash — parèt sèlman pou moun ki gen sanble yo Ayiti -->
         <div id="htPaySection" style="display:none;">
-          <div style="color:rgba(255,255,255,0.5);font-size:11px;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Peman Ayiti (MonCash / NatCash)</div>
+          <div style="color:rgba(255,255,255,0.5);font-size:11px;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;" id="htPaySectionTitle">Paiement Haïti (MonCash / NatCash)</div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
             <div id="htMethodBtn_moncash" onclick="selectHtMethod('moncash')" style="cursor:pointer;border-radius:10px;padding:12px 8px;text-align:center;font-weight:800;font-size:13px;"></div>
             <div id="htMethodBtn_natcash" onclick="selectHtMethod('natcash')" style="cursor:pointer;border-radius:10px;padding:12px 8px;text-align:center;font-weight:800;font-size:13px;"></div>
@@ -5499,11 +5499,11 @@
           <div id="htTransferInfo" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:12px 14px;margin-bottom:10px;font-size:12px;color:rgba(255,255,255,0.75);line-height:1.6;"></div>
           <input type="file" id="htReceiptFile" accept="image/png,image/jpeg,image/jpg" style="display:none" onchange="_htFileChosen(this)">
           <div id="htReceiptDrop" onclick="document.getElementById('htReceiptFile').click()" style="cursor:pointer;border:1.5px dashed rgba(255,255,255,0.2);border-radius:10px;padding:16px;text-align:center;margin-bottom:10px;">
-            <div style="color:rgba(255,255,255,0.5);font-size:12px;" id="htReceiptLabel">📎 Klike pou chwazi foto resi peman an (PNG/JPG, maks 5 Mo)</div>
+            <div style="color:rgba(255,255,255,0.5);font-size:12px;" id="htReceiptLabel">📎 Cliquez pour choisir la photo du reçu de paiement (PNG/JPG, 5 Mo max)</div>
           </div>
           <div id="htSubmitMsg" style="font-size:12px;text-align:center;margin-bottom:8px;min-height:16px;"></div>
           <button id="htSubmitBtn" onclick="submitHtPaymentProof()" style="width:100%;background:linear-gradient(135deg,#1db954,#17a34a);color:white;border:none;border-radius:10px;padding:13px;font-weight:800;font-size:14px;cursor:pointer;margin-bottom:14px;">
-            Voye prèv peman m
+            Envoyer ma preuve de paiement
           </button>
         </div>
 
@@ -5672,12 +5672,12 @@
     const msg = document.getElementById('htSubmitMsg');
     if (!file) return;
     if (!/^image\/(png|jpe?g)$/i.test(file.type)) {
-      if (msg) { msg.style.color = '#e50914'; msg.textContent = 'Fòma envalid — chwazi yon foto PNG oswa JPG.'; }
+      if (msg) { msg.style.color = '#e50914'; msg.textContent = (typeof currentLang!=='undefined'&&currentLang==='en') ? 'Invalid format — choose a PNG or JPG photo.' : 'Format invalide — choisissez une photo PNG ou JPG.'; }
       input.value = '';
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      if (msg) { msg.style.color = '#e50914'; msg.textContent = 'Foto a twò gwo (maks 5 Mo).'; }
+      if (msg) { msg.style.color = '#e50914'; msg.textContent = (typeof currentLang!=='undefined'&&currentLang==='en') ? 'Photo too large (5 MB max).' : 'Photo trop volumineuse (5 Mo max).'; }
       input.value = '';
       return;
     }
@@ -5693,16 +5693,17 @@
     try { user = JSON.parse(localStorage.getItem('currentUser') || '{}'); } catch (e) {}
 
     if (!user.email) {
-      if (msg) { msg.style.color = '#e50914'; msg.textContent = 'Konekte sou kont ou anvan.'; }
+      if (msg) { msg.style.color = '#e50914'; msg.textContent = (typeof currentLang!=='undefined'&&currentLang==='en') ? 'Please sign in to your account first.' : 'Connectez-vous à votre compte avant.'; }
       return;
     }
     if (!_htReceiptFile) {
-      if (msg) { msg.style.color = '#e50914'; msg.textContent = 'Chwazi foto resi peman an dabò.'; }
+      if (msg) { msg.style.color = '#e50914'; msg.textContent = (typeof currentLang!=='undefined'&&currentLang==='en') ? 'Choose the payment receipt photo first.' : 'Choisissez d\'abord la photo du reçu de paiement.'; }
       return;
     }
 
-    if (btn) { btn.disabled = true; btn.textContent = '⏳ Ap voye...'; }
-    if (msg) { msg.style.color = 'rgba(255,255,255,0.5)'; msg.textContent = 'Ap voye prèv peman an...'; }
+    const _isEn = (typeof currentLang!=='undefined'&&currentLang==='en');
+    if (btn) { btn.disabled = true; btn.textContent = _isEn ? '⏳ Sending...' : '⏳ Envoi en cours...'; }
+    if (msg) { msg.style.color = 'rgba(255,255,255,0.5)'; msg.textContent = _isEn ? 'Sending payment proof...' : 'Envoi de la preuve de paiement...'; }
 
     try {
       const SUPABASE_URL = 'https://sviymzflfhyvqlyxkabq.supabase.co';
@@ -5726,7 +5727,7 @@
       );
       if (!upRes.ok) {
         const errTxt = await upRes.text();
-        throw new Error('Echèk voye foto a (' + upRes.status + '): ' + errTxt);
+        throw new Error((_isEn ? 'Photo upload failed (' : 'Échec de l\'envoi de la photo (') + upRes.status + '): ' + errTxt);
       }
 
       const receiptUrl = `${SUPABASE_URL}/storage/v1/object/public/vip-receipts/${fileName}`;
@@ -5756,22 +5757,22 @@
       );
       if (!insRes.ok) {
         const errTxt = await insRes.text();
-        throw new Error('Echèk anrejistre demand la (' + insRes.status + '): ' + errTxt);
+        throw new Error((_isEn ? 'Failed to save the request (' : 'Échec de l\'enregistrement de la demande (') + insRes.status + '): ' + errTxt);
       }
 
-      if (msg) { msg.style.color = '#4dff91'; msg.textContent = '✅ Prèv peman voye! N ap verifye l talè.'; }
+      if (msg) { msg.style.color = '#4dff91'; msg.textContent = _isEn ? '✅ Payment proof sent! We\'ll verify it shortly.' : '✅ Preuve de paiement envoyée ! Nous allons la vérifier sous peu.'; }
       _htReceiptFile = null;
       const label = document.getElementById('htReceiptLabel');
-      if (label) label.textContent = '📎 Klike pou chwazi foto resi peman an (PNG/JPG, maks 5 Mo)';
+      if (label) label.textContent = _isEn ? '📎 Click to choose the payment receipt photo (PNG/JPG, 5 MB max)' : '📎 Cliquez pour choisir la photo du reçu de paiement (PNG/JPG, 5 Mo max)';
       const fileInput = document.getElementById('htReceiptFile');
       if (fileInput) fileInput.value = '';
       setTimeout(closeVipModal, 2200);
 
     } catch (e) {
       console.error('Erè submitHtPaymentProof:', e);
-      if (msg) { msg.style.color = '#e50914'; msg.textContent = 'Erè: ' + e.message; }
+      if (msg) { msg.style.color = '#e50914'; msg.textContent = (_isEn ? 'Error: ' : 'Erreur : ') + e.message; }
     } finally {
-      if (btn) { btn.disabled = false; btn.textContent = 'Voye prèv peman m'; }
+      if (btn) { btn.disabled = false; btn.textContent = _isEn ? 'Send my payment proof' : 'Envoyer ma preuve de paiement'; }
     }
   }
   function closeVipModal() {
@@ -7581,7 +7582,7 @@
     var pl = playlists[idx];
     if (!pl) return;
     if (!pl.isPublic) { _showWpToast('Rann playlist la piblik anvan pou pataje!'); return; }
-    var text = '🎬 Gade playlist "' + pl.name + '" sou DOBERTO-FLIX!\n' + (pl.films||[]).slice(0,5).map(function(f){ return '· '+(f.title||f); }).join('\n') + '\nhttps://dobertoflix.com';
+    var text = ((typeof currentLang!=='undefined'&&currentLang==='en') ? ('🎬 Watch the "' + pl.name + '" playlist on DOBERTO-FLIX!\n') : ('🎬 Regarder la playlist "' + pl.name + '" sur DOBERTO-FLIX !\n')) + (pl.films||[]).slice(0,5).map(function(f){ return '· '+(f.title||f); }).join('\n') + '\nhttps://dobertoflix.com';
     if (navigator.share) {
       navigator.share({ title: pl.name, text: text }).catch(function(){});
     } else if (navigator.clipboard) {
@@ -7856,8 +7857,8 @@
       <line x1="8" y1="23" x2="16" y2="23"/>
     </svg>
   </div>
-  <div id="voiceStatus">Pale kounye a...</div>
-  <button id="voiceCancel" onclick="stopVoice()">Anile</button>
+  <div id="voiceStatus">Parlez maintenant...</div>
+  <button id="voiceCancel" onclick="stopVoice()">Annuler</button>
 </div>
 
 <!-- ─── JAVASCRIPT ─── -->
@@ -8150,7 +8151,7 @@
 
   window.toggleVoice = function() {
     if (!SpeechRecognition) {
-      if (window.showToast) showToast('🎤 Navigatè ou pa sipòte rechèch vwa', 3000);
+      if (window.showToast) showToast((typeof currentLang!=='undefined'&&currentLang==='en') ? '🎤 Your browser doesn\'t support voice search' : '🎤 Votre navigateur ne prend pas en charge la recherche vocale', 3000);
       return;
     }
     if (voiceActive) { stopVoice(); return; }
@@ -8179,7 +8180,9 @@
     var status = document.getElementById('voiceStatus');
     if (overlay) overlay.classList.add('show');
     if (btn) btn.classList.add('listening');
-    if (status) status.textContent = 'Pale kounye a...';
+    if (status) status.textContent = (typeof currentLang!=='undefined'&&currentLang==='en') ? 'Speak now...' : 'Parlez maintenant...';
+    var cancelBtn = document.getElementById('voiceCancel');
+    if (cancelBtn) cancelBtn.textContent = (typeof currentLang!=='undefined'&&currentLang==='en') ? 'Cancel' : 'Annuler';
 
     recognition.onresult = function(e) {
       var transcript = e.results[0][0].transcript;
@@ -8203,13 +8206,19 @@
 
     recognition.onerror = function(e) {
       if (status) {
-        var msgs = {
-          'not-allowed': 'Aksè mikrofòn refize. Otorize l nan navigatè a.',
-          'no-speech': 'Pa tande anyen. Eseye ankò.',
-          'network': 'Erè rezo. Verifye koneksyon ou.',
-          'aborted': 'Anile.',
+        var _vEn = (typeof currentLang!=='undefined'&&currentLang==='en');
+        var msgs = _vEn ? {
+          'not-allowed': 'Microphone access denied. Allow it in your browser.',
+          'no-speech': 'Nothing heard. Try again.',
+          'network': 'Network error. Check your connection.',
+          'aborted': 'Cancelled.',
+        } : {
+          'not-allowed': 'Accès micro refusé. Autorisez-le dans le navigateur.',
+          'no-speech': 'Rien entendu. Réessayez.',
+          'network': 'Erreur réseau. Vérifiez votre connexion.',
+          'aborted': 'Annulé.',
         };
-        status.textContent = msgs[e.error] || 'Erè: ' + e.error;
+        status.textContent = msgs[e.error] || ((_vEn ? 'Error: ' : 'Erreur : ') + e.error);
       }
       setTimeout(stopVoice, 1800);
     };
@@ -8341,7 +8350,7 @@ function createHaitianHomeCard(v) {
       <div class="card-thumb" style="position:relative;overflow:hidden">
         ${thumb}
         <span style="position:absolute;top:8px;left:8px;display:inline-flex;align-items:center;gap:5px;background:rgba(0,0,0,0.55);color:white;font-size:9px;font-weight:800;padding:3px 7px;border-radius:4px;letter-spacing:0.4px;">${HT_FLAG_SVG} AYITI</span>
-        ${isPlaceholder ? `<span style="position:absolute;top:8px;right:8px;display:inline-flex;align-items:center;gap:4px;background:${isReserved?'#e50914':'rgba(0,0,0,0.7)'};color:${isReserved?'white':'rgba(255,255,255,0.5)'};font-size:8px;font-weight:700;padding:3px 7px;border-radius:4px;">${isReserved?HT_BELL_SVG+' Rezève':'BYENTÒ'}</span>` : ''}
+        ${isPlaceholder ? `<span style="position:absolute;top:8px;right:8px;display:inline-flex;align-items:center;gap:4px;background:${isReserved?'#e50914':'rgba(0,0,0,0.7)'};color:${isReserved?'white':'rgba(255,255,255,0.5)'};font-size:8px;font-weight:700;padding:3px 7px;border-radius:4px;">${isReserved?HT_BELL_SVG+((typeof currentLang!=='undefined'&&currentLang==='en')?' Reserved':' Réservé'):((typeof currentLang!=='undefined'&&currentLang==='en')?'SOON':'BIENTÔT')}</span>` : ''}
         ${v.genre ? `<span class="card-genre-tag">${v.genre}</span>` : ''}
       </div>
       <div class="card-info">
@@ -8472,7 +8481,7 @@ function _renderHaitiGrid(videos) {
                </div>`
           }
           <span style="position:absolute;top:7px;left:7px;display:inline-flex;align-items:center;gap:5px;background:#e50914;color:white;font-size:8px;font-weight:800;padding:3px 7px;border-radius:4px;">${HT_FLAG_SVG} AYITI</span>
-          ${isPlaceholder ? `<span style="position:absolute;top:7px;right:7px;display:inline-flex;align-items:center;gap:4px;background:${isReserved ? '#e50914' : 'rgba(0,0,0,0.7)'};color:${isReserved ? 'white' : 'rgba(255,255,255,0.4)'};font-size:8px;font-weight:700;padding:3px 7px;border-radius:4px;">${isReserved ? HT_BELL_SVG+' Rezève' : 'BYENTÒ'}</span>` : ''}
+          ${isPlaceholder ? `<span style="position:absolute;top:7px;right:7px;display:inline-flex;align-items:center;gap:4px;background:${isReserved ? '#e50914' : 'rgba(0,0,0,0.7)'};color:${isReserved ? 'white' : 'rgba(255,255,255,0.4)'};font-size:8px;font-weight:700;padding:3px 7px;border-radius:4px;">${isReserved ? HT_BELL_SVG+((typeof currentLang!=='undefined'&&currentLang==='en')?' Reserved':' Réservé') : ((typeof currentLang!=='undefined'&&currentLang==='en')?'SOON':'BIENTÔT')}</span>` : ''}
           <div style="position:absolute;inset:0;background:linear-gradient(to bottom,transparent 50%,rgba(0,0,0,0.7) 100%);"></div>
         </div>
         <div style="padding:10px 10px 12px;">
@@ -8501,11 +8510,11 @@ function toggleReservation(id, title) {
   if (idx !== -1) {
     list.splice(idx, 1);
     localStorage.setItem(RESERVATION_KEY, JSON.stringify(list));
-    if (typeof showToast === 'function') showToast('❌ Rezèvasyon anile pou "' + title + '"');
+    if (typeof showToast === 'function') showToast((typeof currentLang!=='undefined'&&currentLang==='en') ? ('❌ Reservation cancelled for "' + title + '"') : ('❌ Réservation annulée pour "' + title + '"'));
   } else {
     list.push(id);
     localStorage.setItem(RESERVATION_KEY, JSON.stringify(list));
-    if (typeof showToast === 'function') showToast('🔔 Ou fè yon rezèvasyon pou "' + title + '" — n ap avize w lè li disponib!');
+    if (typeof showToast === 'function') showToast((typeof currentLang!=='undefined'&&currentLang==='en') ? ('🔔 You\'ll be notified when "' + title + '" becomes available!') : ('🔔 Vous serez averti quand "' + title + '" sera disponible !'));
     // Mande pèmisyon notifikasyon navigatè si li poko akòde, pou nou ka avize menm si moun nan pa sou sit la
     try {
       if ('Notification' in window && Notification.permission === 'default') {
@@ -8532,10 +8541,10 @@ function _checkReservationsAvailability() {
       var item = _haitiAll().find(function (v) { return v.id === id; });
       var nowAvailable = item && ((item.archiveId && item.archiveId.trim()) || (item.driveId && item.driveId.trim()) || item.seasons);
       if (item && nowAvailable) {
-        if (typeof showToast === 'function') showToast('🎬 "' + item.title + '" kounye a disponib! Al gade l.');
+        if (typeof showToast === 'function') showToast((typeof currentLang!=='undefined'&&currentLang==='en') ? ('🎬 "' + item.title + '" is now available! Go watch it.') : ('🎬 "' + item.title + '" est maintenant disponible ! Allez le regarder.'));
         try {
           if ('Notification' in window && Notification.permission === 'granted') {
-            new Notification('DOBERTOFLIX', { body: '"' + item.title + '" kounye a disponib!' });
+            new Notification('DOBERTOFLIX', { body: '"' + item.title + '" ' + ((typeof currentLang!=='undefined'&&currentLang==='en') ? 'is now available!' : 'est maintenant disponible !') });
           }
         } catch (e) {}
       } else if (item) {
