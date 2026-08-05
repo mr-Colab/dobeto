@@ -405,7 +405,7 @@
         ? LOCAL_VIDEOS.filter(v => (v.genre || '').toLowerCase().includes(_activeGenreFilter.toLowerCase()))
         : LOCAL_VIDEOS;
       if (filtered.length === 0) {
-        localEl.innerHTML = '<div style="color:rgba(255,255,255,0.3);text-align:center;padding:30px;grid-column:1/-1">Okenn tit pou kategori sa a pou kounye a.</div>';
+        localEl.innerHTML = '<div style="color:rgba(255,255,255,0.3);text-align:center;padding:30px;grid-column:1/-1">' + (currentLang==='en' ? 'No titles for this category right now.' : 'Aucun titre pour cette catégorie pour le moment.') + '</div>';
         return;
       }
       localEl.innerHTML = filtered.map(v => createLocalCard(v)).join('');
@@ -698,14 +698,14 @@
         </div>`).join('');
 
       try {
-        // Bati subtitle — "Paske ou te gade X, Y"
+        // Bati soutit — "Parce que vous avez regardé X, Y"
         const hist = JSON.parse(localStorage.getItem('dob_history') || '[]');
         const ref1 = hist[0]?.title || '';
         const ref2 = hist[1]?.title || '';
         if (subtitle) {
-          if (ref1 && ref2) subtitle.textContent = `· paske ou te gade "${ref1.slice(0,20)}" ak "${ref2.slice(0,18)}"`;
-          else if (ref1)    subtitle.textContent = `· paske ou te gade "${ref1.slice(0,24)}"`;
-          else              subtitle.textContent = '· baze sou to preferans';
+          if (ref1 && ref2) subtitle.textContent = `· parce que vous avez regardé "${ref1.slice(0,20)}" et "${ref2.slice(0,18)}"`;
+          else if (ref1)    subtitle.textContent = `· parce que vous avez regardé "${ref1.slice(0,24)}"`;
+          else              subtitle.textContent = '· basé sur vos préférences';
         }
 
         // Lanse appèl paralèl
@@ -2617,7 +2617,7 @@
           <!-- Boutons action -->
           <div style="padding:0 28px 24px">
             <button class="detail-play-btn" onclick="closeModal();${type==='tv'?'openVidsrcSeries':'openPlayer'}(${id},'${title.replace(/'/g,"\\'").replace(/"/g,'\\"')}','${movie.poster_path||''}','${year}','${rating}')">
-              <span class="dpb-left">${ICONS.play(15)}<span class="dpb-label">${type==='tv'?'Gade S1:E1':'Regarder'}</span></span>
+              <span class="dpb-left">${ICONS.play(15)}<span class="dpb-label">${type==='tv' ? (currentLang==='en'?'Watch S1:E1':'Regarder S1:E1') : (currentLang==='en'?'Play Now':'Regarder')}</span></span>
               <span style="display:flex;align-items:center;gap:10px">
                 <span class="dpb-sub">1080P</span>
                 <span class="dpb-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></span>
@@ -2783,7 +2783,7 @@
         // Aplike tradiksyon aktyèl la nan seksyon modal la
         if (typeof applyLang === 'function') applyLang();
       } catch(err) {
-        content.innerHTML = `<div style="padding:40px;text-align:center;color:#888">Erè: pa kapab chaje detay fim nan.<br><small>${err.message}</small></div>`;
+        content.innerHTML = `<div style="padding:40px;text-align:center;color:#888">${currentLang==='en' ? 'Error: unable to load movie details.' : 'Erreur : impossible de charger les détails.'}<br><small>${err.message}</small></div>`;
       }
     }
 
@@ -2898,7 +2898,7 @@
           loadRatings(movieId, movieType);
         } else {
           const err = await res.json();
-          if (msg) { msg.style.color='#e50914'; msg.textContent='Erè: ' + (err.message||res.status); }
+          if (msg) { msg.style.color='#e50914'; msg.textContent=(currentLang==='en'?'Error: ':'Erreur : ') + (err.message||res.status); }
         }
       } catch(e) {
         if (msg) { msg.style.color='#e50914'; msg.textContent=t('rating.err.conn'); }
@@ -3005,7 +3005,7 @@
       const input = document.getElementById('commentInput');
       const body  = (input?.value || '').trim();
       const user  = JSON.parse(localStorage.getItem('currentUser') || '{}');
-      if (!user.email) { alert('Konekte anvan ou kòmante.'); return; }
+      if (!user.email) { alert(currentLang==='en' ? 'Please sign in before commenting.' : 'Connectez-vous avant de commenter.'); return; }
       if (!body) return;
       input.disabled = true;
       // Itilize token JWT si disponib, sinon anon key (policy permite tous)
@@ -3036,9 +3036,9 @@
         } else {
           const errData = await res.text();
           console.error('Comment POST error:', res.status, errData);
-          alert('Erè ' + res.status + ': pa kapab poste kòmantè a.');
+          alert((currentLang==='en' ? 'Error ' : 'Erreur ') + res.status + (currentLang==='en' ? ': unable to post comment.' : ' : impossible de publier le commentaire.'));
         }
-      } catch(e) { alert('Erè koneksyon.'); }
+      } catch(e) { alert(currentLang==='en' ? 'Connection error.' : 'Erreur de connexion.'); }
       input.disabled = false;
     }
 
@@ -3068,7 +3068,7 @@
       const input = document.getElementById('replyInput-' + parentId);
       const body  = (input?.value || '').trim();
       const user  = JSON.parse(localStorage.getItem('currentUser') || '{}');
-      if (!user.email) { alert('Konekte anvan.'); return; }
+      if (!user.email) { alert(currentLang==='en' ? 'Please sign in first.' : 'Connectez-vous d\'abord.'); return; }
       if (!body) return;
       const authToken = getToken() || SUPABASE_KEY;
       try {
@@ -3103,7 +3103,7 @@
     async function deleteComment(commentId, movieId, movieType) {
       const user  = JSON.parse(localStorage.getItem('currentUser') || '{}');
       if (!user.email) return;
-      if (!confirm('Efase kòmantè sa a?')) return;
+      if (!confirm(currentLang==='en' ? 'Delete this comment?' : 'Supprimer ce commentaire ?')) return;
       const authToken = getToken() || SUPABASE_KEY;
       try {
         await fetch(`${SUPABASE_URL}/rest/v1/comments?id=eq.${commentId}&user_email=eq.${encodeURIComponent(user.email)}`, {
@@ -5748,11 +5748,11 @@
       m.innerHTML =
         '<div style="background:#141414;border:1px solid rgba(255,255,255,0.1);border-radius:16px;max-width:420px;width:100%;padding:28px;text-align:center">'
         + '<div style="font-size:40px;margin-bottom:10px">🔒</div>'
-        + '<h2 style="color:white;font-size:20px;margin-bottom:8px">Ou fin gade kontni gratis ou yo</h2>'
-        + '<p style="color:rgba(255,255,255,0.55);font-size:13px;line-height:1.5;margin-bottom:22px">Vin VIP pou aksè san limit, oswa gade ' + AD_ROUNDS + ' ti piblisite pou debloke ' + AD_BONUS_UNLOCKS + ' kontni anplis gratis.</p>'
-        + '<button onclick="document.getElementById(\'freeLimitChoiceModal\').remove(); if(typeof openVipModal===\'function\') openVipModal();" style="width:100%;background:#e50914;color:white;border:none;border-radius:8px;padding:14px;font-weight:700;font-size:14px;cursor:pointer;margin-bottom:10px">⭐ Vin VIP</button>'
-        + '<button onclick="document.getElementById(\'freeLimitChoiceModal\').remove(); openAdSequenceModal();" style="width:100%;background:rgba(255,255,255,0.08);color:white;border:1px solid rgba(255,255,255,0.15);border-radius:8px;padding:14px;font-weight:700;font-size:14px;cursor:pointer;margin-bottom:10px">📺 Gade ' + AD_ROUNDS + ' Piblisite — Debloke Gratis</button>'
-        + '<button onclick="document.getElementById(\'freeLimitChoiceModal\').remove();" style="width:100%;background:transparent;color:rgba(255,255,255,0.4);border:none;padding:8px;font-size:13px;cursor:pointer">Anile</button>'
+        + '<h2 style="color:white;font-size:20px;margin-bottom:8px">' + (currentLang==='en' ? "You've reached your free limit" : 'Vous avez atteint votre limite gratuite') + '</h2>'
+        + '<p style="color:rgba(255,255,255,0.55);font-size:13px;line-height:1.5;margin-bottom:22px">' + (currentLang==='en' ? ('Become VIP for unlimited access, or watch ' + AD_ROUNDS + ' short ads to unlock ' + AD_BONUS_UNLOCKS + ' more free titles.') : ('Devenez VIP pour un accès illimité, ou regardez ' + AD_ROUNDS + ' courtes publicités pour débloquer ' + AD_BONUS_UNLOCKS + ' titres gratuits supplémentaires.')) + '</p>'
+        + '<button onclick="document.getElementById(\'freeLimitChoiceModal\').remove(); if(typeof openVipModal===\'function\') openVipModal();" style="width:100%;background:#e50914;color:white;border:none;border-radius:8px;padding:14px;font-weight:700;font-size:14px;cursor:pointer;margin-bottom:10px">⭐ ' + (currentLang==='en' ? 'Become VIP' : 'Devenir VIP') + '</button>'
+        + '<button onclick="document.getElementById(\'freeLimitChoiceModal\').remove(); openAdSequenceModal();" style="width:100%;background:rgba(255,255,255,0.08);color:white;border:1px solid rgba(255,255,255,0.15);border-radius:8px;padding:14px;font-weight:700;font-size:14px;cursor:pointer;margin-bottom:10px">📺 ' + (currentLang==='en' ? ('Watch ' + AD_ROUNDS + ' Ads — Unlock Free') : ('Regarder ' + AD_ROUNDS + ' publicités — débloquer gratuitement')) + '</button>'
+        + '<button onclick="document.getElementById(\'freeLimitChoiceModal\').remove();" style="width:100%;background:transparent;color:rgba(255,255,255,0.4);border:none;padding:8px;font-size:13px;cursor:pointer">' + (currentLang==='en' ? 'Cancel' : 'Annuler') + '</button>'
         + '</div>';
       document.body.appendChild(m);
     }
@@ -5902,8 +5902,8 @@
           localStorage.setItem('dob_free_bonus', String(bonus + AD_BONUS_UNLOCKS));
           m.innerHTML =
             '<div style="font-size:48px;margin-bottom:14px">🎉</div>'
-            + '<h2 style="color:white;font-size:20px;margin-bottom:10px">Debloke!</h2>'
-            + '<p style="color:rgba(255,255,255,0.6);font-size:14px;margin-bottom:24px">Ou genyen ' + AD_BONUS_UNLOCKS + ' kontni gratis anplis. L ap jwe otomatikman…</p>';
+            + '<h2 style="color:white;font-size:20px;margin-bottom:10px">' + (currentLang==='en' ? 'Unlocked!' : 'Débloqué !') + '</h2>'
+            + '<p style="color:rgba(255,255,255,0.6);font-size:14px;margin-bottom:24px">' + (currentLang==='en' ? ("You've earned " + AD_BONUS_UNLOCKS + ' extra free titles. Playing automatically…') : ('Vous avez gagné ' + AD_BONUS_UNLOCKS + ' titres gratuits supplémentaires. Lecture automatique…')) + '</p>';
           // Fèmen modal la epi jwe fim/seri a otomatikman, san klik
           var replay = _pendingAdUnlock;
           _pendingAdUnlock = null;
@@ -5920,8 +5920,8 @@
           '<div style="position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;overflow:hidden;'
           + 'background:radial-gradient(circle at 80% 10%, rgba(229,9,20,0.35), transparent 55%), radial-gradient(circle at 15% 90%, rgba(229,9,20,0.2), transparent 50%), linear-gradient(160deg,#0a0a0b 0%,#000 100%);">'
           // Skip pill — anlè-dwat, menm jan ak yon vrè pub
-          + '<div id="adCountdown" style="position:absolute;top:18px;right:18px;z-index:2;background:rgba(255,255,255,0.12);backdrop-filter:blur(6px);color:#fff;font-size:13px;font-weight:700;padding:8px 16px;border-radius:20px;border:1px solid rgba(255,255,255,0.18)">Ignorer ' + remaining + 's</div>'
-          + '<div style="position:absolute;top:18px;left:18px;z-index:2;color:rgba(255,255,255,0.35);font-size:11px;font-weight:700;letter-spacing:1.5px">PIBLISITE ' + round + '/' + AD_ROUNDS + '</div>'
+          + '<div id="adCountdown" style="position:absolute;top:18px;right:18px;z-index:2;background:rgba(255,255,255,0.12);backdrop-filter:blur(6px);color:#fff;font-size:13px;font-weight:700;padding:8px 16px;border-radius:20px;border:1px solid rgba(255,255,255,0.18)">' + (currentLang==='en' ? ('Skip ' + remaining + 's') : ('Ignorer ' + remaining + 's')) + '</div>'
+          + '<div style="position:absolute;top:18px;left:18px;z-index:2;color:rgba(255,255,255,0.35);font-size:11px;font-weight:700;letter-spacing:1.5px">' + (currentLang==='en' ? 'AD ' : 'PUBLICITÉ ') + round + '/' + AD_ROUNDS + '</div>'
           // Fim-strip perforasyon — siyati vizyèl DOBERTOFLIX la
           + '<div style="position:absolute;top:0;left:0;right:0;height:9px;background:repeating-linear-gradient(90deg,#1c1c1e 0 6px, transparent 6px 15px);z-index:1"></div>'
           + '<div style="position:absolute;bottom:0;left:0;right:0;height:9px;background:repeating-linear-gradient(90deg,#1c1c1e 0 6px, transparent 6px 15px);z-index:1"></div>'
@@ -5941,7 +5941,7 @@
           + '<div style="position:relative;z-index:1;width:100%;padding:16px 24px 34px;display:flex;align-items:center;justify-content:center;gap:8px;border-top:1px solid rgba(255,255,255,0.06)">'
           + '<span style="font-family:\'Bebas Neue\',sans-serif;font-size:14px;letter-spacing:1px;color:rgba(255,255,255,0.5)">DOBERTOFLIX.COM</span>'
           + '<span style="color:rgba(255,255,255,0.25);font-size:12px">·</span>'
-          + '<span style="color:rgba(255,255,255,0.35);font-size:12px;font-weight:600">HD · Kreyòl · Gratis</span>'
+          + '<span style="color:rgba(255,255,255,0.35);font-size:12px;font-weight:600">' + (currentLang==='en' ? 'HD · Free' : 'HD · Gratuit') + '</span>'
           + '</div>'
           + '</div>';
         if (round === 1) _loadHilltopVastAd(); // chaje vrè videyo VAST HilltopAds la nan #hilltopAdSlot
@@ -5954,7 +5954,7 @@
             // Pub la kanpe otomatikman — pase nan pwochen wonn (oswa jwe kontni a) san bezwen klike
             _adNextRound();
           } else {
-            el.textContent = 'Ignorer ' + remaining + 's';
+            el.textContent = (currentLang==='en' ? 'Skip ' : 'Ignorer ') + remaining + 's';
           }
         }, 1000);
       }
@@ -7353,7 +7353,7 @@
       loader.innerHTML = `
         <div style="width:48px;height:48px;border:3px solid #333;border-top-color:#e50914;border-radius:50%;animation:spin 0.8s linear infinite;margin-bottom:16px"></div>
         <p style="color:#fff;font-size:14px;font-weight:600;margin:0 0 4px">${title || ''}</p>
-        <p id="webtorrentStatus" style="color:#888;font-size:13px;margin:0">Konekte ak pè yo…</p>`;
+        <p id="webtorrentStatus" style="color:#888;font-size:13px;margin:0">${currentLang==='en' ? 'Connecting to peers…' : 'Connexion aux pairs…'}</p>`;
       playerArea.appendChild(loader);
       if (!document.getElementById('spinStyle')) {
         const s = document.createElement('style');
@@ -7368,7 +7368,7 @@
       if (!statusEl) return;
       const pct   = Math.floor((torrent.progress || 0) * 100);
       const speed = ((torrent.downloadSpeed || 0) / 1024 / 1024).toFixed(2);
-      statusEl.textContent = `${torrent.numPeers} pè · ${pct}% · ${speed} Mo/s`;
+      statusEl.textContent = currentLang==='en' ? `${torrent.numPeers} peers · ${pct}% · ${speed} MB/s` : `${torrent.numPeers} pairs · ${pct}% · ${speed} Mo/s`;
     }
 
     function _hideWebtorrentLoader() {
@@ -10306,7 +10306,7 @@
     // ─── PARTAJ SOSYAL ───
     function shareMovie(title, movieId, type) {
       const url   = `${window.location.origin}${window.location.pathname}?movie=${encodeURIComponent(movieId)}&type=${encodeURIComponent(type||'movie')}`;
-      const text  = `🎬 Gade "${title}" sou DOBERTO-FLIX!`;
+      const text  = currentLang==='en' ? `🎬 Watch "${title}" on DOBERTO-FLIX!` : `🎬 Regarder "${title}" sur DOBERTO-FLIX !`;
       const sheet = document.createElement('div');
       sheet.id = 'shareSheet';
       sheet.innerHTML = `
