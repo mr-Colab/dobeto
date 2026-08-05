@@ -6518,7 +6518,16 @@
       try {
         var data = await tmdb('/tv/' + tmdbId, '');
         var seasons = (data.seasons||[]).filter(function(s){ return s.season_number > 0; });
-        if (!seasons.length) { modal.remove(); return; }
+        if (!seasons.length) {
+          modal.remove();
+          // Pa kite ekran an vid — montre fallback "pa nan katalòg la" olye l tonbe sou home page
+          var _fbWrap2 = document.getElementById('videoModal');
+          if (_fbWrap2) { _fbWrap2.style.display = 'flex'; _fbWrap2.style.flexDirection = 'column'; }
+          try { document.getElementById('playerTitle').textContent = title; } catch(e) {}
+          try { document.getElementById('noVideoTitle').textContent = title; } catch(e) {}
+          playWithFallback(tmdbId, title, posterPath);
+          return;
+        }
 
         _vsSeasonsData = seasons;
         _vsTmdbId = tmdbId;
@@ -6565,6 +6574,17 @@
       // Pa gen okenn sous embed disponib ankò => tonbe dirèk sou fallback
       if (_VIDSRC_TV_SOURCES.length === 0) {
         if (oldModal) oldModal.remove();
+        // videoModal pa t janm louvri pou seri yo (sezon/episòd te nan yon lòt modal) —
+        // fòk nou louvri l la anvan playWithFallback, sinon fallback la rete envizib
+        // e moun nan wè paj ki dèyè a (bug: "voye m tounen sou home page").
+        var _fbWrap = document.getElementById('videoModal');
+        if (_fbWrap) {
+          _fbWrap.style.display = 'flex';
+          _fbWrap.style.flexDirection = 'column';
+        }
+        try { document.getElementById('playerTitle').textContent = title; } catch(e) {}
+        try { document.getElementById('noVideoTitle').textContent = title; } catch(e) {}
+        currentMovieData = { movieId: tmdbId, title: title, posterPath: '', year: '', rating: '' };
         playWithFallback(tmdbId, title, '');
         return;
       }
