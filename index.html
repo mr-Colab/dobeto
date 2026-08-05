@@ -2359,6 +2359,14 @@
       var isNativeApp = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
       window.OneSignalDeferred = window.OneSignalDeferred || [];
 
+      var dbgBox = document.createElement('div');
+      dbgBox.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:999999;background:#000;color:#0f0;font-size:11px;padding:6px;font-family:monospace;max-height:150px;overflow:auto;';
+      dbgBox.id = 'dbgOneSignal';
+      document.addEventListener('DOMContentLoaded', function(){ document.body.appendChild(dbgBox); });
+      function dbgLog(msg) { dbgBox.innerHTML += msg + '<br>'; }
+      dbgLog('Capacitor egziste: ' + (!!window.Capacitor));
+      dbgLog('isNativeApp: ' + isNativeApp);
+
       if (isNativeApp) {
         var tries = 0;
         var pollNative = setInterval(function() {
