@@ -1,4 +1,10 @@
 {
+  "crons": [
+    {
+      "path": "/api/check-vip-expirations",
+      "schedule": "0 9 * * *"
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/payment-webhook",
