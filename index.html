@@ -2383,7 +2383,10 @@
             queued.forEach(function(fn) { fn(native); });
           } else if (tries > 20) {
             clearInterval(pollNative);
-            dbgLog('window.OneSignal PA JWENN. cordova=' + (!!window.cordova) + ' Plugins=' + JSON.stringify(Object.keys((window.Capacitor && window.Capacitor.Plugins) || {})));
+            dbgLog('window.OneSignal PA JWENN. cordova=' + (!!window.cordova));
+            var pluginKeys = Object.keys((window.Capacitor && window.Capacitor.Plugins) || {});
+            dbgLog('Plugins (' + pluginKeys.length + '): ' + pluginKeys.join(' | '));
+            dbgLog('cordova.plugins? ' + JSON.stringify(Object.keys((window.cordova && window.cordova.plugins) || {})));
           }
         }, 300);
       } else {
