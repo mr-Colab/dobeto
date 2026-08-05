@@ -7751,7 +7751,6 @@
       try { document.getElementById('adOverlay').style.display = 'none'; } catch(e) {}
       try { document.getElementById('switchSourceBtn').style.display = 'none'; } catch(e) {}
       document.body.style.overflow = '';
-      if (_adInterval) { clearInterval(_adInterval); _adInterval = null; }
       if (_adTimer) { clearInterval(_adTimer); _adTimer = null; }
       currentMovieData = null;
       // Retounen nan portrait lè fim fèmen
