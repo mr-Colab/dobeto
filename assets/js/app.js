@@ -2408,11 +2408,11 @@
         </div>
 
         <!-- Info principale -->
-        <div style="display:flex;gap:24px;padding:0 28px 24px;margin-top:-80px;position:relative">
-          <div style="flex-shrink:0">
-            ${v.poster ? `<img src="${v.poster}" alt="${title}" style="width:130px;border-radius:8px;box-shadow:0 8px 30px rgba(0,0,0,0.8);display:block">` : ''}
+        <div class="detail-hero-row">
+          <div class="detail-hero-poster">
+            ${v.poster ? `<img src="${v.poster}" alt="${title}">` : ''}
           </div>
-          <div style="padding-top:50px">
+          <div class="detail-hero-info">
             <span class="detail-status-pill">${isSeries ? (v.status || 'Disponible') : 'Disponible Maintenant'}</span>
             <h2 style="font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:1px;margin:10px 0 10px">${title}</h2>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
@@ -2592,11 +2592,11 @@
           </div>
 
           <!-- Info principale -->
-          <div style="display:flex;gap:24px;padding:0 28px 24px;margin-top:-80px;position:relative">
-            <div style="flex-shrink:0">
-              ${poster ? `<img src="${poster}" alt="${title}" style="width:130px;border-radius:8px;box-shadow:0 8px 30px rgba(0,0,0,0.8);display:block">` : ''}
+          <div class="detail-hero-row">
+            <div class="detail-hero-poster">
+              ${poster ? `<img src="${poster}" alt="${title}">` : ''}
             </div>
-            <div style="padding-top:50px">
+            <div class="detail-hero-info">
               <span class="detail-status-pill">${type==='tv' ? (movie.status==='Ended'?'Terminée':'En Cours') : 'Disponible Maintenant'}</span>
               <h2 style="font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:1px;margin:10px 0 10px">${title}</h2>
               <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
