@@ -3800,6 +3800,15 @@
       </div>
     </div>
 
+    <!-- Continue Watching -->
+    <div class="content-section">
+      <div class="section-header">
+        <div class="section-title">▶ Continuer à <span class="accent">Regarder</span></div>
+        <button class="section-more" onclick="expandContinueWatching()">Voir plus →</button>
+      </div>
+      <div class="movies-row" id="continueWatching"></div>
+    </div>
+
     <!-- 🇭🇹 ESPAS AYISYEN — ranje espesyal pou kontni Kreyòl / ki gen sib Ayisyen, byen vizib sou akèy la -->
     <div class="content-section" id="haitianHomeSection" style="background:linear-gradient(90deg,rgba(0,32,159,0.14),rgba(210,16,52,0.14));border-radius:14px;padding:14px 0 6px;margin-bottom:8px;">
       <div class="section-header">
@@ -3858,15 +3867,6 @@
         <button class="section-more" onclick="showMorePage('homeWWERow','WWE Live & Replay', async(p)=>(await tmdb('/search/tv','&query=WWE&page='+p)).results.map(m=>createMovieCard(m,'tv')).join(''))">Voir tout →</button>
       </div>
       <div class="movies-row" id="homeWWERow" style="gap:12px"></div>
-    </div>
-
-    <!-- Continue Watching -->
-    <div class="content-section">
-      <div class="section-header">
-        <div class="section-title">▶ Continuer à <span class="accent">Regarder</span></div>
-        <button class="section-more" onclick="expandContinueWatching()">Voir plus →</button>
-      </div>
-      <div class="movies-row" id="continueWatching"></div>
     </div>
 
     <!--  REKÒMANDASYON POU OU  -->
