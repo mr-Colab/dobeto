@@ -1,9 +1,6 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="fr">
 <head>
-  <script src="/cordova.js"></script>
-  <script src="/cordova_plugins.js"></script>
-  <script src="/plugins/onesignal-cordova-plugin/dist/index.cjs"></script>
   <meta charset="UTF-8">
   <!-- Rezo: koneksyon davans ak sèvè imaj/API yo pou premye chajman pi rapid -->
   <link rel="preconnect" href="https://image.tmdb.org" crossorigin>
@@ -2355,61 +2352,18 @@
   </style>
   <script defer src="/_vercel/insights/script.js"></script>
   <!-- Pub Adsterra — Social Bar ak Popunder retire (te voye itilizatè sou lòt sit) -->
-  <!-- OneSignal Push Notifications (Sit Web + APK Capacitor) -->
+  <!-- OneSignal Push Notifications -->
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <script>
-    (function() {
-      var isNativeApp = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
-      window.OneSignalDeferred = window.OneSignalDeferred || [];
-
-      var dbgBox = document.createElement('div');
-      dbgBox.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:999999;background:#000;color:#0f0;font-size:11px;padding:6px;font-family:monospace;max-height:150px;overflow:auto;';
-      dbgBox.id = 'dbgOneSignal';
-      document.addEventListener('DOMContentLoaded', function(){ document.body.appendChild(dbgBox); });
-      function dbgLog(msg) { dbgBox.innerHTML += msg + '<br>'; }
-      dbgLog('Capacitor egziste: ' + (!!window.Capacitor));
-      dbgLog('isNativeApp: ' + isNativeApp);
-
-      if (isNativeApp) {
-        var tries = 0;
-        var pollNative = setInterval(function() {
-          tries++;
-          var native = window.OneSignal;
-          if (native && native.initialize) {
-            clearInterval(pollNative);
-            dbgLog('window.OneSignal jwenn apre ' + (tries*300) + 'ms');
-            native.initialize("189b796b-a832-4682-bf5c-e500afc2db1d");
-            native.Notifications.requestPermission(true).then(function(g){ dbgLog('permission: ' + g); }).catch(function(e){ dbgLog('permission erè: ' + e.message); });
-            window.OneSignal = native;
-            var queued = window.OneSignalDeferred.slice();
-            window.OneSignalDeferred.push = function(fn) { fn(native); };
-            queued.forEach(function(fn) { fn(native); });
-          } else if (tries > 20) {
-            clearInterval(pollNative);
-            dbgLog('window.OneSignal PA JWENN. cordova=' + (!!window.cordova));
-            try {
-              var modKeys = Object.keys((window.cordova && window.cordova.define && window.cordova.define.moduleMap) || {});
-              dbgLog('Modules define (' + modKeys.length + '): ' + modKeys.filter(function(k){return k.indexOf('onesignal')>-1 || k.indexOf('plugin_list')>-1;}).join(' | '));
-            } catch(e) { dbgLog('erè moduleMap: ' + e.message); }
-            var pluginKeys = Object.keys((window.Capacitor && window.Capacitor.Plugins) || {});
-            dbgLog('Plugins (' + pluginKeys.length + '): ' + pluginKeys.join(' | '));
-            dbgLog('cordova.plugins? ' + JSON.stringify(Object.keys((window.cordova && window.cordova.plugins) || {})));
-          }
-        }, 300);
-      } else {
-        var s = document.createElement('script');
-        s.src = "https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js";
-        s.defer = true;
-        document.head.appendChild(s);
-        window.OneSignalDeferred.push(async function(OneSignal) {
-          await OneSignal.init({
-            appId: "189b796b-a832-4682-bf5c-e500afc2db1d",
-            serviceWorkerPath: "/OneSignalSDKWorker.js",
-            notifyButton: { enable: false },
-            allowLocalhostAsSecureOrigin: true,
-          });
-        });
-      }
-    })();
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    OneSignalDeferred.push(async function(OneSignal) {
+      await OneSignal.init({
+        appId: "189b796b-a832-4682-bf5c-e500afc2db1d",
+        serviceWorkerPath: "/OneSignalSDKWorker.js",
+        notifyButton: { enable: false },
+        allowLocalhostAsSecureOrigin: true,
+      });
+    });
   </script>
 
   <!-- Vimeo Player SDK — pou detekte pause/play sou videyo -->
