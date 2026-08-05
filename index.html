@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="fr">
 <head>
   <script src="/cordova.js"></script>
@@ -252,8 +252,6 @@
     body.light-mode .card-meta .rating { color: #e50914 !important; }
     /* Progress cards */
     body.light-mode .progress-card { background: #fff !important; box-shadow: 0 2px 12px rgba(0,0,0,0.08) !important; }
-    body.light-mode .progress-info h4 { color: #111 !important; }
-    body.light-mode .progress-info span { color: #888 !important; }
     /* Search overlay */
     body.light-mode #searchOverlay { background: rgba(245,245,245,0.99) !important; }
     body.light-mode #searchInput { background: rgba(0,0,0,0.06) !important; border-color: rgba(0,0,0,0.15) !important; color: #111 !important; }
@@ -1056,7 +1054,11 @@
       margin: 12px 16px 20px;
       border-radius: 4px;
       overflow: hidden;
+      touch-action: pan-y;
+      cursor: grab;
+      user-select: none;
     }
+    .hero:active { cursor: grabbing; }
 
     .hero-bg {
       position: absolute;
@@ -1108,6 +1110,80 @@
       color: white;
     }
     .hero-badge-dot { color: rgba(255,255,255,0.4); font-size: 11px; }
+
+    /* ── Detail modal: pill badges, big Play button, circular action buttons ── */
+    .detail-status-pill {
+      display: inline-block;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.18);
+      color: rgba(255,255,255,0.7);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .detail-badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.14);
+      color: rgba(255,255,255,0.85);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .detail-badge-pill.rating { color: var(--gold); }
+    .detail-play-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      background: #fff;
+      color: #000;
+      border: none;
+      border-radius: 999px;
+      padding: 14px 10px 14px 22px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .detail-play-btn .dpb-left { display: flex; align-items: center; gap: 10px; text-align: left; }
+    .detail-play-btn .dpb-label { font-size: 16px; font-weight: 800; line-height: 1.15; }
+    .detail-play-btn .dpb-sub { font-size: 11px; color: rgba(0,0,0,0.55); font-weight: 600; }
+    .detail-icon-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 4px 0 0;
+    }
+    .detail-icon-btn {
+      flex: 1 1 68px;
+      min-width: 68px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: rgba(255,255,255,0.85);
+      border-radius: 12px;
+      padding: 12px 8px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .detail-icon-btn .dib-circle {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.1);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .detail-icon-btn.active { color: #3b82f6; }
+    .detail-icon-btn.active .dib-circle { background: rgba(59,130,246,0.18); }
 
     /* ── HERO BADGE (deprecated, kenbe pou konpatibilite) ── */
     .hero-badge {
@@ -1596,9 +1672,10 @@
 
     /* ─── CONTINUE WATCHING ─── */
     .progress-card {
-      min-width: 240px;
-      max-width: 240px;
-      border-radius: 8px;
+      min-width: 280px;
+      max-width: 280px;
+      aspect-ratio: 16/10;
+      border-radius: 16px;
       overflow: hidden;
       cursor: pointer;
       transition: transform 0.3s, box-shadow 0.3s;
@@ -1606,20 +1683,28 @@
       background: var(--surface2);
     }
     .progress-card:hover {
-      transform: scale(1.04) translateY(-3px);
+      transform: scale(1.03) translateY(-3px);
       box-shadow: 0 16px 40px rgba(0,0,0,0.7);
     }
     .progress-thumb {
-      height: 135px;
-      position: relative;
+      position: absolute;
+      inset: 0;
       display: flex; align-items: center; justify-content: center;
       font-size: 36px;
+    }
+    .progress-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .progress-thumb::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.4) 48%, transparent 78%);
+      pointer-events: none;
     }
     .progress-bar-container {
       position: absolute;
       bottom: 0; left: 0; right: 0;
       height: 3px;
       background: rgba(255,255,255,0.15);
+      z-index: 2;
     }
     .progress-bar {
       height: 100%;
@@ -1627,10 +1712,21 @@
       border-radius: 2px;
     }
     .progress-info {
-      padding: 10px 14px;
+      position: absolute;
+      left: 14px; right: 14px; bottom: 14px;
+      z-index: 2;
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 10px;
     }
-    .progress-info h4 { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
-    .progress-info span { font-size: 11px; color: var(--muted); }
+    .progress-info h4 { font-size: 15px; font-weight: 700; margin-bottom: 4px; line-height: 1.25; color: #fff; }
+    .progress-info span { font-size: 11px; color: rgba(255,255,255,0.75); display: flex; align-items: center; gap: 4px; }
+    .progress-resume-btn {
+      flex-shrink: 0;
+      background: #fff; color: #000;
+      font-size: 12px; font-weight: 700;
+      padding: 8px 14px; border-radius: 999px;
+      display: flex; align-items: center; gap: 5px;
+      white-space: nowrap;
+    }
 
     /* ─── PROMO BANNER ─── */
     .promo-banner {
@@ -1812,8 +1908,7 @@
       .card-meta { font-size: 10px; }
 
       /* Progress cards */
-      .progress-card { min-width: 180px; max-width: 180px; }
-      .progress-thumb { height: 105px; }
+      .progress-card { min-width: 220px; max-width: 220px; }
 
       /* Top 10 */
       .top10-num { font-size: 68px; }
@@ -1899,8 +1994,7 @@
       .card-thumb { height: 178px; }
       .card-thumb-emoji { font-size: 28px; }
 
-      .progress-card { min-width: 160px; max-width: 160px; }
-      .progress-thumb { height: 92px; font-size: 28px !important; }
+      .progress-card { min-width: 190px; max-width: 190px; }
 
       .top10-num { font-size: 58px; }
       .top10-thumb { width: 88px; min-height: 128px; }
@@ -2259,45 +2353,18 @@
   </style>
   <script defer src="/_vercel/insights/script.js"></script>
   <!-- Pub Adsterra — Social Bar ak Popunder retire (te voye itilizatè sou lòt sit) -->
-  <!-- OneSignal Push Notifications (Sit Web + APK Capacitor) -->
+  <!-- OneSignal Push Notifications -->
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <script>
-    (function() {
-      var isNativeApp = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
-      window.OneSignalDeferred = window.OneSignalDeferred || [];
-
-      if (isNativeApp) {
-        var tries = 0;
-        var pollNative = setInterval(function() {
-          tries++;
-          var native = window.OneSignal;
-          if (native && native.initialize) {
-            clearInterval(pollNative);
-            native.initialize("189b796b-a832-4682-bf5c-e500afc2db1d");
-            native.Notifications.requestPermission(true);
-            window.OneSignal = native;
-            var queued = window.OneSignalDeferred.slice();
-            window.OneSignalDeferred.push = function(fn) { fn(native); };
-            queued.forEach(function(fn) { fn(native); });
-          } else if (tries > 20) {
-            clearInterval(pollNative);
-            console.warn('OneSignal natif pa jwenn apre 6s.');
-          }
-        }, 300);
-      } else {
-        var s = document.createElement('script');
-        s.src = "https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js";
-        s.defer = true;
-        document.head.appendChild(s);
-        window.OneSignalDeferred.push(async function(OneSignal) {
-          await OneSignal.init({
-            appId: "189b796b-a832-4682-bf5c-e500afc2db1d",
-            serviceWorkerPath: "/OneSignalSDKWorker.js",
-            notifyButton: { enable: false },
-            allowLocalhostAsSecureOrigin: true,
-          });
-        });
-      }
-    })();
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    OneSignalDeferred.push(async function(OneSignal) {
+      await OneSignal.init({
+        appId: "189b796b-a832-4682-bf5c-e500afc2db1d",
+        serviceWorkerPath: "/OneSignalSDKWorker.js",
+        notifyButton: { enable: false },
+        allowLocalhostAsSecureOrigin: true,
+      });
+    });
   </script>
 
   <!-- Vimeo Player SDK — pou detekte pause/play sou videyo -->
@@ -3738,6 +3805,15 @@
       </div>
     </div>
 
+    <!-- Continue Watching -->
+    <div class="content-section">
+      <div class="section-header">
+        <div class="section-title">▶ Continuer à <span class="accent">Regarder</span></div>
+        <button class="section-more" onclick="expandContinueWatching()">Voir plus →</button>
+      </div>
+      <div class="movies-row" id="continueWatching"></div>
+    </div>
+
     <!-- 🇭🇹 ESPAS AYISYEN — ranje espesyal pou kontni Kreyòl / ki gen sib Ayisyen, byen vizib sou akèy la -->
     <div class="content-section" id="haitianHomeSection" style="background:linear-gradient(90deg,rgba(0,32,159,0.14),rgba(210,16,52,0.14));border-radius:14px;padding:14px 0 6px;margin-bottom:8px;">
       <div class="section-header">
@@ -3796,15 +3872,6 @@
         <button class="section-more" onclick="showMorePage('homeWWERow','WWE Live & Replay', async(p)=>(await tmdb('/search/tv','&query=WWE&page='+p)).results.map(m=>createMovieCard(m,'tv')).join(''))">Voir tout →</button>
       </div>
       <div class="movies-row" id="homeWWERow" style="gap:12px"></div>
-    </div>
-
-    <!-- Continue Watching -->
-    <div class="content-section">
-      <div class="section-header">
-        <div class="section-title">▶ Continuer à <span class="accent">Regarder</span></div>
-        <button class="section-more" onclick="expandContinueWatching()">Voir plus →</button>
-      </div>
-      <div class="movies-row" id="continueWatching"></div>
     </div>
 
     <!--  REKÒMANDASYON POU OU  -->
@@ -8461,59 +8528,6 @@ document.addEventListener('DOMContentLoaded', _checkReservationsAvailability);
 
   <script>
 // ===== HAMBURGER MOBILE MENU =====
-  var NOTIF_SEEN_KEY = 'dob_last_seen_catalog_id';
-  var _notifCatalogItems = [];
-
-  async function checkNewCatalogNotifs() {
-    var badge = document.getElementById('notifBadge');
-    try {
-      var res = await fetch(SUPABASE_URL + '/rest/v1/catalog?select=id,data&order=id.desc&limit=10', {
-        headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
-      });
-      if (!res.ok) return;
-      var rows = await res.json();
-      _notifCatalogItems = rows || [];
-      if (!_notifCatalogItems.length) { if (badge) badge.style.display = 'none'; return; }
-      var lastSeen = parseInt(localStorage.getItem(NOTIF_SEEN_KEY) || '0', 10);
-      var newCount = _notifCatalogItems.filter(function(r) { return r.id > lastSeen; }).length;
-      if (badge) {
-        if (newCount > 0) {
-          badge.textContent = newCount > 9 ? '9+' : String(newCount);
-          badge.style.display = 'flex';
-        } else {
-          badge.style.display = 'none';
-        }
-      }
-    } catch (e) { console.warn('checkNewCatalogNotifs error:', e); }
-  }
-
-  function renderNotifList() {
-    var list = document.getElementById('notifList');
-    if (!list) return;
-    if (!_notifCatalogItems.length) {
-      list.innerHTML = '<div style="color:rgba(255,255,255,0.35);font-size:13px;text-align:center;padding:20px 0;">Aucune notification</div>';
-      return;
-    }
-    list.innerHTML = _notifCatalogItems.map(function(r) {
-      var v = r.data || {};
-      var poster = v.poster ? ('<img src="' + v.poster + '" style="width:36px;height:52px;object-fit:cover;border-radius:5px;flex-shrink:0;">') : '';
-      var title = (v.title || 'Nouveau titre').replace(/</g,'&lt;');
-      var safeId = String(v.id || '').replace(/'/g,"\\'");
-      var onclick = 'closeNotifPanelAndOpen(\'' + safeId + '\')';
-      return '<div onclick="' + onclick + '" style="display:flex;gap:10px;align-items:center;padding:8px 4px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.05);">' +
-        poster +
-        '<div style="flex:1;min-width:0;"><div style="color:white;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + title + '</div>' +
-        '<div style="color:#e50914;font-size:11px;font-weight:700;margin-top:2px;">Nouveau sur DOBERTO-FLIX</div></div></div>';
-    }).join('');
-  }
-
-  function closeNotifPanelAndOpen(id) {
-    var panel = document.getElementById('notifPanel');
-    if (panel) panel.style.display = 'none';
-    var item = _notifCatalogItems.filter(function(r) { return String((r.data||{}).id) === id; })[0];
-    if (item) openMovieDetail(id, (item.data||{}).type || 'movie');
-  }
-
   function toggleNotifPanel() {
     var panel = document.getElementById('notifPanel');
     var badge = document.getElementById('notifBadge');
@@ -8521,14 +8535,6 @@ document.addEventListener('DOMContentLoaded', _checkReservationsAvailability);
     var isOpen = panel.style.display === 'block';
     panel.style.display = isOpen ? 'none' : 'block';
     if (!isOpen && badge) badge.style.display = 'none'; // hide badge on open
-    if (!isOpen) {
-      renderNotifList();
-      if (_notifCatalogItems.length) {
-        var maxId = _notifCatalogItems[0].id;
-        for (var i = 1; i < _notifCatalogItems.length; i++) { if (_notifCatalogItems[i].id > maxId) maxId = _notifCatalogItems[i].id; }
-        localStorage.setItem(NOTIF_SEEN_KEY, String(maxId));
-      }
-    }
   }
 
   function clearNotifs() {
@@ -8548,7 +8554,7 @@ document.addEventListener('DOMContentLoaded', _checkReservationsAvailability);
   // Montre badge si gen notifikasyon
   (function() {
     var badge = document.getElementById('notifBadge');
-    checkNewCatalogNotifs();
+    if (badge) badge.style.display = 'block';
   })();
 
   function toggleMobileMenu() {

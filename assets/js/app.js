@@ -28,7 +28,11 @@
       mute: (s=14) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>`,
       unmute: (s=14) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a9 9 0 0 1 0 12"/></svg>`,
       play: (s=14) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4.5v15l13-7.5-13-7.5z"/></svg>`,
-      star: (s=14) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 16.9 5.9 20.4l1.5-6.8L2.2 9l6.9-.7L12 2z"/></svg>`
+      star: (s=14) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 16.9 5.9 20.4l1.5-6.8L2.2 9l6.9-.7L12 2z"/></svg>`,
+      calendar: (s=12) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
+      clock: (s=12) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+      quality: (s=12) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16M2 9h5M2 15h5M17 9h5M17 15h5"/></svg>`,
+      clapper: (s=14) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 6.2 3 11l-.9-3.5L19 2.7a1 1 0 0 1 1.2.7l.9 3.5Z"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8Z"/><path d="m7.5 7 3 3M12.5 5.5l3 3"/></svg>`
     };
     function iconFallback(size=36){
       return `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.28)">${ICONS.film(size)}</div>`;
@@ -570,15 +574,18 @@
 
       return `
         <div class="progress-card" onclick="${clickAction}">
-          <div class="progress-thumb" style="position:relative">
+          <div class="progress-thumb">
             ${thumb}
             <div class="progress-bar-container">
               ${prog > 0 ? `<div class="progress-bar" style="width:${prog}%"></div>` : ""}
             </div>
           </div>
           <div class="progress-info">
-            <h4>${title}</h4>
-            <span>${prog > 0 ? prog + '% regardé' : 'Non démarré'}</span>
+            <div>
+              <h4>${title}</h4>
+              <span>${ICONS.clock(11)} ${prog > 0 ? prog + '% regardé' : 'Non démarré'}</span>
+            </div>
+            <span class="progress-resume-btn">${ICONS.play(11)} Reprendre</span>
           </div>
         </div>`;
     }
@@ -2406,23 +2413,46 @@
             ${v.poster ? `<img src="${v.poster}" alt="${title}" style="width:130px;border-radius:8px;box-shadow:0 8px 30px rgba(0,0,0,0.8);display:block">` : ''}
           </div>
           <div style="padding-top:50px">
-            <h2 style="font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:1px;margin-bottom:8px">${title}</h2>
-            <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:#888;margin-bottom:16px">
-              ${v.rating ? `<span style="color:#f5c518;font-weight:700;display:inline-flex;align-items:center;gap:3px">${ICONS.star(12)} ${v.rating}</span>` : ''}
-              ${v.year ? `<span>• ${v.year}</span>` : ''}
-              <span style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);padding:1px 8px;border-radius:3px;font-size:11px">HD</span>
-              ${isSeries ? `<span>• ${v.seasons.length} Saison${v.seasons.length>1?'s':''}</span>` : ''}
+            <span class="detail-status-pill">${isSeries ? (v.status || 'Disponible') : 'Disponible Maintenant'}</span>
+            <h2 style="font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:1px;margin:10px 0 10px">${title}</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+              ${v.rating ? `<span class="detail-badge-pill rating">${ICONS.star(12)} ${v.rating}</span>` : ''}
+              ${v.year ? `<span class="detail-badge-pill">${ICONS.calendar(12)} ${v.year}</span>` : ''}
+              ${isSeries ? `<span class="detail-badge-pill">${v.seasons.length} Saison${v.seasons.length>1?'s':''}</span>` : ''}
+              <span class="detail-badge-pill">${ICONS.quality(12)} HD</span>
             </div>
             ${v.genre ? `<div style="font-size:12px;color:#e50914;font-weight:600;margin-bottom:12px;letter-spacing:0.5px">${v.genre}</div>` : ''}
           </div>
         </div>
 
         <!-- Boutons action -->
-        <div style="display:flex;gap:12px;padding:0 28px 24px;flex-wrap:wrap">
-          <button onclick="${watchAction}"
-            style="background:white;color:black;padding:11px 28px;border-radius:4px;font-weight:700;font-size:15px;border:none;cursor:pointer;display:flex;align-items:center;gap:8px">
-            ▶ Regarder
+        <div style="padding:0 28px 24px">
+          <button class="detail-play-btn" onclick="${watchAction}">
+            <span class="dpb-left">${ICONS.play(15)}<span class="dpb-label">Regarder</span></span>
+            <span class="dpb-sub">HD</span>
           </button>
+          <div class="detail-icon-row">
+            <button class="detail-icon-btn ${isInWatchlist(v.id)?'active':''}" id="wlBtn${v.id}" onclick="toggleWatchlist('${v.id}','${v.type||'movie'}','${safeTitle}')">
+              <span class="dib-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+              Ma Liste
+            </button>
+            <button class="detail-icon-btn ${_downloads&&_downloads.find(d=>d.id===v.id)?'active':''}" id="offlineBtn${v.id}" onclick="saveForOffline('${v.id}','${v.type||'movie'}','${safeTitle}','${v.poster||''}','${v.year||''}')">
+              <span class="dib-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
+              Save
+            </button>
+            <button class="detail-icon-btn" id="likeBtn${v.id}" onclick="toggleLike('${v.id}','${v.type||'movie'}','like')">
+              <span class="dib-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 12v8h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg></span>
+              <span id="likeCount${v.id}">J'aime</span>
+            </button>
+            <button class="detail-icon-btn" onclick="shareMovie('${safeTitle}','${v.id}','${v.type||'movie'}')">
+              <span class="dib-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></span>
+              Partager
+            </button>
+            <button class="detail-icon-btn" id="dislikeBtn${v.id}" onclick="toggleLike('${v.id}','${v.type||'movie'}','dislike')">
+              <span class="dib-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 15v4a3 3 0 0 0 3 3l4-12V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3H10z"/><path d="M17 2h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg></span>
+              <span id="dislikeCount${v.id}">Non</span>
+            </button>
+          </div>
         </div>
 
         <!-- Synopsis -->
@@ -2565,17 +2595,17 @@
               ${poster ? `<img src="${poster}" alt="${title}" style="width:130px;border-radius:8px;box-shadow:0 8px 30px rgba(0,0,0,0.8);display:block">` : ''}
             </div>
             <div style="padding-top:50px">
-              <h2 style="font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:1px;margin-bottom:8px">${title}</h2>
-              <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:#888;margin-bottom:16px">
-                <span style="color:#f5c518;font-weight:700">${ICONS.star(12)} ${rating}</span>
-                ${imdbRating ? `<span style="display:flex;align-items:center;gap:4px;background:#f5c518;color:#000;font-weight:800;font-size:11px;padding:1px 6px;border-radius:3px;">IMDb ${imdbRating}</span>` : ''}
-                <span id="modalUserRatingBadge" style="display:none;color:#e50914;font-weight:700"></span>
-                ${year ? `<span>• ${year}</span>` : ''}
-                ${runtime ? `<span>• ${runtime}</span>` : ''}
-                ${type==='tv' && movie.number_of_seasons ? `<span>• ${movie.number_of_seasons} Saison${movie.number_of_seasons>1?'s':''}</span>` : ''}
-                ${type==='tv' && movie.number_of_episodes ? `<span>• ${movie.number_of_episodes} Ép.</span>` : ''}
-                ${type==='tv' && movie.status ? `<span style="background:${movie.status==='Ended'?'rgba(255,100,0,0.15)':'rgba(0,200,100,0.15)'};color:${movie.status==='Ended'?'#ff6400':'#00c864'};padding:1px 8px;border-radius:3px;font-size:11px;font-weight:600">${movie.status==='Ended'?'Terminée':'En cours'}</span>` : ''}
-                ${type!=='tv' ? `<span style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);padding:1px 8px;border-radius:3px;font-size:11px">HD</span>` : ''}
+              <span class="detail-status-pill">${type==='tv' ? (movie.status==='Ended'?'Terminée':'En Cours') : 'Disponible Maintenant'}</span>
+              <h2 style="font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:1px;margin:10px 0 10px">${title}</h2>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+                <span class="detail-badge-pill rating">${ICONS.star(12)} ${rating}</span>
+                ${imdbRating ? `<span class="detail-badge-pill" style="background:#f5c518;color:#000;border-color:#f5c518;font-weight:800;">IMDb ${imdbRating}</span>` : ''}
+                <span id="modalUserRatingBadge" style="display:none"></span>
+                ${year ? `<span class="detail-badge-pill">${ICONS.calendar(12)} ${year}</span>` : ''}
+                ${runtime ? `<span class="detail-badge-pill">${ICONS.clock(12)} ${runtime}</span>` : ''}
+                ${type==='tv' && movie.number_of_seasons ? `<span class="detail-badge-pill">${movie.number_of_seasons} Saison${movie.number_of_seasons>1?'s':''}</span>` : ''}
+                ${type==='tv' && movie.number_of_episodes ? `<span class="detail-badge-pill">${movie.number_of_episodes} Ép.</span>` : ''}
+                <span class="detail-badge-pill">${ICONS.quality(12)} HD</span>
               </div>
               ${genres ? `<div style="font-size:12px;color:#e50914;font-weight:600;margin-bottom:12px;letter-spacing:0.5px">${genres}</div>` : ''}
               ${movie.tagline ? `<p style="font-style:italic;color:#666;font-size:14px;margin-bottom:12px">"${movie.tagline}"</p>` : ''}
@@ -2583,36 +2613,38 @@
           </div>
 
           <!-- Boutons action -->
-          <div style="display:flex;gap:12px;padding:0 28px 24px;flex-wrap:wrap">
-            <button onclick="closeModal();${type==='tv'?'openVidsrcSeries':'openPlayer'}(${id},'${title.replace(/'/g,"\\'").replace(/"/g,'\\"')}','${movie.poster_path||''}','${year}','${rating}')"
-              style="background:white;color:black;padding:11px 28px;border-radius:4px;font-weight:700;font-size:15px;border:none;cursor:pointer;display:flex;align-items:center;gap:8px">
-              ▶ Regarder
+          <div style="padding:0 28px 24px">
+            <button class="detail-play-btn" onclick="closeModal();${type==='tv'?'openVidsrcSeries':'openPlayer'}(${id},'${title.replace(/'/g,"\\'").replace(/"/g,'\\"')}','${movie.poster_path||''}','${year}','${rating}')">
+              <span class="dpb-left">${ICONS.play(15)}<span class="dpb-label">Regarder</span></span>
+              <span class="dpb-sub">HD</span>
             </button>
             ${trailer ? `<button onclick="playTrailerInModal('${trailer.key}','${title.replace(/'/g,"\\'").replace(/"/g,'\\"')}')"
-              style="background:rgba(229,9,20,0.15);color:#e50914;padding:11px 22px;border-radius:4px;font-weight:700;font-size:15px;border:1px solid rgba(229,9,20,0.4);cursor:pointer;display:flex;align-items:center;gap:8px;transition:all 0.2s"
+              style="width:100%;margin-top:10px;background:rgba(229,9,20,0.15);color:#e50914;padding:11px 22px;border-radius:999px;font-weight:700;font-size:14px;border:1px solid rgba(229,9,20,0.4);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all 0.2s"
               onmouseover="this.style.background='rgba(229,9,20,0.28)'" onmouseout="this.style.background='rgba(229,9,20,0.15)'">
-              🎬 Trailer
+              ${ICONS.clapper(14)} Trailer
             </button>` : ''}
-            <button onclick="toggleWatchlist(${id},'${type}','${title.replace(/'/g,"\\'")}')" id="wlBtn${id}" style="background:rgba(255,255,255,0.08);color:white;padding:11px 24px;border-radius:4px;font-size:15px;border:1px solid rgba(255,255,255,0.2);cursor:pointer">
-              ${isInWatchlist(id) ? '✓ Dans Ma Liste' : '+ Ma Liste'}
-            </button>
-            <button id="offlineBtn${id}" onclick="saveForOffline(${id},'${type}','${title.replace(/'/g,"\\'")}','${movie.poster_path||''}','${year}')"
-              style="background:rgba(0,200,100,0.1);color:#00c864;padding:11px 18px;border-radius:4px;font-size:15px;border:1px solid rgba(0,200,100,0.25);cursor:pointer;transition:all 0.2s" title="Sauvegarder hors-ligne">
-              ${_downloads&&_downloads.find(d=>d.id===id) ? '✓ Sauvegardé' : 'Offline'}
-            </button>
-            <button onclick="shareMovie('${title.replace(/'/g,"\\'").replace(/"/g,'\\"')}',${id},'${type}')" style="background:rgba(255,255,255,0.08);color:white;padding:11px 18px;border-radius:4px;font-size:15px;border:1px solid rgba(255,255,255,0.2);cursor:pointer" title="Partager">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-            </button>
-            <button id="likeBtn${id}" onclick="toggleLike(${id},'${type}','like')"
-              style="background:rgba(255,255,255,0.08);color:white;padding:11px 18px;border-radius:4px;font-size:15px;border:1px solid rgba(255,255,255,0.2);cursor:pointer;display:flex;align-items:center;gap:6px;transition:all 0.2s"
-              title="J'aime">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 12v8h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg> <span id="likeCount${id}">—</span>
-            </button>
-            <button id="dislikeBtn${id}" onclick="toggleLike(${id},'${type}','dislike')"
-              style="background:rgba(255,255,255,0.08);color:white;padding:11px 18px;border-radius:4px;font-size:15px;border:1px solid rgba(255,255,255,0.2);cursor:pointer;display:flex;align-items:center;gap:6px;transition:all 0.2s"
-              title="Je n'aime pas">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 15v4a3 3 0 0 0 3 3l4-12V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3H10z"/><path d="M17 2h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg> <span id="dislikeCount${id}">—</span>
-            </button>
+            <div class="detail-icon-row">
+              <button class="detail-icon-btn ${isInWatchlist(id)?'active':''}" id="wlBtn${id}" onclick="toggleWatchlist(${id},'${type}','${title.replace(/'/g,"\\'")}')">
+                <span class="dib-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+                Ma Liste
+              </button>
+              <button class="detail-icon-btn ${_downloads&&_downloads.find(d=>d.id===id)?'active':''}" id="offlineBtn${id}" onclick="saveForOffline(${id},'${type}','${title.replace(/'/g,"\\'")}','${movie.poster_path||''}','${year}')">
+                <span class="dib-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
+                Save
+              </button>
+              <button class="detail-icon-btn" id="likeBtn${id}" onclick="toggleLike(${id},'${type}','like')">
+                <span class="dib-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 12v8h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg></span>
+                <span id="likeCount${id}">J'aime</span>
+              </button>
+              <button class="detail-icon-btn" onclick="shareMovie('${title.replace(/'/g,"\\'").replace(/"/g,'\\"')}',${id},'${type}')">
+                <span class="dib-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></span>
+                Partager
+              </button>
+              <button class="detail-icon-btn" id="dislikeBtn${id}" onclick="toggleLike(${id},'${type}','dislike')">
+                <span class="dib-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 15v4a3 3 0 0 0 3 3l4-12V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3H10z"/><path d="M17 2h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg></span>
+                <span id="dislikeCount${id}">Non</span>
+              </button>
+            </div>
           </div>
 
           <!-- Synopsis -->
@@ -3135,15 +3167,12 @@
 
     function _applyLikeBtnStyle(btn, active) {
       if (!btn) return;
-      btn.style.background     = active ? 'rgba(0,200,100,0.18)' : 'rgba(255,255,255,0.08)';
-      btn.style.borderColor    = active ? 'rgba(0,200,100,0.5)'  : 'rgba(255,255,255,0.2)';
-      btn.style.color          = active ? '#00c864' : 'white';
+      btn.classList.toggle('active', active);
     }
     function _applyDislikeBtnStyle(btn, active) {
       if (!btn) return;
-      btn.style.background     = active ? 'rgba(229,9,20,0.18)' : 'rgba(255,255,255,0.08)';
-      btn.style.borderColor    = active ? 'rgba(229,9,20,0.5)'  : 'rgba(255,255,255,0.2)';
-      btn.style.color          = active ? '#e50914' : 'white';
+      btn.classList.toggle('active', active);
+      if (active) { btn.style.color = '#e50914'; } else { btn.style.color = ''; }
     }
 
     async function toggleLike(movieId, movieType, vote) {
@@ -4806,7 +4835,7 @@
         if (ttl)  ttl.textContent='Sauvegardé!';
         if (sub)  sub.textContent = posterCached ? 'Affiche disponible hors-ligne ✓' : 'Métadonnées sauvegardées';
         var btn = document.getElementById('offlineBtn'+id);
-        if (btn) { btn.textContent='✓ Sauvegardé'; btn.style.background='rgba(0,200,100,0.2)'; btn.style.borderColor='rgba(0,200,100,0.5)'; }
+        if (btn) btn.classList.add('active');
         renderDownloads();
         setTimeout(function(){ if(modal) modal.style.display='none'; }, 1800);
       });
@@ -8518,10 +8547,40 @@
       } catch(e) { return []; }
     }
 
+    // ── Balaye (swipe) hero a agoch/adwat pou chanje slide ──
+    function _setupHeroSwipe() {
+      const heroEl = document.querySelector('.hero');
+      if (!heroEl || heroEl._swipeBound) return;
+      heroEl._swipeBound = true;
+      const threshold = 50;
+      let startX = 0, startY = 0, tracking = false, dragging = false;
+
+      function onStart(x, y) { startX = x; startY = y; tracking = true; }
+      function onEnd(x, y) {
+        if (!tracking) return;
+        tracking = false;
+        const dx = x - startX, dy = y - startY;
+        if (Math.abs(dx) > threshold && Math.abs(dx) > Math.abs(dy) && HERO_SLIDES.length > 1) {
+          const dir  = dx < 0 ? 1 : -1; // agoch -> pwochen, adwat -> anvan
+          const next = (heroSlideIndex + dir + HERO_SLIDES.length) % HERO_SLIDES.length;
+          heroGoTo(next);
+        }
+      }
+
+      heroEl.addEventListener('touchstart', e => { const t = e.touches[0]; onStart(t.clientX, t.clientY); }, { passive: true });
+      heroEl.addEventListener('touchend', e => { const t = e.changedTouches[0]; onEnd(t.clientX, t.clientY); }, { passive: true });
+
+      // Glise ak souri sou desktop tou
+      heroEl.addEventListener('mousedown', e => { dragging = true; onStart(e.clientX, e.clientY); });
+      heroEl.addEventListener('mouseup', e => { if (dragging) { dragging = false; onEnd(e.clientX, e.clientY); } });
+      heroEl.addEventListener('mouseleave', () => { dragging = false; tracking = false; });
+    }
+
     async function startHeroSlideshow() {
       // Sèlman fim/seri TMDB pou hero a (ak videyo trailer pou chak)
       HERO_SLIDES = DEMO_MODE ? [] : await buildHeroTmdbSlides(8);
       if (HERO_SLIDES.length === 0) return;
+      _setupHeroSwipe();
 
       // Kreye pwen indikatè
       const dotsEl = document.getElementById('heroDots');
@@ -8531,7 +8590,7 @@
             style="width:${i===0?'20px':'6px'};height:6px;border-radius:99px;
             background:${i===0?'#e50914':'rgba(255,255,255,0.35)'};
             cursor:pointer;transition:all 0.3s ease;flex-shrink:0"></div>
-        `).join('');
+        `).join('') + `<span id="heroDotsCounter" style="margin-left:6px;font-size:11px;color:rgba(255,255,255,0.5);font-weight:600;letter-spacing:0.5px">01 / ${String(HERO_SLIDES.length).padStart(2,'0')}</span>`;
       }
 
       showHeroSlide(0);
@@ -8560,6 +8619,8 @@
         d.style.width       = i === activeIdx ? '20px' : '6px';
         d.style.background  = i === activeIdx ? '#e50914' : 'rgba(255,255,255,0.35)';
       });
+      const counter = document.getElementById('heroDotsCounter');
+      if (counter) counter.textContent = `${String(activeIdx+1).padStart(2,'0')} / ${String(HERO_SLIDES.length).padStart(2,'0')}`;
     }
 
     function showHeroSlide(idx) {
@@ -9248,7 +9309,7 @@
       // Sync Supabase si konekte
       syncWatchlist(wl);
       const btn = document.getElementById(`wlBtn${id}`);
-      if (btn) btn.textContent = isInWatchlist(id) ? '✓ Dans Ma Liste' : '+ Ma Liste';
+      if (btn) btn.classList.toggle('active', isInWatchlist(id));
       showToast(added ? `✅ "${title}" ajouté à Ma Liste` : `🗑 "${title}" retiré de Ma Liste`);
     }
     async function syncWatchlist(wl) {
