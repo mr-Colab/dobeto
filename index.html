@@ -2427,7 +2427,23 @@
             queued.forEach(function(fn) { fn(native); });
           } else if (tries > 20) {
             clearInterval(pollNative);
-            console.warn('OneSignal natif pa jwenn apre 6s.');
+            var dbgBox2 = document.createElement('div');
+            dbgBox2.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:999999;background:#000;color:#0f0;font-size:11px;padding:6px;font-family:monospace;max-height:200px;overflow:auto;';
+            document.body.appendChild(dbgBox2);
+            var log2 = function(m){ dbgBox2.innerHTML += m + '<br>'; };
+            log2('window.OneSignal pa jwenn. Eseye require dirèk...');
+            try {
+              var mod = window.cordova.require('onesignal-cordova-plugin.OneSignalPlugin');
+              log2('require reyisi: ' + JSON.stringify(Object.keys(mod || {})));
+            } catch(e) {
+              log2('ERE require: ' + e.message);
+            }
+            try {
+              var pl = window.cordova.require('cordova/plugin_list');
+              log2('plugin_list: ' + JSON.stringify(pl));
+            } catch(e2) {
+              log2('ERE plugin_list: ' + e2.message);
+            }
           }
         }, 300);
       } else {
