@@ -2417,6 +2417,12 @@
         var pollNative = setInterval(function() {
           tries++;
           var native = window.OneSignal;
+          if (!native && window.cordova && window.cordova.require) {
+            try {
+              var reqMod = window.cordova.require('onesignal-cordova-plugin.OneSignalPlugin');
+              if (reqMod && reqMod.initialize) { native = reqMod; window.OneSignal = reqMod; }
+            } catch (eReq) {}
+          }
           if (native && native.initialize) {
             clearInterval(pollNative);
             native.initialize("189b796b-a832-4682-bf5c-e500afc2db1d");
