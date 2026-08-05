@@ -1053,7 +1053,11 @@
       margin: 12px 16px 20px;
       border-radius: 4px;
       overflow: hidden;
+      touch-action: pan-y;
+      cursor: grab;
+      user-select: none;
     }
+    .hero:active { cursor: grabbing; }
 
     .hero-bg {
       position: absolute;
