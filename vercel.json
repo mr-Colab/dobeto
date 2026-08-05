@@ -19,7 +19,7 @@
       "destination": "/api/sitemap"
     },
     {
-      "source": "/((?!api/|sw\\.js|manifest\\.json|assets/|.*\\.(?:js|css|png|jpg|jpeg|svg|webp|ico|json|xml|txt|woff|woff2|ttf)$).*)",
+      "source": "/((?!api/|sw\\.js|manifest\\.json|assets/|.*\\.(?:js|css|png|jpg|jpeg|svg|webp|ico|json|xml|txt|woff|woff2|ttf|cjs)$).*)",
       "destination": "/index.html"
     }
   ],
