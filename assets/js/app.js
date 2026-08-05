@@ -6170,26 +6170,19 @@
       // OPSYON C (apii) retire — pa gen API key — ale dirèk nan VidSrc
 
       // -- 5. VidSrc = sous prensipal (TMDB ID requis, pa depann de DEMO_MODE) --
-      // Si movieId se yon TMDB ID nimerik, eseye VidSrc => vidsrc.me => 2embed
+      // Si movieId se yon TMDB ID nimerik, eseye chèn sous embed (vid kounye a, tonbe sou fallback)
       if (movieId && /^\d+$/.test(String(movieId))) {
         _playVidSrcChain(movieId, title, posterPath, year, rating);
         return;
       }
 
-      // -- 6. Pa gen sous dirèk => montre modal "Disponib sou" (JustWatch/YouTube) --
+      // -- 6. Pa gen sous dirèk => montre modal "Pa nan katalòg la" (Notifye-mwen) --
       playWithFallback(movieId, title, posterPath);
     }
 
-    // -- VidSrc chain: vidsrc.to => vidsrc.me => 2embed --
-    // Chak sous resevwa _vidsrcResumeSec kòm 2yèm agiman: si nou gen yon pozisyon
-    // sove pou fim sa a, nou pase l bay sous la (resumeAt/startAt/t — non varyab
-    // chanje selon mirror la). Sa a se "best-effort": si mirror la pa okipe l,
-    // videyo a jis kòmanse nan kòmansman kòm anvan, anyen pa kase.
-    var _VIDSRC_SOURCES = [
-      function(id, rs) { return 'https://vidsrc.me/embed/movie?tmdb=' + id + (rs ? '&resumeAt=' + Math.floor(rs) + '&startAt=' + Math.floor(rs) : ''); },
-      function(id, rs) { return 'https://www.2embed.cc/embed/' + id + (rs ? '?resumeAt=' + Math.floor(rs) + '&startAt=' + Math.floor(rs) : ''); },
-      function(id, rs) { return 'https://vidsrc.to/embed/movie/' + id + (rs ? '?resumeAt=' + Math.floor(rs) + '&startAt=' + Math.floor(rs) : ''); }
-    ];
+    // -- Chèn sous fim: tout embed twazyèm-pati retire (vidsrc.me, 2embed, vidsrc.to) --
+    // Tab la vid espre — sa fè lekti a tonbe dirèk sou modal "Disponib sou".
+    var _VIDSRC_SOURCES = [];
     var _vidsrcIdx = 0;
     var _vidsrcCurrentMovie = null; // { movieId, title, posterPath } — pou bouton "Lòt sous"
     var _vidsrcResumeSec = 0;
@@ -6548,12 +6541,8 @@
       }
     }
 
-    // -- VidSrc chain pou EPISÒD (menm 3 sous ak fim yo): vidsrc.to => vidsrc.me => 2embed --
-    var _VIDSRC_TV_SOURCES = [
-      function(id,s,e,rs) { return 'https://vidsrc.me/embed/tv?tmdb=' + id + '&season=' + s + '&episode=' + e + (rs ? '&resumeAt=' + Math.floor(rs) + '&startAt=' + Math.floor(rs) : ''); },
-      function(id,s,e,rs) { return 'https://www.2embed.cc/embed/tv/' + id + '/' + s + '/' + e + (rs ? '?resumeAt=' + Math.floor(rs) + '&startAt=' + Math.floor(rs) : ''); },
-      function(id,s,e,rs) { return 'https://vidsrc.to/embed/tv/' + id + '/' + s + '/' + e + (rs ? '?resumeAt=' + Math.floor(rs) + '&startAt=' + Math.floor(rs) : ''); }
-    ];
+    // -- Chèn sous EPISÒD: tout embed twazyèm-pati retire (vidsrc.me, 2embed, vidsrc.to) --
+    var _VIDSRC_TV_SOURCES = [];
     var _vidsrcTvIdx = 0;
     var _vidsrcTvCurrent = null; // { tmdbId, season, episode, title } — pou bouton "Lòt sous"
     var _vidsrcTvResumeSec = 0;
@@ -6572,6 +6561,13 @@
       _markPlayerOpened();
       var oldModal = document.getElementById('vidsrcSeriesModal');
       if (oldModal) oldModal.remove();
+
+      // Pa gen okenn sous embed disponib ankò => tonbe dirèk sou fallback
+      if (_VIDSRC_TV_SOURCES.length === 0) {
+        if (oldModal) oldModal.remove();
+        playWithFallback(tmdbId, title, '');
+        return;
+      }
 
       // Si se yon nouvo episòd (diferan de dènye a), rekòmanse chèn sous la de zewo
       var isNew = !_vidsrcTvCurrent || _vidsrcTvCurrent.tmdbId != tmdbId || _vidsrcTvCurrent.season != season || _vidsrcTvCurrent.episode != episode;
@@ -6684,7 +6680,7 @@
         return;
       }
 
-      // TMDB series — eseye VidSrc anvan montre modal "Disponib sou"
+      // TMDB series — eseye chèn sous anvan montre modal "Pa nan katalòg la"
       if (tmdbId && /^\d+$/.test(String(tmdbId))) {
         // Chaje seksyon choix sezon/episod via VidSrc
         _openVidSrcSeriesSelector(tmdbId, title, posterPath, year, rating);
@@ -6697,9 +6693,6 @@
       var imgSrc = posterPath
         ? (posterPath.startsWith('http') ? posterPath : 'https://image.tmdb.org/t/p/w500' + posterPath)
         : '';
-      var encTitle = encodeURIComponent(title);
-      var jwUrl = 'https://www.justwatch.com/fr/recherche?q=' + encTitle;
-      var ytUrl = 'https://www.youtube.com/results?search_query=' + encTitle + '+bande+annonce';
 
       var modal = document.createElement('div');
       modal.id = 'vidsrcSeriesModal';
@@ -6712,23 +6705,23 @@
       modal.innerHTML = '<div style="max-width:340px;width:100%;text-align:center">'
         + posterHtml
         + '<h2 style="color:white;font-family:\'Bebas Neue\',sans-serif;font-size:26px;margin:0 0 8px">' + title + '</h2>'
-        + '<p style="color:rgba(255,255,255,0.35);font-size:12px;line-height:1.6;margin:0 0 6px">Ce titre n\'est pas dans notre catalogue.</p>'
-        + '<p style="color:rgba(255,255,255,0.2);font-size:11px;line-height:1.5;margin:0 0 24px">DOBERTO-FLIX diffuse uniquement son propre catalogue sous licence.</p>'
-        + '<div style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px">'
-        + '<a href="' + jwUrl + '" target="_blank" rel="noopener"'
-        + ' style="display:flex;align-items:center;justify-content:center;gap:10px;'
-        + 'background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);'
-        + 'color:white;padding:13px 20px;border-radius:8px;font-family:\'DM Sans\',sans-serif;'
-        + 'font-size:13px;font-weight:600;text-decoration:none">'
-        + '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>'
-        + 'Trouver o\u00f9 regarder \u2014 JustWatch</a>'
-        + '<a href="' + ytUrl + '" target="_blank" rel="noopener"'
-        + ' style="display:flex;align-items:center;justify-content:center;gap:10px;'
-        + 'background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);'
-        + 'color:white;padding:13px 20px;border-radius:8px;font-family:\'DM Sans\',sans-serif;'
-        + 'font-size:13px;font-weight:600;text-decoration:none">'
-        + '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1C24 15.9 24 12 24 12s0-3.9-.5-5.8zM9.8 15.5V8.5l6.3 3.5-6.3 3.5z"/></svg>'
-        + 'Bande-annonce \u2014 YouTube</a>'
+        + '<p style="color:rgba(255,255,255,0.4);font-size:13px;line-height:1.6;margin:0 0 24px">Vous serez averti(e) lorsque le film sera disponible sur le serveur. Veuillez activer les notifications.</p>'
+        + '<div id="notifyBlock" style="width:100%;margin:0 auto 20px">'
+        + '<button id="notifyBtn" onclick="dobNotifyMeClick()" style="display:flex;align-items:center;justify-content:center;gap:8px;'
+        + 'width:100%;background:rgba(229,9,20,0.12);border:1px solid rgba(229,9,20,0.35);'
+        + 'color:#ff4757;padding:13px 18px;border-radius:8px;font-family:\'DM Sans\',sans-serif;'
+        + 'font-size:13px;font-weight:700;cursor:pointer;transition:background 0.2s">'
+        + '<span id="notifyBtnIcon">\ud83d\udd14</span><span id="notifyBtnText">Notifie-moi quand ce titre sera disponible</span>'
+        + '</button>'
+        + '<div id="notifyForm" style="display:none;gap:8px;margin-top:10px">'
+        + '<input id="notifyEmailInput" type="email" placeholder="Votre email" onkeydown="if(event.key===\'Enter\')dobSubmitNotifyRequest()" style="flex:1;min-width:0;'
+        + 'background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.15);color:white;'
+        + 'padding:11px 14px;border-radius:8px;font-family:\'DM Sans\',sans-serif;font-size:13px;outline:none">'
+        + '<button id="notifySubmitBtn" onclick="dobSubmitNotifyRequest()" style="background:#e50914;border:none;'
+        + 'color:white;padding:0 18px;border-radius:8px;font-family:\'DM Sans\',sans-serif;'
+        + 'font-size:14px;font-weight:700;cursor:pointer;flex-shrink:0">\u2192</button>'
+        + '</div>'
+        + '<p id="notifyMsg" style="display:none;font-size:12px;margin-top:8px;line-height:1.5"></p>'
         + '</div>'
         + '<button onclick="document.getElementById(\'vidsrcSeriesModal\').remove()"'
         + ' style="background:none;border:1px solid rgba(255,255,255,0.15);color:rgba(255,255,255,0.5);'
@@ -6737,6 +6730,7 @@
         + '</div>';
 
       document.body.appendChild(modal);
+      _dobResetNotifyUI(tmdbId, title, posterPath);
       modal.addEventListener('click', function(e) { if (e.target === modal) modal.remove(); });
     }
 
@@ -6960,13 +6954,6 @@
           ? '<img src="' + imgSrc + '" style="width:100%;height:100%;object-fit:cover">'
           : '';
       }
-
-      // Mete ajou lyen JustWatch + YouTube
-      var encTitle = encodeURIComponent(title);
-      var jwEl = document.getElementById('jwLink');
-      var ytEl = document.getElementById('ytLink');
-      if (jwEl) jwEl.href = 'https://www.justwatch.com/fr/recherche?q=' + encTitle;
-      if (ytEl) ytEl.href = 'https://www.youtube.com/results?search_query=' + encTitle + '+bande+annonce';
 
       _dobResetNotifyUI(movieId, title, posterPath);
 
