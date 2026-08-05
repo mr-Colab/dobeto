@@ -2538,7 +2538,9 @@
         const year    = (movie.release_date || movie.first_air_date || '').slice(0,4);
         const rating  = movie.vote_average?.toFixed(1) || '—';
         const runtime = movie.runtime ? `${Math.floor(movie.runtime/60)}h ${movie.runtime%60}m` : '';
-        const genres  = (movie.genres||[]).map(g=>g.name).join(' · ') || genreNames(movie.genre_ids);
+        const genresArr = (movie.genres||[]).map(g=>g.name).filter(Boolean).slice(0,4);
+        if (!genresArr.length) { (genreNames(movie.genre_ids)||'').split(' · ').filter(Boolean).forEach(g=>genresArr.push(g)); }
+        const genres  = genresArr.join(' · ');
         const poster  = posterUrl(movie.poster_path,'w500');
         let backdrop  = movie.backdrop_path ? `${IMG_BASE}/w1280${movie.backdrop_path}` : '';
 
@@ -2607,7 +2609,7 @@
                 ${type==='tv' && movie.number_of_episodes ? `<span class="detail-badge-pill">${movie.number_of_episodes} Ép.</span>` : ''}
                 <span class="detail-badge-pill">${ICONS.quality(12)} HD</span>
               </div>
-              ${genres ? `<div style="font-size:12px;color:#e50914;font-weight:600;margin-bottom:12px;letter-spacing:0.5px">${genres}</div>` : ''}
+              ${genresArr.length ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">${genresArr.map(g=>`<span class="detail-genre-chip">${g}</span>`).join('')}</div>` : ''}
               ${movie.tagline ? `<p style="font-style:italic;color:#666;font-size:14px;margin-bottom:12px">"${movie.tagline}"</p>` : ''}
             </div>
           </div>
@@ -2615,8 +2617,11 @@
           <!-- Boutons action -->
           <div style="padding:0 28px 24px">
             <button class="detail-play-btn" onclick="closeModal();${type==='tv'?'openVidsrcSeries':'openPlayer'}(${id},'${title.replace(/'/g,"\\'").replace(/"/g,'\\"')}','${movie.poster_path||''}','${year}','${rating}')">
-              <span class="dpb-left">${ICONS.play(15)}<span class="dpb-label">Regarder</span></span>
-              <span class="dpb-sub">HD</span>
+              <span class="dpb-left">${ICONS.play(15)}<span class="dpb-label">${type==='tv'?'Gade S1:E1':'Regarder'}</span></span>
+              <span style="display:flex;align-items:center;gap:10px">
+                <span class="dpb-sub">1080P</span>
+                <span class="dpb-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></span>
+              </span>
             </button>
             ${trailer ? `<button onclick="playTrailerInModal('${trailer.key}','${title.replace(/'/g,"\\'").replace(/"/g,'\\"')}')"
               style="width:100%;margin-top:10px;background:rgba(229,9,20,0.15);color:#e50914;padding:11px 22px;border-radius:999px;font-weight:700;font-size:14px;border:1px solid rgba(229,9,20,0.4);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all 0.2s"
@@ -6445,26 +6450,39 @@
     // -- VidSrc Series Selector: chèche sezon/episod TMDB epi jwè via VidSrc --
     var _vsSeasonsData = null, _vsTmdbId = null, _vsTitle = null;
 
+    var _vsEpFilter = '';
     function _renderVsSeasonEps(idx) {
       if (!_vsSeasonsData || !_vsSeasonsData[idx]) return;
+      _vsActiveSeasonIdx = idx;
       document.querySelectorAll('.vs-season-tab').forEach(function(btn) {
         var active = parseInt(btn.dataset.idx, 10) === idx;
         btn.style.background = active ? '#e50914' : 'rgba(255,255,255,0.08)';
         btn.style.color = active ? '#fff' : 'rgba(255,255,255,0.5)';
       });
       var s = _vsSeasonsData[idx];
-      var html = '';
+      var epCountEl = document.getElementById('vsEpCountPill');
+      if (epCountEl) epCountEl.textContent = s.episode_count + ' EP';
+      var html = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">';
       for (var ep = 1; ep <= s.episode_count; ep++) {
-        html += '<div onclick="_playVidSrcEpisode(' + _vsTmdbId + ',' + s.season_number + ',' + ep + ',\'' + _vsTitle.replace(/'/g,"\\'") + '\')" '
-          + 'style="display:flex;align-items:center;gap:14px;background:#141414;border-radius:10px;padding:12px 14px;cursor:pointer;margin-bottom:10px;transition:background 0.2s;" '
-          + 'onmouseover="this.style.background=\'#1e1e1e\'" onmouseout="this.style.background=\'#141414\'">'
-          + '<div style="width:40px;height:40px;background:#e50914;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff;font-weight:800;font-size:14px;">' + ep + '</div>'
-          + '<div style="flex:1;min-width:0;"><div style="color:#fff;font-weight:600;font-size:14px;">Episode ' + ep + '</div><div style="color:rgba(255,255,255,0.4);font-size:12px;margin-top:2px;">Saison ' + s.season_number + '</div></div>'
-          + '<span style="color:#e50914;font-size:18px;flex-shrink:0;">▶</span></div>';
+        if (_vsEpFilter && String(ep) !== _vsEpFilter) continue;
+        html += '<div style="background:#141414;border-radius:12px;padding:14px;position:relative;">'
+          + '<div style="color:#fff;font-weight:800;font-size:18px;margin-bottom:6px;padding-right:38px;">' + ep + '</div>'
+          + '<div style="color:rgba(255,255,255,0.55);font-size:12.5px;padding-right:38px;">Episode ' + ep + '</div>'
+          + '<button onclick="_playVidSrcEpisode(' + _vsTmdbId + ',' + s.season_number + ',' + ep + ',\'' + _vsTitle.replace(/'/g,"\\'") + '\')" '
+          + 'style="position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;background:#e50914;border:none;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;">'
+          + '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4.5v15l13-7.5-13-7.5z"/></svg></button>'
+          + '</div>';
       }
+      html += '</div>';
       var cont = document.getElementById('vsSeasonEpContainer');
       if (cont) cont.innerHTML = html;
     }
+    function _filterVsEpisodes() {
+      var input = document.getElementById('vsEpSearchInput');
+      _vsEpFilter = input ? input.value.trim() : '';
+      _renderVsSeasonEps(_vsActiveSeasonIdx || 0);
+    }
+    var _vsActiveSeasonIdx = 0;
 
     async function _openVidSrcSeriesSelector(tmdbId, title, posterPath, year, rating) {
       // ── Limit 5 gratis, apre sa VIP (seri a konte kòm 1 sèl inite) ──
@@ -6487,7 +6505,18 @@
         + '<div style="font-size:12px;color:#888;margin-top:4px;">' + (year||'') + '</div></div>'
         + '<button onclick="document.getElementById(\'vidsrcSeriesModal\').remove()" style="margin-left:auto;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);color:white;width:32px;height:32px;border-radius:50%;font-size:16px;cursor:pointer;flex-shrink:0;">✕</button>'
         + '</div>'
-        + '<div id="vsSeasonTabs" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:14px;margin-bottom:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;"></div>'
+        + '<div style="display:flex;align-items:center;gap:10px;margin:6px 0 4px;">'
+        + '<div style="width:3px;height:14px;background:#e50914;border-radius:2px;"></div>'
+        + '<h4 style="font-size:13px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#888;margin:0;">Episòd yo</h4>'
+        + '</div>'
+        + '<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">'
+        + '<div id="vsSeasonTabs" style="display:flex;gap:8px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none;-webkit-overflow-scrolling:touch;"></div>'
+        + '<span id="vsEpCountPill" style="flex-shrink:0;background:rgba(229,9,20,0.14);color:#e50914;border:1px solid rgba(229,9,20,0.35);padding:6px 12px;border-radius:999px;font-size:11.5px;font-weight:800;">EP</span>'
+        + '</div>'
+        + '<div style="display:flex;gap:8px;margin-bottom:16px;">'
+        + '<input id="vsEpSearchInput" type="number" placeholder="Chèche # episòd" style="flex:1;min-width:0;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:#fff;border-radius:10px;padding:10px 14px;font-size:13px;" oninput="_filterVsEpisodes()">'
+        + '<button onclick="_filterVsEpisodes()" style="background:#e50914;color:#fff;border:none;border-radius:10px;padding:0 18px;font-weight:700;font-size:13px;cursor:pointer;">GO</button>'
+        + '</div>'
         + '<div id="vsSeasonEpContainer" style="color:#aaa;text-align:center;padding:20px;">Chajman...</div>'
         + '</div>';
 
@@ -6501,6 +6530,8 @@
         _vsSeasonsData = seasons;
         _vsTmdbId = tmdbId;
         _vsTitle = title;
+        _vsEpFilter = '';
+        _vsActiveSeasonIdx = 0;
 
         var tabsHtml = seasons.map(function(s, idx) {
           return '<button class="vs-season-tab" data-idx="' + idx + '" onclick="_renderVsSeasonEps(' + idx + ')" '
