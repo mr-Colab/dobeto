@@ -8528,10 +8528,40 @@
       } catch(e) { return []; }
     }
 
+    // ── Balaye (swipe) hero a agoch/adwat pou chanje slide ──
+    function _setupHeroSwipe() {
+      const heroEl = document.querySelector('.hero');
+      if (!heroEl || heroEl._swipeBound) return;
+      heroEl._swipeBound = true;
+      const threshold = 50;
+      let startX = 0, startY = 0, tracking = false, dragging = false;
+
+      function onStart(x, y) { startX = x; startY = y; tracking = true; }
+      function onEnd(x, y) {
+        if (!tracking) return;
+        tracking = false;
+        const dx = x - startX, dy = y - startY;
+        if (Math.abs(dx) > threshold && Math.abs(dx) > Math.abs(dy) && HERO_SLIDES.length > 1) {
+          const dir  = dx < 0 ? 1 : -1; // agoch -> pwochen, adwat -> anvan
+          const next = (heroSlideIndex + dir + HERO_SLIDES.length) % HERO_SLIDES.length;
+          heroGoTo(next);
+        }
+      }
+
+      heroEl.addEventListener('touchstart', e => { const t = e.touches[0]; onStart(t.clientX, t.clientY); }, { passive: true });
+      heroEl.addEventListener('touchend', e => { const t = e.changedTouches[0]; onEnd(t.clientX, t.clientY); }, { passive: true });
+
+      // Glise ak souri sou desktop tou
+      heroEl.addEventListener('mousedown', e => { dragging = true; onStart(e.clientX, e.clientY); });
+      heroEl.addEventListener('mouseup', e => { if (dragging) { dragging = false; onEnd(e.clientX, e.clientY); } });
+      heroEl.addEventListener('mouseleave', () => { dragging = false; tracking = false; });
+    }
+
     async function startHeroSlideshow() {
       // Sèlman fim/seri TMDB pou hero a (ak videyo trailer pou chak)
       HERO_SLIDES = DEMO_MODE ? [] : await buildHeroTmdbSlides(8);
       if (HERO_SLIDES.length === 0) return;
+      _setupHeroSwipe();
 
       // Kreye pwen indikatè
       const dotsEl = document.getElementById('heroDots');
@@ -8541,7 +8571,7 @@
             style="width:${i===0?'20px':'6px'};height:6px;border-radius:99px;
             background:${i===0?'#e50914':'rgba(255,255,255,0.35)'};
             cursor:pointer;transition:all 0.3s ease;flex-shrink:0"></div>
-        `).join('');
+        `).join('') + `<span id="heroDotsCounter" style="margin-left:6px;font-size:11px;color:rgba(255,255,255,0.5);font-weight:600;letter-spacing:0.5px">01 / ${String(HERO_SLIDES.length).padStart(2,'0')}</span>`;
       }
 
       showHeroSlide(0);
@@ -8570,6 +8600,8 @@
         d.style.width       = i === activeIdx ? '20px' : '6px';
         d.style.background  = i === activeIdx ? '#e50914' : 'rgba(255,255,255,0.35)';
       });
+      const counter = document.getElementById('heroDotsCounter');
+      if (counter) counter.textContent = `${String(activeIdx+1).padStart(2,'0')} / ${String(HERO_SLIDES.length).padStart(2,'0')}`;
     }
 
     function showHeroSlide(idx) {
