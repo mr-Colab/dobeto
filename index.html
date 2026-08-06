@@ -2415,7 +2415,7 @@
         var pollNative = setInterval(function() {
           tries++;
           var native = window.OneSignal;
-          if (!native && window.cordova && window.cordova.require) {
+          if (!native && window.cordova && typeof window.cordova.require === 'function') {
             try {
               var reqMod = window.cordova.require('onesignal-cordova-plugin.OneSignalPlugin');
               if (reqMod && (typeof reqMod.initialize === 'function' || 'initialize' in reqMod)) {
@@ -2433,7 +2433,7 @@
             var queued = window.OneSignalDeferred.slice();
             window.OneSignalDeferred.push = function(fn) { fn(native); };
             queued.forEach(function(fn) { fn(native); });
-          } else if (tries > 20) {
+          } else if (tries > 40) {
             clearInterval(pollNative);
             var dbgBox2 = document.createElement('div');
             dbgBox2.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:999999;background:#000;color:#0f0;font-size:11px;padding:6px;font-family:monospace;max-height:200px;overflow:auto;';
