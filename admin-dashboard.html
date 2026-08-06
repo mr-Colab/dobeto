@@ -1303,7 +1303,11 @@ async function saveFilm() {
           const srcSel = row.querySelector('select.ep-src');
           const srcVal = srcSel ? srcSel.value : 'archive';
           const idVal  = inputs[1].value.trim();
-          const ep = { season: sNum, episode: i+1, title: inputs[0].value.trim()||('Episòd '+(i+1)) };
+          // NÒT: nou PA mete yon tit pa defo an Kreyòl isit la ankò (te konn
+          // ekri "Episòd N" toujou, kèlkeswa lang sit la). Si chan tit la vid,
+          // nou kite l vid — app.js ap jenere tèks "Épisode N" / "Episode N"
+          // dapre lang (FR/EN) itilizatè a chwazi lè l afiche episòd la.
+          const ep = { season: sNum, episode: i+1, title: inputs[0].value.trim() };
           if (srcVal === 'vimeo') ep.vimeoId = idVal;
           else if (srcVal === 'drive') ep.driveId = idVal;
           else if (srcVal === 'youtube') ep.youtubeId = idVal;
