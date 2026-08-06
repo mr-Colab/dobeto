@@ -99,37 +99,6 @@
     }
 
     const TMDB_CACHE_TTL = 10 * 60 * 1000;
-
-    // Cherche yon trailer YouTube sou TMDB pa TITRE, pou kontni lokal (LOCAL_VIDEOS /
-    // Espas Ayisyen) ki pa gen done TMDB atache yo. Rezilta a mete an cache an memwa
-    // pou nou pa refè menm rechèch la si moun nan louvri/fèmen modal la plizyè fwa.
-    const _localTrailerCache = {};
-    function _pickBestTrailer(videos) {
-      const list = (videos && videos.results) || [];
-      const yt = list.filter(v => v.site === 'YouTube');
-      // Priyorite: Trailer ofisyèl > Trailer > Teaser ofisyèl > Teaser
-      const rank = v => (v.type === 'Trailer' ? 0 : v.type === 'Teaser' ? 2 : 4) - (v.official ? 1 : 0);
-      yt.sort((a, b) => rank(a) - rank(b));
-      return yt.find(v => v.type === 'Trailer' || v.type === 'Teaser') || null;
-    }
-    async function _fetchLocalTrailer(title, type) {
-      const key = (type || 'movie') + ':' + title;
-      if (key in _localTrailerCache) return _localTrailerCache[key];
-      try {
-        const kind = type === 'tv' ? 'tv' : 'movie';
-        const search = await tmdb('/search/' + kind, '&query=' + encodeURIComponent(title));
-        const match = search && search.results && search.results[0];
-        if (!match) { _localTrailerCache[key] = null; return null; }
-        const videos = await tmdb('/' + kind + '/' + match.id + '/videos');
-        const best = _pickBestTrailer(videos);
-        _localTrailerCache[key] = best;
-        return best;
-      } catch (e) {
-        _localTrailerCache[key] = null;
-        return null;
-      }
-    }
-
     async function tmdb(endpoint, params='') {
       const cacheKey = `tmdb_c_${endpoint}_${params}_${(typeof currentLang!=='undefined'&&currentLang==='en')?'en-US':'fr-FR'}`;
       try {
@@ -2243,11 +2212,28 @@
       document.body.style.overflow = 'hidden';
     }
 
-    // Trailer jwe nan fenèt anba a (#trailerModal) — toujou vizib kèlkeswa kote
-    // moun nan ye nan defile modal detay la, olye de ranplase backdrop anwo a
-    // ki ka rete kache si moun nan deja fè defile pase l.
+    // Trailer jwe DIRÈKTEMAN nan plas imaj backdrop modal la
     function playTrailerInModal(key, title) {
-      openTrailerModal(key, title);
+      const backdropEl = document.getElementById('modalBackdropArea');
+      if (!backdropEl) { openTrailerModal(key, title); return; }
+      const origHTML = backdropEl.innerHTML;
+      backdropEl.setAttribute('data-orig', encodeURIComponent(origHTML));
+      backdropEl.innerHTML = `
+        <div style="position:relative;width:100%;height:100%;background:#000;">
+          <iframe src="https://www.youtube.com/embed/${key}?autoplay=1&rel=0&modestbranding=1"
+            allow="autoplay; fullscreen" allowfullscreen
+            style="width:100%;height:100%;border:none;display:block;position:absolute;inset:0;"></iframe>
+          <button onclick="restoreModalBackdrop()" style="position:absolute;top:12px;right:12px;
+            background:rgba(0,0,0,0.8);border:none;color:white;width:34px;height:34px;
+            border-radius:50%;font-size:15px;cursor:pointer;font-weight:700;z-index:10;">✕</button>
+        </div>`;
+    }
+
+    function restoreModalBackdrop() {
+      const backdropEl = document.getElementById('modalBackdropArea');
+      if (!backdropEl) return;
+      const orig = backdropEl.getAttribute('data-orig');
+      if (orig) backdropEl.innerHTML = decodeURIComponent(orig);
     }
 
     function closeTrailerModal() {
@@ -2445,7 +2431,6 @@
             <span class="dpb-left">${ICONS.play(15)}<span class="dpb-label">Regarder</span></span>
             <span class="dpb-sub">HD</span>
           </button>
-          <div id="localDetailTrailerSlot"></div>
           <div class="detail-icon-row">
             <button class="detail-icon-btn ${isInWatchlist(v.id)?'active':''}" id="wlBtn${v.id}" onclick="toggleWatchlist('${v.id}','${v.type||'movie'}','${safeTitle}')">
               <span class="dib-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
@@ -2476,19 +2461,6 @@
           <p style="font-size:14px;line-height:1.7;color:rgba(255,255,255,0.75)">${v.description || 'Pas de description disponible.'}</p>
         </div>
       `;
-
-      // Chèche trailer a an background (san bloke afichaj rès detay la) epi
-      // mete bouton "Trailer" a si nou jwenn youn sou TMDB pou tit sa a.
-      _fetchLocalTrailer(title, v.type || 'movie').then(t => {
-        if (!t) return;
-        const slot = document.getElementById('localDetailTrailerSlot');
-        if (!slot) return; // moun nan fèmen modal la deja
-        slot.innerHTML = `<button onclick="playTrailerInModal('${t.key}','${safeTitle}')"
-          style="width:100%;margin-top:10px;background:rgba(229,9,20,0.15);color:#e50914;padding:11px 22px;border-radius:999px;font-weight:700;font-size:14px;border:1px solid rgba(229,9,20,0.4);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all 0.2s"
-          onmouseover="this.style.background='rgba(229,9,20,0.28)'" onmouseout="this.style.background='rgba(229,9,20,0.15)'">
-          ${ICONS.clapper(14)} Trailer
-        </button>`;
-      });
     }
 
     async function openMovieDetail(id, type='movie') {
@@ -2600,7 +2572,7 @@
           }
         } catch(e) { window._fanartLogo = null; }
         const cast    = (credits.cast||[]).slice(0,6);
-        const trailer = _pickBestTrailer(videos);
+        const trailer = (videos.results||[]).find(v=>v.type==='Trailer'&&v.site==='YouTube');
         const similarMovies = (similar.results||[]).slice(0,6);
 
         // Ajoute nan istwa visionnage
@@ -8869,49 +8841,26 @@
 
       const totalEps = series.seasons.reduce((acc, s) => acc + s.episodes.length, 0);
       const firstSeason = series.seasons[0].season;
-      const safeTitle = (series.title || '').replace(/'/g, "\\'").replace(/"/g, '\\"');
-      const firstEp = series.seasons[0].episodes[0];
-      const firstEpNum = firstEp ? (firstEp.episode ?? firstEp.ep ?? 1) : 1;
 
       modal.innerHTML = `
         <div style="max-width:600px;margin:0 auto;padding:0 0 60px">
-          <!-- Backdrop -->
-          <div style="position:relative;height:320px;overflow:hidden">
-            <img src="${series.poster}" style="width:100%;height:100%;object-fit:cover;object-position:top" onerror="this.style.display='none'">
-            <div style="position:absolute;inset:0;background:linear-gradient(to top,#0a0a0a 0%,transparent 60%)"></div>
-            <button onclick="document.getElementById('seriesModal').remove()" style="position:absolute;top:16px;left:16px;background:rgba(0,0,0,0.6);border:none;color:white;width:36px;height:36px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2"></button>
+          <!-- Hero -->
+          <div style="position:relative;height:280px;overflow:hidden">
+            <img src="${series.poster}" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display='none'">
+            <div style="position:absolute;inset:0;background:linear-gradient(to bottom,transparent 30%,#0a0a0a 100%)"></div>
+            <button onclick="document.getElementById('seriesModal').remove()" style="position:absolute;top:16px;left:16px;background:rgba(0,0,0,0.6);border:none;color:white;width:36px;height:36px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center"></button>
           </div>
-
-          <!-- Info principale -->
-          <div class="detail-hero-row">
-            <div class="detail-hero-poster">
-              <img src="${series.poster}" alt="${series.title}">
-            </div>
-            <div class="detail-hero-info">
-              <span class="detail-status-pill">${series.status || 'Disponible'}</span>
-              <h2 style="font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:1px;margin:10px 0 10px;color:white">${series.title}</h2>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
-                ${series.rating ? `<span class="detail-badge-pill rating">${ICONS.star(12)} ${series.rating}</span>` : ''}
-                ${series.year ? `<span class="detail-badge-pill">${ICONS.calendar(12)} ${series.year}</span>` : ''}
-                <span class="detail-badge-pill">${series.seasons.length} Saison${series.seasons.length>1?'s':''} · ${totalEps} Ép.</span>
-                <span class="detail-badge-pill">${ICONS.quality(12)} HD</span>
-              </div>
-              ${series.genre ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">${String(series.genre).split(/[,·]/).map(g=>g.trim()).filter(Boolean).map(g=>`<span class="detail-genre-chip">${g}</span>`).join('')}</div>` : ''}
-            </div>
-          </div>
-
-          <!-- Boutons action -->
-          <div style="padding:0 28px 24px">
-            <p style="color:rgba(255,255,255,0.7);font-size:14px;line-height:1.6;margin:0 0 16px">${series.description || ''}</p>
-            <button class="detail-play-btn" onclick="playSeriesEp('${firstEp ? (firstEp.vimeoId || firstEp.archiveId || firstEp.youtubeId || firstEp.magnetURI || firstEp.driveId || '') : ''}','${safeTitle} S${firstSeason}E${firstEpNum}','${(series.poster||'').replace(/'/g,"\\'")}','${series.year}','${series.rating}','${firstEp ? (firstEp.vimeoId ? 'vimeo' : (firstEp.archiveId ? 'archive' : (firstEp.youtubeId ? 'youtube' : (firstEp.magnetURI ? 'webtorrent' : 'drive')))) : 'drive'}','${series.id}',${firstSeason},${firstEpNum})">
-              <span class="dpb-left">${ICONS.play(15)}<span class="dpb-label">Regarder S${firstSeason}:E${firstEpNum}</span></span>
-              <span class="dpb-sub">HD</span>
-            </button>
-            <div id="seriesDetailTrailerSlot"></div>
-          </div>
-
           <!-- Info -->
           <div style="padding:0 16px">
+            <h1 style="color:white;font-size:26px;font-weight:800;margin:0 0 6px">${series.title}</h1>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+              <span style="color:#f5c518;font-weight:700;display:inline-flex;align-items:center;gap:3px">${ICONS.star(12)} ${series.rating}</span>
+              <span style="color:rgba(255,255,255,0.5)">${series.year}</span>
+              <span style="background:rgba(229,9,20,0.2);color:#e50914;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:600">${series.genre}</span>
+              <span style="color:rgba(255,255,255,0.4);font-size:12px">${series.seasons.length} Saison${series.seasons.length>1?'s':''} · ${totalEps} Épisodes</span>
+            </div>
+            <p style="color:rgba(255,255,255,0.7);font-size:14px;line-height:1.6;margin-bottom:20px">${series.description}</p>
+
             <!-- Saison Tabs -->
             <div id="seriesSeasonTabs" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:14px;margin-bottom:16px;scrollbar-width:none;-webkit-overflow-scrolling:touch;">
               ${series.seasons.map(s => `
@@ -8933,18 +8882,6 @@
       document.body.appendChild(modal);
       // Load first season immediately
       renderSeriesEps(seriesId, firstSeason);
-
-      // Chèche trailer a an background epi mete bouton la si nou jwenn youn
-      _fetchLocalTrailer(series.title, 'tv').then(t => {
-        if (!t) return;
-        const slot = document.getElementById('seriesDetailTrailerSlot');
-        if (!slot) return; // moun nan fèmen modal la deja
-        slot.innerHTML = `<button onclick="playTrailerInModal('${t.key}','${safeTitle}')"
-          style="width:100%;margin-top:10px;background:rgba(229,9,20,0.15);color:#e50914;padding:11px 22px;border-radius:999px;font-weight:700;font-size:14px;border:1px solid rgba(229,9,20,0.4);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all 0.2s"
-          onmouseover="this.style.background='rgba(229,9,20,0.28)'" onmouseout="this.style.background='rgba(229,9,20,0.15)'">
-          ${ICONS.clapper(14)} Trailer
-        </button>`;
-      });
     }
 
     function renderSeriesEps(seriesId, seasonNum) {
