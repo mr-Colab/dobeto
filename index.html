@@ -1,9 +1,6 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="fr">
 <head>
-  <script src="/cordova.js"></script>
-  <script src="/cordova_plugins.js"></script>
-  <script src="/plugins/onesignal-cordova-plugin/dist/index.cjs"></script>
   <meta charset="UTF-8">
   <!-- Rezo: koneksyon davans ak sèvè imaj/API yo pou premye chajman pi rapid -->
   <link rel="preconnect" href="https://image.tmdb.org" crossorigin>
@@ -2406,67 +2403,18 @@
   </style>
   <script defer src="/_vercel/insights/script.js"></script>
   <!-- Pub Adsterra — Social Bar ak Popunder retire (te voye itilizatè sou lòt sit) -->
-  <!-- OneSignal Push Notifications (Sit Web + APK Capacitor) -->
+  <!-- OneSignal Push Notifications -->
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <script>
-    (function() {
-      var isNativeApp = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
-      window.OneSignalDeferred = window.OneSignalDeferred || [];
-
-      if (isNativeApp) {
-        var tries = 0;
-        var pollNative = setInterval(function() {
-          tries++;
-          var native = window.OneSignal;
-          if (!native && window.cordova && window.cordova.require) {
-            try {
-              var reqMod = window.cordova.require('onesignal-cordova-plugin.OneSignalPlugin');
-              if (reqMod && reqMod.initialize) { native = reqMod; window.OneSignal = reqMod; }
-            } catch (eReq) {}
-          }
-          if (native && native.initialize) {
-            clearInterval(pollNative);
-            native.initialize("189b796b-a832-4682-bf5c-e500afc2db1d");
-            native.Notifications.requestPermission(true);
-            window.OneSignal = native;
-            var queued = window.OneSignalDeferred.slice();
-            window.OneSignalDeferred.push = function(fn) { fn(native); };
-            queued.forEach(function(fn) { fn(native); });
-          } else if (tries > 20) {
-            clearInterval(pollNative);
-            var dbgBox2 = document.createElement('div');
-            dbgBox2.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:999999;background:#000;color:#0f0;font-size:11px;padding:6px;font-family:monospace;max-height:200px;overflow:auto;';
-            document.body.appendChild(dbgBox2);
-            var log2 = function(m){ dbgBox2.innerHTML += m + '<br>'; };
-            log2('window.OneSignal pa jwenn. Eseye require dirèk...');
-            try {
-              var mod = window.cordova.require('onesignal-cordova-plugin.OneSignalPlugin');
-              log2('require reyisi: ' + JSON.stringify(Object.keys(mod || {})));
-            } catch(e) {
-              log2('ERE require: ' + e.message);
-            }
-            try {
-              var pl = window.cordova.require('cordova/plugin_list');
-              log2('plugin_list: ' + JSON.stringify(pl));
-            } catch(e2) {
-              log2('ERE plugin_list: ' + e2.message);
-            }
-          }
-        }, 300);
-      } else {
-        var s = document.createElement('script');
-        s.src = "https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js";
-        s.defer = true;
-        document.head.appendChild(s);
-        window.OneSignalDeferred.push(async function(OneSignal) {
-          await OneSignal.init({
-            appId: "189b796b-a832-4682-bf5c-e500afc2db1d",
-            serviceWorkerPath: "/OneSignalSDKWorker.js",
-            notifyButton: { enable: false },
-            allowLocalhostAsSecureOrigin: true,
-          });
-        });
-      }
-    })();
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    OneSignalDeferred.push(async function(OneSignal) {
+      await OneSignal.init({
+        appId: "189b796b-a832-4682-bf5c-e500afc2db1d",
+        serviceWorkerPath: "/OneSignalSDKWorker.js",
+        notifyButton: { enable: false },
+        allowLocalhostAsSecureOrigin: true,
+      });
+    });
   </script>
 
   <!-- Vimeo Player SDK — pou detekte pause/play sou videyo -->
@@ -8382,7 +8330,7 @@ function _htTypeIconSvg(type, size) {
 function createHaitianHomeCard(v) {
   const typeIcon  = _htTypeIconSvg(v.type, 36);
   const isSeries  = v.type === 'tv' && v.seasons;
-  const mediaId   = v.archiveId || v.driveId || '';
+  const mediaId   = v.archiveId || v.driveId || v.youtubeId || '';
   const safeTitle = (v.title||'').replace(/'/g, "\\'");
   const safePoster = (v.poster||'').replace(/'/g, "\\'");
   const clickAction = (mediaId || isSeries)
@@ -8456,6 +8404,7 @@ async function loadHaitianTitlesFromSupabase() {
       poster: row.poster || '',
       archiveId: row.archive_id || '',
       driveId: row.drive_id || '',
+      youtubeId: row.youtube_id || '',
       description: row.description || '',
       rating: row.rating || '',
     }));
@@ -8510,7 +8459,7 @@ function _renderHaitiGrid(videos) {
   grid.innerHTML = videos.map(v => {
     const isSeries = v.type === 'tv' && v.seasons;
     const typeIcon = _htTypeIconSvg(v.type, 34);
-    const mediaId  = v.archiveId || v.driveId || v.id || '';
+    const mediaId  = v.archiveId || v.driveId || v.youtubeId || v.id || '';
     const safeTitle = v.title.replace(/'/g, "\'");
     const safePoster = (v.poster||'').replace(/'/g, "\'");
     const onclick  = isSeries
@@ -8591,7 +8540,7 @@ function _checkReservationsAvailability() {
     var stillPending = [];
     list.forEach(function (id) {
       var item = _haitiAll().find(function (v) { return v.id === id; });
-      var nowAvailable = item && ((item.archiveId && item.archiveId.trim()) || (item.driveId && item.driveId.trim()) || item.seasons);
+      var nowAvailable = item && ((item.archiveId && item.archiveId.trim()) || (item.driveId && item.driveId.trim()) || (item.youtubeId && item.youtubeId.trim()) || item.seasons);
       if (item && nowAvailable) {
         if (typeof showToast === 'function') showToast((typeof currentLang!=='undefined'&&currentLang==='en') ? ('🎬 "' + item.title + '" is now available! Go watch it.') : ('🎬 "' + item.title + '" est maintenant disponible ! Allez le regarder.'));
         try {
