@@ -2572,7 +2572,8 @@
           }
         } catch(e) { window._fanartLogo = null; }
         const cast    = (credits.cast||[]).slice(0,6);
-        const trailer = (videos.results||[]).find(v=>v.type==='Trailer'&&v.site==='YouTube');
+        const trailer = (videos.results||[]).find(v=>v.site==='YouTube'&&v.type==='Trailer'&&(v.official===true||v.official===undefined))
+                      || (videos.results||[]).find(v=>v.site==='YouTube'&&(v.type==='Trailer'||v.type==='Teaser'));
         const similarMovies = (similar.results||[]).slice(0,6);
 
         // Ajoute nan istwa visionnage
