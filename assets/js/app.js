@@ -1340,7 +1340,7 @@
       const title = card.dataset.title || '';
       if (!id) return;
       try {
-        const videos = DEMO_MODE ? { results: [] } : await tmdb(`/${type}/${id}/videos`);
+        const videos = DEMO_MODE ? { results: [] } : await tmdb(`/${type}/${id}/videos`, '&include_video_language=fr,en,null');
         const vids = videos.results || [];
         const clip = vids.find(v => v.site === 'YouTube' && v.type === 'Trailer' && (v.official === true || v.official === undefined))
                   || vids.find(v => v.site === 'YouTube' && (v.type === 'Trailer' || v.type === 'Teaser'))
@@ -2527,7 +2527,7 @@
           [movie, credits, videos, similar] = await Promise.all([
             tmdb(`/${type}/${id}`),
             tmdb(`/${type}/${id}/credits`),
-            tmdb(`/${type}/${id}/videos`),
+            tmdb(`/${type}/${id}/videos`, '&include_video_language=fr,en,null'),
             tmdb(`/${type}/${id}/similar`),
           ]);
         }
@@ -4607,7 +4607,8 @@
           var lang = (typeof currentLang !== 'undefined' && currentLang === 'en') ? 'en-US' : 'fr-FR';
           var url  = (typeof TMDB_PROXY !== 'undefined' ? TMDB_PROXY : '')
                    + '?endpoint=' + encodeURIComponent('/' + mediaType + '/' + tmdbId + '/videos')
-                   + '&language=' + lang;
+                   + '&language=' + lang
+                   + '&include_video_language=fr,en,null';
           var res  = await fetch(url);
           var data = await res.json();
           var vids = data.results || [];
@@ -8754,7 +8755,7 @@
 
         // Chèche videyo (trailer) ak detay (backdrop san logo) an paralèl
         const [videosRes, detailsRes] = await Promise.all([
-          fetch(base + '?endpoint=' + encodeURIComponent('/' + mediaType + '/' + v.tmdbId + '/videos') + '&language=' + lang),
+          fetch(base + '?endpoint=' + encodeURIComponent('/' + mediaType + '/' + v.tmdbId + '/videos') + '&language=' + lang + '&include_video_language=fr,en,null'),
           v.backdrop ? null : fetch(base + '?endpoint=' + encodeURIComponent('/' + mediaType + '/' + v.tmdbId) + '&language=' + lang)
         ]);
         const data = await videosRes.json();
