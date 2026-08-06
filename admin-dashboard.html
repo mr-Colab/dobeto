@@ -514,6 +514,14 @@
             onfocus="this.style.borderColor='#e50914'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'">
         </div>
 
+        <div style="margin-bottom:12px;">
+          <div style="font-size:10px;color:#555;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">YouTube Video ID (si videyo a sou YouTube)</div>
+          <input id="adminHtYoutube" type="text" placeholder="ex: dQw4w9WgXcQ (ID ki nan lyen an, apre v=)"
+            style="width:100%;background:#1a1a1a;border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:white;padding:10px 12px;font-size:13px;outline:none;box-sizing:border-box;"
+            onfocus="this.style.borderColor='#e50914'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'">
+          <div style="font-size:10px;color:#555;margin-top:5px;">Egzanp: si lyen an se youtube.com/watch?v=dQw4w9WgXcQ, ID la se dQw4w9WgXcQ</div>
+        </div>
+
         <div style="margin-bottom:16px;">
           <div style="font-size:10px;color:#555;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Deskripsyon</div>
           <textarea id="adminHtDesc" placeholder="Yon ti rezime kontni an..." rows="3"
@@ -955,9 +963,13 @@ async function _adminAddHaitianTitle() {
   const poster  = (document.getElementById('adminHtPoster')?.value || '').trim();
   const archiveId = (document.getElementById('adminHtArchive')?.value || '').trim();
   const driveId   = (document.getElementById('adminHtDrive')?.value || '').trim();
+  const youtubeIdRaw = (document.getElementById('adminHtYoutube')?.value || '').trim();
   const desc      = (document.getElementById('adminHtDesc')?.value || '').trim();
   const btn   = document.getElementById('adminHtSaveBtn');
   const msgEl = document.getElementById('adminHtMsg');
+
+  // Aksepte tou yon lyen YouTube konplè (youtube.com/watch?v=... oswa youtu.be/...) — extrè ID la otomatikman
+  const youtubeId = _extractYoutubeId(youtubeIdRaw);
 
   if (!title) {
     if (msgEl) { msgEl.style.color = '#e50914'; msgEl.textContent = '⚠ Mete yon tit.'; }
@@ -978,7 +990,7 @@ async function _adminAddHaitianTitle() {
       },
       body: JSON.stringify({
         title, type, genre, year, rating, poster,
-        archive_id: archiveId, drive_id: driveId, description: desc
+        archive_id: archiveId, drive_id: driveId, youtube_id: youtubeId, description: desc
       })
     });
     if (!res.ok) {
@@ -987,7 +999,7 @@ async function _adminAddHaitianTitle() {
     }
 
     if (msgEl) { msgEl.style.color = '#4caf50'; msgEl.textContent = '✅ "' + title + '" ajoute nan Espas Ayisyen!'; }
-    ['adminHtTitle','adminHtGenre','adminHtYear','adminHtRating','adminHtPoster','adminHtArchive','adminHtDrive','adminHtDesc'].forEach(id => {
+    ['adminHtTitle','adminHtGenre','adminHtYear','adminHtRating','adminHtPoster','adminHtArchive','adminHtDrive','adminHtYoutube','adminHtDesc'].forEach(id => {
       const e = document.getElementById(id);
       if (e) e.value = '';
     });
@@ -997,13 +1009,35 @@ async function _adminAddHaitianTitle() {
     if (msgEl) {
       msgEl.style.color = '#e50914';
       const isMissingTable = /404|relation.*does not exist/i.test(e.message || '');
+      const isMissingColumn = /42703|column.*youtube_id.*does not exist/i.test(e.message || '');
       msgEl.textContent = isMissingTable
         ? '⚠ Tab "haitian_titles" pa kreye sou Supabase ankò. Kreye l dabò (SQL nan dokiman an).'
-        : 'Erè: ' + (e.message || 'Eseye ankò.');
+        : isMissingColumn
+          ? '⚠ Kolòn "youtube_id" pa egziste sou tab "haitian_titles" ankò. Ajoute l ak: ALTER TABLE haitian_titles ADD COLUMN youtube_id text;'
+          : 'Erè: ' + (e.message || 'Eseye ankò.');
     }
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = 'Ajoute nan Espas Ayisyen'; }
   }
+}
+
+// Aksepte yon ID YouTube brit oswa nenpòt fòma lyen YouTube (watch?v=, youtu.be/, shorts/, embed/)
+// epi retounen sèlman ID videyo a (11 karaktè).
+function _extractYoutubeId(input) {
+  if (!input) return '';
+  const s = input.trim();
+  if (/^[a-zA-Z0-9_-]{11}$/.test(s)) return s; // deja yon ID brit
+  const patterns = [
+    /(?:youtube\.com\/watch\?v=)([a-zA-Z0-9_-]{11})/,
+    /(?:youtu\.be\/)([a-zA-Z0-9_-]{11})/,
+    /(?:youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/,
+    /(?:youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/,
+  ];
+  for (const re of patterns) {
+    const m = s.match(re);
+    if (m) return m[1];
+  }
+  return s; // pa rekonèt fòma a — voye l jan li ye a, backend/lekti a ka jere l
 }
 
 async function _adminLoadHaitianList() {
@@ -1012,7 +1046,7 @@ async function _adminLoadHaitianList() {
   wrap.innerHTML = '<div style="color:#555;font-size:12px;padding:8px 0;">Chajman...</div>';
   try {
     const res = await fetch(
-      `${SUPABASE_URL}/rest/v1/haitian_titles?select=id,title,type,year,is_active&order=created_at.desc`,
+      `${SUPABASE_URL}/rest/v1/haitian_titles?select=id,title,type,year,is_active,archive_id,drive_id,youtube_id&order=created_at.desc`,
       { headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY } }
     );
     if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -1022,15 +1056,18 @@ async function _adminLoadHaitianList() {
       return;
     }
     const typeLabel = { movie:'Fim', tv:'Seri', doc:'Dokimantè', music:'Mizik' };
-    wrap.innerHTML = rows.map(row => `
+    wrap.innerHTML = rows.map(row => {
+      const sourceLabel = row.youtube_id ? '▶ YouTube' : row.archive_id ? '📼 Archive.org' : row.drive_id ? '📁 Drive' : '⏳ San videyo';
+      return `
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#1a1a1a;border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:8px 10px;margin-bottom:6px;">
         <div style="min-width:0;">
           <div style="color:white;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${row.title}</div>
-          <div style="color:#555;font-size:10px;">${typeLabel[row.type] || row.type || 'Fim'} • ${row.year || '—'}</div>
+          <div style="color:#555;font-size:10px;">${typeLabel[row.type] || row.type || 'Fim'} • ${row.year || '—'} • ${sourceLabel}</div>
         </div>
         <button onclick="_adminDeleteHaitianTitle('${row.id}')"
           style="background:rgba(229,9,20,0.15);border:1px solid rgba(229,9,20,0.3);color:#e50914;border-radius:6px;padding:6px 10px;font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0;">Efase</button>
-      </div>`).join('');
+      </div>`;
+    }).join('');
   } catch (e) {
     const isMissingTable = /404/.test(e.message || '');
     wrap.innerHTML = isMissingTable
