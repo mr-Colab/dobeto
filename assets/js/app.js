@@ -8880,7 +8880,7 @@
               <span style="color:#f5c518;font-weight:700;display:inline-flex;align-items:center;gap:3px">${ICONS.star(12)} ${series.rating}</span>
               <span style="color:rgba(255,255,255,0.5)">${series.year}</span>
               <span style="background:rgba(229,9,20,0.2);color:#e50914;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:600">${series.genre}</span>
-              <span style="color:rgba(255,255,255,0.4);font-size:12px">${series.seasons.length} Saison${series.seasons.length>1?'s':''} · ${totalEps} Épisodes</span>
+              <span style="color:rgba(255,255,255,0.4);font-size:12px">${series.seasons.length} ${(typeof currentLang !== 'undefined' && currentLang === 'en') ? ('Season' + (series.seasons.length>1?'s':'')) : ('Saison' + (series.seasons.length>1?'s':''))} · ${totalEps} ${(typeof currentLang !== 'undefined' && currentLang === 'en') ? 'Episodes' : 'Épisodes'}</span>
             </div>
             <p style="color:rgba(255,255,255,0.7);font-size:14px;line-height:1.6;margin-bottom:20px">${series.description}</p>
 
@@ -8892,7 +8892,7 @@
                   data-season="${s.season}"
                   onclick="renderSeriesEps('${series.id}', ${s.season})"
                   style="background:${s.season===firstSeason?'#e50914':'rgba(255,255,255,0.08)'};color:${s.season===firstSeason?'white':'rgba(255,255,255,0.5)'};border:none;border-radius:20px;padding:8px 20px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:background 0.2s,color 0.2s">
-                  Saison ${s.season}
+                  ${(typeof currentLang !== 'undefined' && currentLang === 'en') ? 'Season' : 'Saison'} ${s.season}
                 </button>
               `).join('')}
             </div>
@@ -8930,6 +8930,15 @@
         const mediaId    = e.vimeoId || e.archiveId || e.youtubeId || e.magnetURI || e.driveId || '';
         const safeTitle  = (series.title + ' S' + seasonNum + 'E' + epNum).replace(/'/g, "\\'");
         const safePoster = (series.poster || '').replace(/'/g, "\\'");
+        // Tit episòd la: si admin pa t bay youn, oswa si se yon ansyen tit
+        // "Episòd N" an Kreyòl ki te rete anrejistre nan baz done a, n ap
+        // jenere yon tit fre ki respekte lang sit la (FR/EN) olye n afiche l
+        // toujou an Kreyòl kèlkeswa lang moun k ap gade a chwazi.
+        const isAutoKreyol = /^Epis[oò]d\s*\d+$/i.test((e.title || '').trim());
+        const isEnLbl = (typeof currentLang !== 'undefined' && currentLang === 'en');
+        const epLabel = (!e.title || !e.title.trim() || isAutoKreyol)
+          ? (isEnLbl ? ('Episode ' + epNum) : ('Épisode ' + epNum))
+          : e.title;
         return `
           <div onclick="playSeriesEp('${mediaId}','${safeTitle}','${safePoster}','${series.year}','${series.rating}','${sourceType}','${series.id}',${seasonNum},${epNum})"
             style="display:flex;align-items:center;gap:14px;background:#141414;border-radius:10px;padding:12px 14px;cursor:pointer;transition:background 0.2s"
@@ -8939,8 +8948,8 @@
               <span style="color:white;font-weight:800;font-size:15px;line-height:1">${epNum}</span>
             </div>
             <div style="flex:1;min-width:0">
-              <div style="color:white;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${e.title || ('Épisode ' + epNum)}</div>
-              <div style="color:rgba(255,255,255,0.4);font-size:12px;margin-top:2px">Saison ${seasonNum} · Épisode ${epNum}</div>
+              <div style="color:white;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${epLabel}</div>
+              <div style="color:rgba(255,255,255,0.4);font-size:12px;margin-top:2px">${isEnLbl ? ('Season ' + seasonNum + ' · Episode ' + epNum) : ('Saison ' + seasonNum + ' · Épisode ' + epNum)}</div>
             </div>
             <span style="color:#e50914;font-size:20px;flex-shrink:0">▶</span>
           </div>`;
