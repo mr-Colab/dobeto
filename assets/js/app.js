@@ -98,6 +98,29 @@
       } catch(e) { return null; }
     }
 
+    // ── Chèche yon videyo Trailer/Teaser YouTube pou yon tit — si pa gen youn nan lang aktyèl la
+    // (souvan fransè), eseye ankò an anglè paske pifò trailer sou TMDB tagye 'en-US' sèlman.
+    async function getTrailerClip(type, id) {
+      function pickClip(vids) {
+        return vids.find(v => v.site === 'YouTube' && v.type === 'Trailer' && (v.official === true || v.official === undefined))
+            || vids.find(v => v.site === 'YouTube' && (v.type === 'Trailer' || v.type === 'Teaser'))
+            || vids.find(v => v.site === 'YouTube');
+      }
+      try {
+        const videos = await tmdb(`/${type}/${id}/videos`);
+        let clip = pickClip(videos.results || []);
+        if (clip) return clip;
+      } catch(e) {}
+      // Fallback an anglè — pifò trailer TMDB egziste sèlman nan lang sa a
+      try {
+        const urlEn = `${TMDB_PROXY}?endpoint=${encodeURIComponent(`/${type}/${id}/videos`)}&language=en-US&params=`;
+        const resEn = await fetch(urlEn);
+        if (!resEn.ok) return null;
+        const dataEn = await resEn.json();
+        return pickClip(dataEn.results || []) || null;
+      } catch(e2) { return null; }
+    }
+
     const TMDB_CACHE_TTL = 10 * 60 * 1000;
     async function tmdb(endpoint, params='') {
       const cacheKey = `tmdb_c_${endpoint}_${params}_${(typeof currentLang!=='undefined'&&currentLang==='en')?'en-US':'fr-FR'}`;
@@ -1340,11 +1363,7 @@
       const title = card.dataset.title || '';
       if (!id) return;
       try {
-        const videos = DEMO_MODE ? { results: [] } : await tmdb(`/${type}/${id}/videos`, '&include_video_language=fr,en,null');
-        const vids = videos.results || [];
-        const clip = vids.find(v => v.site === 'YouTube' && v.type === 'Trailer' && (v.official === true || v.official === undefined))
-                  || vids.find(v => v.site === 'YouTube' && (v.type === 'Trailer' || v.type === 'Teaser'))
-                  || vids.find(v => v.site === 'YouTube');
+        const clip = DEMO_MODE ? null : await getTrailerClip(type, id);
         if (clip) {
           openTrailerModal(clip.key, title);
         } else if (typeof showToast === 'function') {
@@ -2527,7 +2546,7 @@
           [movie, credits, videos, similar] = await Promise.all([
             tmdb(`/${type}/${id}`),
             tmdb(`/${type}/${id}/credits`),
-            tmdb(`/${type}/${id}/videos`, '&include_video_language=fr,en,null'),
+            tmdb(`/${type}/${id}/videos`),
             tmdb(`/${type}/${id}/similar`),
           ]);
         }
@@ -2572,8 +2591,9 @@
           }
         } catch(e) { window._fanartLogo = null; }
         const cast    = (credits.cast||[]).slice(0,6);
-        const trailer = (videos.results||[]).find(v=>v.site==='YouTube'&&v.type==='Trailer'&&(v.official===true||v.official===undefined))
-                      || (videos.results||[]).find(v=>v.site==='YouTube'&&(v.type==='Trailer'||v.type==='Teaser'));
+        let trailer = (videos.results||[]).find(v=>v.site==='YouTube'&&v.type==='Trailer'&&(v.official===true||v.official===undefined))
+                    || (videos.results||[]).find(v=>v.site==='YouTube'&&(v.type==='Trailer'||v.type==='Teaser'));
+        if (!trailer && !DEMO_MODE) { trailer = await getTrailerClip(type, id); }
         const similarMovies = (similar.results||[]).slice(0,6);
 
         // Ajoute nan istwa visionnage
@@ -4604,23 +4624,7 @@
 
         // Chèche trailer TMDB
         try {
-          var lang = (typeof currentLang !== 'undefined' && currentLang === 'en') ? 'en-US' : 'fr-FR';
-          var url  = (typeof TMDB_PROXY !== 'undefined' ? TMDB_PROXY : '')
-                   + '?endpoint=' + encodeURIComponent('/' + mediaType + '/' + tmdbId + '/videos')
-                   + '&language=' + lang
-                   + '&include_video_language=fr,en,null';
-          var res  = await fetch(url);
-          var data = await res.json();
-          var vids = data.results || [];
-
-          // Prefere Teaser/Trailer YouTube — max 90 sèk
-          var clip = vids.find(function(v) {
-            return v.site === 'YouTube' && v.type === 'Trailer' && (v.official === true || v.official === undefined);
-          }) || vids.find(function(v) {
-            return v.site === 'YouTube' && (v.type === 'Trailer' || v.type === 'Teaser');
-          }) || vids.find(function(v) {
-            return v.site === 'YouTube';
-          });
+          var clip = await getTrailerClip(mediaType, tmdbId);
 
           // Verifye ke kart la toujou nan hover (pa kite si mouri)
           if (currentId !== tmdbId) return;
@@ -8754,15 +8758,10 @@
         const base = (typeof TMDB_PROXY !== 'undefined' ? TMDB_PROXY : '');
 
         // Chèche videyo (trailer) ak detay (backdrop san logo) an paralèl
-        const [videosRes, detailsRes] = await Promise.all([
-          fetch(base + '?endpoint=' + encodeURIComponent('/' + mediaType + '/' + v.tmdbId + '/videos') + '&language=' + lang + '&include_video_language=fr,en,null'),
+        const [clip, detailsRes] = await Promise.all([
+          getTrailerClip(mediaType, v.tmdbId),
           v.backdrop ? null : fetch(base + '?endpoint=' + encodeURIComponent('/' + mediaType + '/' + v.tmdbId) + '&language=' + lang)
         ]);
-        const data = await videosRes.json();
-        const vids = data.results || [];
-        const clip = vids.find(x => x.site === 'YouTube' && x.type === 'Trailer' && (x.official === true || x.official === undefined))
-                  || vids.find(x => x.site === 'YouTube' && (x.type === 'Trailer' || x.type === 'Teaser'))
-                  || vids.find(x => x.site === 'YouTube');
 
         if (reqId !== _heroTrailerReqId) return; // moun nan deja chanje slide
 
