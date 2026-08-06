@@ -2243,28 +2243,11 @@
       document.body.style.overflow = 'hidden';
     }
 
-    // Trailer jwe DIRÈKTEMAN nan plas imaj backdrop modal la
+    // Trailer jwe nan fenèt anba a (#trailerModal) — toujou vizib kèlkeswa kote
+    // moun nan ye nan defile modal detay la, olye de ranplase backdrop anwo a
+    // ki ka rete kache si moun nan deja fè defile pase l.
     function playTrailerInModal(key, title) {
-      const backdropEl = document.getElementById('modalBackdropArea');
-      if (!backdropEl) { openTrailerModal(key, title); return; }
-      const origHTML = backdropEl.innerHTML;
-      backdropEl.setAttribute('data-orig', encodeURIComponent(origHTML));
-      backdropEl.innerHTML = `
-        <div style="position:relative;width:100%;height:100%;background:#000;">
-          <iframe src="https://www.youtube.com/embed/${key}?autoplay=1&rel=0&modestbranding=1"
-            allow="autoplay; fullscreen" allowfullscreen
-            style="width:100%;height:100%;border:none;display:block;position:absolute;inset:0;"></iframe>
-          <button onclick="restoreModalBackdrop()" style="position:absolute;top:12px;right:12px;
-            background:rgba(0,0,0,0.8);border:none;color:white;width:34px;height:34px;
-            border-radius:50%;font-size:15px;cursor:pointer;font-weight:700;z-index:10;">✕</button>
-        </div>`;
-    }
-
-    function restoreModalBackdrop() {
-      const backdropEl = document.getElementById('modalBackdropArea');
-      if (!backdropEl) return;
-      const orig = backdropEl.getAttribute('data-orig');
-      if (orig) backdropEl.innerHTML = decodeURIComponent(orig);
+      openTrailerModal(key, title);
     }
 
     function closeTrailerModal() {
