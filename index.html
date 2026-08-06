@@ -2420,8 +2420,12 @@
           if (!native && window.cordova && window.cordova.require) {
             try {
               var reqMod = window.cordova.require('onesignal-cordova-plugin.OneSignalPlugin');
-              if (reqMod && reqMod.initialize) { native = reqMod; window.OneSignal = reqMod; }
-            } catch (eReq) {}
+              if (reqMod && (typeof reqMod.initialize === 'function' || 'initialize' in reqMod)) {
+                native = reqMod; window.OneSignal = reqMod;
+              } else if (reqMod) {
+                window._dobReqModKeys = Object.keys(reqMod).join(',');
+              }
+            } catch (eReq) { window._dobReqErr = eReq.message; }
           }
           if (native && native.initialize) {
             clearInterval(pollNative);
