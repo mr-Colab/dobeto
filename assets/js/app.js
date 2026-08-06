@@ -6120,7 +6120,6 @@
         let localHaiti = _haiti.find(v =>
           String(v.driveId) === String(movieId) ||
           String(v.archiveId) === String(movieId) ||
-          String(v.youtubeId) === String(movieId) ||
           String(v.id) === String(movieId)
         );
         if (!localHaiti && title) {
@@ -6149,14 +6148,6 @@
           playYoutube(local.youtubeId, local.title);
         } else if (local.sourceType === 'webtorrent' && local.magnetURI) {
           playTorrent(local.magnetURI, local.title);
-        } else if (local.youtubeId) {
-          // Fallback san sourceType — ka sa a pou kontni Espas Ayisyen (haitian_titles),
-          // ki pa mete sourceType otomatikman.
-          playYoutube(local.youtubeId, local.title);
-        } else if (local.archiveId) {
-          let _archResumeSec = 0;
-          try { _archResumeSec = await getResumeSeconds(movieId); } catch(e) {}
-          playEmbed(getArchiveEmbedUrl(local.archiveId, _archResumeSec), local.title);
         } else if (local.driveId) {
           playGoogleDrive(local.driveId, local.title, posterPath);
         }
