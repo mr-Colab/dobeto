@@ -1,10 +1,4 @@
-{
-  "crons": [
-    {
-      "path": "/api/check-vip-expirations",
-      "schedule": "0 9 * * *"
-    }
-  ],
+﻿{
   "rewrites": [
     {
       "source": "/api/payment-webhook",
@@ -19,20 +13,11 @@
       "destination": "/api/sitemap"
     },
     {
-      "source": "/((?!api/|sw\\.js|manifest\\.json|assets/|.*\\.(?:js|css|png|jpg|jpeg|svg|webp|ico|json|xml|txt|woff|woff2|ttf|cjs)$).*)",
+      "source": "/((?!api/|sw\\.js|manifest\\.json|assets/|plugins/|.*\\.(?:js|cjs|mjs|css|png|jpg|jpeg|svg|webp|ico|json|xml|txt|woff|woff2|ttf)$).*)",
       "destination": "/index.html"
     }
   ],
   "headers": [
-    {
-      "source": "/(.*\\.cjs)",
-      "headers": [
-        {
-          "key": "Content-Type",
-          "value": "application/javascript; charset=utf-8"
-        }
-      ]
-    },
     {
       "source": "/(.*)",
       "headers": [
@@ -64,24 +49,6 @@
       ]
     },
     {
-      "source": "/index.html",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
-    },
-    {
-      "source": "/",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
-    },
-    {
       "source": "/manifest.json",
       "headers": [
         {
@@ -96,6 +63,24 @@
         {
           "key": "Cache-Control",
           "value": "public, s-maxage=43200, stale-while-revalidate=86400"
+        }
+      ]
+    },
+    {
+      "source": "/plugins/(.*).cjs",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/javascript; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/(.*).cjs",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/javascript; charset=utf-8"
         }
       ]
     }
