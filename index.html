@@ -2404,45 +2404,54 @@
   <script defer src="/_vercel/insights/script.js"></script>
   <!-- Pub Adsterra — Social Bar ak Popunder retire (te voye itilizatè sou lòt sit) -->
   <!-- OneSignal Push Notifications -->
-  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
-  <script>
-    window.OneSignalDeferred = window.OneSignalDeferred || [];
-    OneSignalDeferred.push(async function(OneSignal) {
-      await OneSignal.init({
-        appId: "189b796b-a832-4682-bf5c-e500afc2db1d",
-        serviceWorkerPath: "/OneSignalSDKWorker.js",
-        notifyButton: { enable: false },
-        allowLocalhostAsSecureOrigin: true,
-      });
-    });
-<<<<<<< HEAD
-} else {
-  // Nan APK natif — verifye plizyè fwa jiskaske plugin OneSignal chaje
-  function tryInitNativeOneSignal(attempts) {
-    var NativeOneSignal = (window.plugins && window.plugins.OneSignal) || window.OneSignal;
-    if (NativeOneSignal && NativeOneSignal.Notifications) {
-      NativeOneSignal.initialize("189b796b-a832-4682-bf5c-e500afc2db1d");
-      NativeOneSignal.Notifications.requestPermission(false).then(function (accepted) {
-        console.log('OneSignal natif — pèmisyon akòde:', accepted);
-      });
+<script>
+  function decideOneSignalPath(checksLeft) {
+    var isNative = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform();
+
+    if (!isNative && checksLeft > 0 && typeof window.Capacitor === 'undefined') {
+      setTimeout(function () { decideOneSignalPath(checksLeft - 1); }, 100);
       return;
     }
-    if (attempts > 0) {
-      setTimeout(function () { tryInitNativeOneSignal(attempts - 1); }, 500);
+
+    if (!isNative) {
+      var oneSignalScript = document.createElement('script');
+      oneSignalScript.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';
+      oneSignalScript.defer = true;
+      document.head.appendChild(oneSignalScript);
+
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
+      OneSignalDeferred.push(async function (OneSignal) {
+        await OneSignal.init({
+          appId: "189b796b-a832-4682-bf5c-e500afc2db1d",
+          serviceWorkerPath: "/OneSignalSDKWorker.js",
+          notifyButton: { enable: false },
+          allowLocalhostAsSecureOrigin: true,
+        });
+      });
     } else {
-      console.error('OneSignal natif pa jwenn apre plizyè eseye');
+      function tryInitNativeOneSignal(attempts) {
+        var NativeOneSignal = (window.plugins && window.plugins.OneSignal) || window.OneSignal;
+        if (NativeOneSignal && NativeOneSignal.Notifications) {
+          NativeOneSignal.initialize("189b796b-a832-4682-bf5c-e500afc2db1d");
+          NativeOneSignal.Notifications.requestPermission(false).then(function (accepted) {
+            console.log('OneSignal natif — pèmisyon akòde:', accepted);
+          });
+          return;
+        }
+        if (attempts > 0) {
+          setTimeout(function () { tryInitNativeOneSignal(attempts - 1); }, 500);
+        } else {
+          console.error('OneSignal natif pa jwenn apre plizyè eseye');
+        }
+      }
+      document.addEventListener('deviceready', function () {
+        tryInitNativeOneSignal(10);
+      }, false);
+      setTimeout(function () { tryInitNativeOneSignal(10); }, 1000);
     }
   }
-  document.addEventListener('deviceready', function () {
-    tryInitNativeOneSignal(10);
-  }, false);
-  setTimeout(function () { tryInitNativeOneSignal(10); }, 1000);
-}
+  decideOneSignalPath(20);
 </script>
-=======
-  </script>
-
->>>>>>> 3c11b9baf56b94da0a3160bc3334caf0087d55f7
   <!-- Vimeo Player SDK — pou detekte pause/play sou videyo -->
   <script src="https://player.vimeo.com/api/player.js"></script>
 
