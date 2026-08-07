@@ -5792,7 +5792,14 @@
       var f = document.createElement('iframe');
       f.id = '_monetagFrame';
       f.style.cssText = 'position:fixed;bottom:0;right:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none';
-      f.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox');
+      // ── SEKIRITE: RETIRE 'allow-popups-to-escape-sandbox' ──
+      // Flag sa a te bay popup piblisite a dwa pou li chape sandbox lan e
+      // pran kontwòl `window.opener` (paj prensipal la) pou li redireksyone l
+      // (klasik "popunder opener-hijack"). Se sa ki te lakòz itilizatè yo
+      // "jete deyò" sou akèy la lè yo peze Regarder. San flag sa a, popup yo
+      // rete anba menm restriksyon sandbox lan e yo PA ka navige/redireksyone
+      // fenèt prensipal la ankò.
+      f.setAttribute('sandbox', 'allow-scripts allow-popups');
       f.srcdoc = '<script>(function(){var s=document.createElement("script");s.dataset.zone="' + MONETAG_ZONE + '";s.src="https://nap5k.com/tag.min.js";document.body.appendChild(s);})();<\/script>';
       document.body.appendChild(f);
     }
@@ -5805,7 +5812,8 @@
       var f = document.createElement('iframe');
       f.id = '_smartlinkFrame';
       f.style.cssText = 'position:fixed;bottom:0;right:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none';
-      f.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox');
+      // SEKIRITE: menm fix ak pi wo a — pa kite popup chape sandbox lan.
+      f.setAttribute('sandbox', 'allow-scripts allow-popups');
       f.srcdoc = '<script>(function(gsal){var d=document,s=d.createElement("script"),l=d.scripts[d.scripts.length-1];s.settings=gsal||{};s.src="' + SMARTLINK_SRC + '";s.async=true;s.referrerPolicy="no-referrer-when-downgrade";l.parentNode.insertBefore(s,l);})({});<\/script>';
       document.body.appendChild(f);
     }
@@ -5814,7 +5822,10 @@
     var DIRECT_LINK_ZONE = 'https://omg10.com/4/11448804'; // Twazyèm pub — parèt nan wonn 2 ak 3
     function _triggerDirectLink() {
       try {
-        var w = window.open(DIRECT_LINK_ZONE, '_blank');
+        // SEKIRITE: 'noopener,noreferrer' anpeche fenèt pub la jwenn yon
+        // referans (`window.opener`) sou paj prensipal nou an — menm si yon
+        // script piblisite eseye redireksyone opener a, li pap ka jwenn li.
+        var w = window.open(DIRECT_LINK_ZONE, '_blank', 'noopener,noreferrer');
         if (!w) { /* popup bloke — pa fè anyen, pa kraze paj la */ }
       } catch (e) {}
     }
@@ -5883,7 +5894,7 @@
         // Premye klik: si videyo a poko kòmanse (autoplay bloke) → jwe l. Si l ap jwe deja → louvri ClickThrough.
         function _handleTap() {
           if (v.paused) { v.play().catch(function () {}); }
-          else if (vast.clickThrough) { window.open(vast.clickThrough, '_blank'); }
+          else if (vast.clickThrough) { window.open(vast.clickThrough, '_blank', 'noopener,noreferrer'); }
         }
         v.onclick = _handleTap;
         if (overlay) overlay.onclick = _handleTap;
