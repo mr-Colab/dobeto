@@ -2421,20 +2421,28 @@
         allowLocalhostAsSecureOrigin: true,
       });
     });
-  } else {
-    // Nan APK natif — plugin Cordova OneSignal jere l, atrave 'deviceready'
-    document.addEventListener('deviceready', function () {
-      var NativeOneSignal = (window.plugins && window.plugins.OneSignal) || window.OneSignal;
-      if (!NativeOneSignal) {
-        console.error('OneSignal natif pa jwenn apre deviceready');
-        return;
-      }
+} else {
+  // Nan APK natif — verifye plizyè fwa jiskaske plugin OneSignal chaje
+  function tryInitNativeOneSignal(attempts) {
+    var NativeOneSignal = (window.plugins && window.plugins.OneSignal) || window.OneSignal;
+    if (NativeOneSignal && NativeOneSignal.Notifications) {
       NativeOneSignal.initialize("189b796b-a832-4682-bf5c-e500afc2db1d");
       NativeOneSignal.Notifications.requestPermission(false).then(function (accepted) {
         console.log('OneSignal natif — pèmisyon akòde:', accepted);
       });
-    }, false);
+      return;
+    }
+    if (attempts > 0) {
+      setTimeout(function () { tryInitNativeOneSignal(attempts - 1); }, 500);
+    } else {
+      console.error('OneSignal natif pa jwenn apre plizyè eseye');
+    }
   }
+  document.addEventListener('deviceready', function () {
+    tryInitNativeOneSignal(10);
+  }, false);
+  setTimeout(function () { tryInitNativeOneSignal(10); }, 1000);
+}
 </script>
   <!-- Vimeo Player SDK — pou detekte pause/play sou videyo -->
   <script src="https://player.vimeo.com/api/player.js"></script>
