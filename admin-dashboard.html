@@ -842,8 +842,10 @@ async function attemptAdminLogin() {
     }
     sessionStorage.setItem('df_admin_token', data.access_token);
     sessionStorage.setItem('df_admin_email', returnedEmail);
+    if (data.refresh_token) sessionStorage.setItem('df_admin_refresh', data.refresh_token);
     hideAuthGate();
     startAdminApp();
+    _startAdminTokenAutoRefresh();
   } catch (e) {
     showAuthGate('❌ ' + e.message);
   } finally {
@@ -854,8 +856,66 @@ async function attemptAdminLogin() {
 function logoutAdmin() {
   sessionStorage.removeItem('df_admin_token');
   sessionStorage.removeItem('df_admin_email');
+  sessionStorage.removeItem('df_admin_refresh');
+  if (_adminTokenRefreshTimer) clearInterval(_adminTokenRefreshTimer);
   location.reload();
 }
+
+// ── OTO-RAFRECHISMAN TOKEN ──────────────────────────────────────
+// Pwoblèm: token Supabase (JWT) admin lan ekspire apre 1 èdtan (3600s).
+// Si Doberto rete konekte nan dashboard lan pi lontan pase sa san rechaje
+// paj la, tout demand ekri/gade yo te konn kraze ak "JWT expired". Solisyon:
+// rafrechi token an an silans chak 45 minit, AVAN li ekspire.
+let _adminTokenRefreshTimer = null;
+async function _refreshAdminTokenNow() {
+  const refreshToken = sessionStorage.getItem('df_admin_refresh');
+  if (!refreshToken) return false;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+      method: 'POST',
+      headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: refreshToken })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.access_token) return false;
+    sessionStorage.setItem('df_admin_token', data.access_token);
+    if (data.refresh_token) sessionStorage.setItem('df_admin_refresh', data.refresh_token);
+    return true;
+  } catch (e) {
+    console.warn('Rafrechisman token admin echwe:', e);
+    return false;
+  }
+}
+function _startAdminTokenAutoRefresh() {
+  if (_adminTokenRefreshTimer) clearInterval(_adminTokenRefreshTimer);
+  // Chak 45 min (anvan 60 min ekspirasyon an)
+  _adminTokenRefreshTimer = setInterval(_refreshAdminTokenNow, 45 * 60 * 1000);
+}
+
+// Filè sekirite: si malgre tout, yon demand rive fèt AVAN oto-rafrechisman an
+// (pa egzanp Doberto te gen tab la louvri deja lè fix sa a deplwaye), n
+// entèsepte demand ki echwe ak "JWT expired" pou rafrechi token an yon sèl
+// fwa epi eseye demand lan ankò otomatikman — san Doberto pa wè erè a ditou.
+const _origFetch = window.fetch.bind(window);
+window.fetch = async function(input, init) {
+  const url = typeof input === 'string' ? input : (input && input.url) || '';
+  const res = await _origFetch(input, init);
+  if (res.status === 401 && url.indexOf(SUPABASE_URL) === 0 && !(init && init.__retriedAfterRefresh)) {
+    let bodyText = '';
+    try { bodyText = await res.clone().text(); } catch (e) {}
+    if (bodyText.indexOf('JWT expired') !== -1 || bodyText.indexOf('PGRST303') !== -1) {
+      const refreshed = await _refreshAdminTokenNow();
+      if (refreshed) {
+        const newInit = Object.assign({}, init, { __retriedAfterRefresh: true });
+        if (newInit.headers && newInit.headers.Authorization) {
+          newInit.headers = Object.assign({}, newInit.headers, { Authorization: adminAuthHeader() });
+        }
+        return _origFetch(input, newInit);
+      }
+    }
+  }
+  return res;
+};
 
 async function checkExistingAdminSession() {
   const token = getAdminToken();
@@ -873,6 +933,7 @@ async function checkExistingAdminSession() {
     if (!ADMIN_EMAILS.includes((user.email || '').toLowerCase())) throw new Error('pa otorize');
     hideAuthGate();
     startAdminApp();
+    _startAdminTokenAutoRefresh();
   } catch (e) {
     sessionStorage.removeItem('df_admin_token');
     sessionStorage.removeItem('df_admin_email');
