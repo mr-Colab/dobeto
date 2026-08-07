@@ -2506,6 +2506,23 @@
         return;
       }
 
+      // ── ID "local_..." ki pa TMDB — pa gen okenn rezon pou n rele TMDB
+      // avè l, sa ap toujou bay "TMDB error". Si katalòg Supabase la poko
+      // fin chaje, tann yon ti moman epi eseye ankò yon sèl fwa anvan n
+      // rekonèt kontni an pa egziste (efase, oswa kache/pa pibliye).
+      if (String(id).startsWith('local_')) {
+        if (window._localVideosSyncPromise && !window._localVideosSynced) {
+          try { await window._localVideosSyncPromise; } catch(e) {}
+          return openMovieDetail(id, type);
+        }
+        const modal = document.getElementById('movieModal');
+        const content = document.getElementById('modalContent');
+        modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+        content.innerHTML = `<div style="padding:60px;text-align:center;color:#888">${currentLang==='en' ? 'This title is unavailable or was removed.' : 'Ce titre est indisponible ou a été retiré.'}</div>`;
+        return;
+      }
+
       // ── 2. Ouvè modal TMDB — bouton Regarder ap chèche lokal pa titre ──
 
       const modal = document.getElementById('movieModal');
@@ -5560,6 +5577,11 @@
 
     ]; // Fèmen LOCAL_VIDEOS
     const STATIC_LOCAL_VIDEOS = LOCAL_VIDEOS.slice(); // Kopi orijinal (demo) pou n ka mele l ak Supabase pi ba
+    // Drapo + pwomès pou n ka konnen lè katalòg Supabase la (LOCAL_VIDEOS)
+    // fin chaje reyèlman — itil pou Deep Link ki bezwen tann anvan li ouvri
+    // yon ID ki kòmanse ak "local_" (sa ki soti nan admin-dashboard).
+    window._localVideosSynced = false;
+    window._localVideosSyncPromise = null;
 
     function getArchiveEmbedUrl(archiveId, resumeSec) {
       var url = `https://archive.org/embed/${archiveId}`;
@@ -7860,27 +7882,37 @@
     // Chaje katalòg la DIRÈKTEMAN soti nan Supabase (menm tab `catalog` admin
     // la sèvi a) — sa fè tit ajoute nan admin parèt sou sit la san bezwen
     // kopye/kole/deploye ankò. Tit ki make "kache" (published:false) yo pa enkli.
-    async function syncLocalVideosFromSupabase() {
-      try {
-        const res = await fetch(
-          SUPABASE_URL + '/rest/v1/catalog?select=data&order=id.asc',
-          { headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY } }
-        );
-        if (!res.ok) { console.warn('syncLocalVideosFromSupabase: HTTP', res.status); return; }
-        const rows = await res.json();
-        const remote = rows
-          .map(r => r.data)
-          .filter(v => v && v.published !== false);
-        // Mele: tit Supabase (admin) yo anvan, apre sa tit demo estatik yo —
-        // san doublon (pa id).
-        const remoteIds = new Set(remote.map(v => v.id));
-        const staticOnly = STATIC_LOCAL_VIDEOS.filter(v => !remoteIds.has(v.id));
-        LOCAL_VIDEOS = [...remote, ...staticOnly];
-        await loadViewCounts();
-        renderLocalVideos();
-        loadTrendingLocal();
-        loadCatalogRecommendations();
-      } catch(e) { console.warn('syncLocalVideosFromSupabase error:', e); }
+    function syncLocalVideosFromSupabase() {
+      // Anvlopé nan yon sèl pwomès pataje pou nenpòt lòt kòd (tankou Deep
+      // Link la) ka fè `await window._localVideosSyncPromise` pou li tann
+      // katalòg Supabase la fin chaje anvan li chèche yon ID "local_".
+      window._localVideosSyncPromise = (async () => {
+        try {
+          const res = await fetch(
+            SUPABASE_URL + '/rest/v1/catalog?select=data&order=id.asc',
+            { headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY } }
+          );
+          if (!res.ok) { console.warn('syncLocalVideosFromSupabase: HTTP', res.status); return; }
+          const rows = await res.json();
+          const remote = rows
+            .map(r => r.data)
+            .filter(v => v && v.published !== false);
+          // Mele: tit Supabase (admin) yo anvan, apre sa tit demo estatik yo —
+          // san doublon (pa id).
+          const remoteIds = new Set(remote.map(v => v.id));
+          const staticOnly = STATIC_LOCAL_VIDEOS.filter(v => !remoteIds.has(v.id));
+          LOCAL_VIDEOS = [...remote, ...staticOnly];
+          await loadViewCounts();
+          renderLocalVideos();
+          loadTrendingLocal();
+          loadCatalogRecommendations();
+        } catch(e) {
+          console.warn('syncLocalVideosFromSupabase error:', e);
+        } finally {
+          window._localVideosSynced = true;
+        }
+      })();
+      return window._localVideosSyncPromise;
     }
 
     // Client Supabase lejè (san library)
@@ -8848,7 +8880,7 @@
               <span style="color:#f5c518;font-weight:700;display:inline-flex;align-items:center;gap:3px">${ICONS.star(12)} ${series.rating}</span>
               <span style="color:rgba(255,255,255,0.5)">${series.year}</span>
               <span style="background:rgba(229,9,20,0.2);color:#e50914;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:600">${series.genre}</span>
-              <span style="color:rgba(255,255,255,0.4);font-size:12px">${series.seasons.length} Saison${series.seasons.length>1?'s':''} · ${totalEps} Épisodes</span>
+              <span style="color:rgba(255,255,255,0.4);font-size:12px">${series.seasons.length} ${(typeof currentLang !== 'undefined' && currentLang === 'en') ? ('Season' + (series.seasons.length>1?'s':'')) : ('Saison' + (series.seasons.length>1?'s':''))} · ${totalEps} ${(typeof currentLang !== 'undefined' && currentLang === 'en') ? 'Episodes' : 'Épisodes'}</span>
             </div>
             <p style="color:rgba(255,255,255,0.7);font-size:14px;line-height:1.6;margin-bottom:20px">${series.description}</p>
 
@@ -8860,7 +8892,7 @@
                   data-season="${s.season}"
                   onclick="renderSeriesEps('${series.id}', ${s.season})"
                   style="background:${s.season===firstSeason?'#e50914':'rgba(255,255,255,0.08)'};color:${s.season===firstSeason?'white':'rgba(255,255,255,0.5)'};border:none;border-radius:20px;padding:8px 20px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:background 0.2s,color 0.2s">
-                  Saison ${s.season}
+                  ${(typeof currentLang !== 'undefined' && currentLang === 'en') ? 'Season' : 'Saison'} ${s.season}
                 </button>
               `).join('')}
             </div>
@@ -8898,6 +8930,15 @@
         const mediaId    = e.vimeoId || e.archiveId || e.youtubeId || e.magnetURI || e.driveId || '';
         const safeTitle  = (series.title + ' S' + seasonNum + 'E' + epNum).replace(/'/g, "\\'");
         const safePoster = (series.poster || '').replace(/'/g, "\\'");
+        // Tit episòd la: si admin pa t bay youn, oswa si se yon ansyen tit
+        // "Episòd N" an Kreyòl ki te rete anrejistre nan baz done a, n ap
+        // jenere yon tit fre ki respekte lang sit la (FR/EN) olye n afiche l
+        // toujou an Kreyòl kèlkeswa lang moun k ap gade a chwazi.
+        const isAutoKreyol = /^Epis[oò]d\s*\d+$/i.test((e.title || '').trim());
+        const isEnLbl = (typeof currentLang !== 'undefined' && currentLang === 'en');
+        const epLabel = (!e.title || !e.title.trim() || isAutoKreyol)
+          ? (isEnLbl ? ('Episode ' + epNum) : ('Épisode ' + epNum))
+          : e.title;
         return `
           <div onclick="playSeriesEp('${mediaId}','${safeTitle}','${safePoster}','${series.year}','${series.rating}','${sourceType}','${series.id}',${seasonNum},${epNum})"
             style="display:flex;align-items:center;gap:14px;background:#141414;border-radius:10px;padding:12px 14px;cursor:pointer;transition:background 0.2s"
@@ -8907,8 +8948,8 @@
               <span style="color:white;font-weight:800;font-size:15px;line-height:1">${epNum}</span>
             </div>
             <div style="flex:1;min-width:0">
-              <div style="color:white;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${e.title || ('Épisode ' + epNum)}</div>
-              <div style="color:rgba(255,255,255,0.4);font-size:12px;margin-top:2px">Saison ${seasonNum} · Épisode ${epNum}</div>
+              <div style="color:white;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${epLabel}</div>
+              <div style="color:rgba(255,255,255,0.4);font-size:12px;margin-top:2px">${isEnLbl ? ('Season ' + seasonNum + ' · Episode ' + epNum) : ('Saison ' + seasonNum + ' · Épisode ' + epNum)}</div>
             </div>
             <span style="color:#e50914;font-size:20px;flex-shrink:0">▶</span>
           </div>`;
@@ -9273,12 +9314,38 @@
       const movieId = params.get('movie');
       const movieType = params.get('type') || 'movie';
       if (movieId) {
+        const isLocalId = String(movieId).startsWith('local_');
+        // Si se yon ID "local_" (soti nan admin-dashboard/Supabase), n oblije
+        // tann `syncLocalVideosFromSupabase()` fin chaje anvan n ouvri modal
+        // la — otreman LOCAL_VIDEOS poko genyen tit la epi kòd la ap panse
+        // se yon ID TMDB, sa ki bay "TMDB error" pou anyen.
+        const waitForCatalog = () => {
+          if (!isLocalId) return Promise.resolve();
+          if (window._localVideosSynced) return Promise.resolve();
+          if (window._localVideosSyncPromise) return window._localVideosSyncPromise;
+          // Pwomès la poko menm kòmanse (ka rive si script lan pa fin egzekite
+          // jiskaske init lan rele l) — tann jiska 6s pou li parèt.
+          return new Promise((resolve) => {
+            let waited = 0;
+            const iv = setInterval(() => {
+              waited += 200;
+              if (window._localVideosSynced || window._localVideosSyncPromise || waited >= 6000) {
+                clearInterval(iv);
+                resolve(window._localVideosSyncPromise || Promise.resolve());
+              }
+            }, 200);
+          });
+        };
         // Tann sit la chaje anvan ouvri modal
         const tryOpen = (attempts) => {
           if (attempts <= 0) return;
           const user = JSON.parse(localStorage.getItem('currentUser') || '{}');
           if (user && user.name) {
-            setTimeout(() => openMovieDetail(movieId, movieType), 800);
+            setTimeout(() => {
+              Promise.resolve(waitForCatalog()).finally(() => {
+                openMovieDetail(movieId, movieType);
+              });
+            }, 800);
           } else {
             setTimeout(() => tryOpen(attempts - 1), 500);
           }
