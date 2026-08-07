@@ -2403,15 +2403,9 @@
   </style>
   <script defer src="/_vercel/insights/script.js"></script>
   <!-- Pub Adsterra — Social Bar ak Popunder retire (te voye itilizatè sou lòt sit) -->
- <!-- OneSignal Push Notifications -->
-<script>
-  // Chaje Web SDK sèlman si NOU PA nan APK natif la
-  if (!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {
-    var oneSignalScript = document.createElement('script');
-    oneSignalScript.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';
-    oneSignalScript.defer = true;
-    document.head.appendChild(oneSignalScript);
-
+  <!-- OneSignal Push Notifications -->
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script>
     window.OneSignalDeferred = window.OneSignalDeferred || [];
     OneSignalDeferred.push(async function(OneSignal) {
       await OneSignal.init({
@@ -2421,21 +2415,8 @@
         allowLocalhostAsSecureOrigin: true,
       });
     });
-  } else {
-    // Nan APK natif — plugin Cordova OneSignal jere l, atrave 'deviceready'
-    document.addEventListener('deviceready', function () {
-      var NativeOneSignal = (window.plugins && window.plugins.OneSignal) || window.OneSignal;
-      if (!NativeOneSignal) {
-        console.error('OneSignal natif pa jwenn apre deviceready');
-        return;
-      }
-      NativeOneSignal.initialize("189b796b-a832-4682-bf5c-e500afc2db1d");
-      NativeOneSignal.Notifications.requestPermission(false).then(function (accepted) {
-        console.log('OneSignal natif — pèmisyon akòde:', accepted);
-      });
-    }, false);
-  }
-</script>
+  </script>
+
   <!-- Vimeo Player SDK — pou detekte pause/play sou videyo -->
   <script src="https://player.vimeo.com/api/player.js"></script>
 
@@ -3830,10 +3811,19 @@
     <!-- Top 10 -->
     <div class="content-section">
       <div class="section-header">
-        <div class="section-title">Top <span class="accent">10 Haïti</span></div>
-        <button class="section-more" onclick="showMorePage('top10Movies','Top 10 Haïti', async(p)=>(await tmdb('/trending/movie/week','&page='+p)).results.map(m=>createMovieCard(m,'movie')).join(''))">Voir plus →</button>
+        <div class="section-title">Top <span class="accent">10 Today</span></div>
+        <button class="section-more" onclick="showMorePage('top10Movies','Top 10 Today', async(p)=>(await tmdb('/trending/movie/week','&page='+p)).results.map(m=>createMovieCard(m,'movie')).join(''))">Voir plus →</button>
       </div>
       <div class="top10-row" id="top10Movies"></div>
+    </div>
+
+    <!-- Continue Watching (mete jis apre Top 10, jan sit la mande) -->
+    <div class="content-section">
+      <div class="section-header">
+        <div class="section-title">▶ Continuer à <span class="accent">Regarder</span></div>
+        <button class="section-more" onclick="expandContinueWatching()">Voir plus →</button>
+      </div>
+      <div class="movies-row" id="continueWatching"></div>
     </div>
 
     <!-- DOBERTO EXCLUSIVE -->
@@ -3847,28 +3837,6 @@
         </div>
         <div class="movies-row" id="localVideos"></div>
       </div>
-    </div>
-
-    <!-- Continue Watching -->
-    <div class="content-section">
-      <div class="section-header">
-        <div class="section-title">▶ Continuer à <span class="accent">Regarder</span></div>
-        <button class="section-more" onclick="expandContinueWatching()">Voir plus →</button>
-      </div>
-      <div class="movies-row" id="continueWatching"></div>
-    </div>
-
-    <!-- 🇭🇹 ESPAS AYISYEN — ranje espesyal pou kontni Kreyòl / ki gen sib Ayisyen, byen vizib sou akèy la -->
-    <div class="content-section" id="haitianHomeSection" style="background:linear-gradient(90deg,rgba(0,32,159,0.14),rgba(210,16,52,0.14));border-radius:14px;padding:14px 0 6px;margin-bottom:8px;">
-      <div class="section-header">
-        <div class="section-title">
-          <svg width="20" height="14" viewBox="0 0 3 2" style="display:inline-block;vertical-align:middle;border-radius:2px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,0.25);margin-right:4px;"><rect width="3" height="1" y="0" fill="#00209F"/><rect width="3" height="1" y="1" fill="#D21034"/></svg>
-          <span class="accent">Espas Ayisyen</span>
-          <span style="background:linear-gradient(90deg,#00209F,#D21034);color:white;font-size:9px;padding:2px 7px;border-radius:3px;font-weight:800;letter-spacing:0.5px;margin-left:6px;vertical-align:2px;">100% KREYÒL</span>
-        </div>
-        <button class="section-more" onclick="showPage('haitiPage')">Wè tout →</button>
-      </div>
-      <div class="movies-row" id="haitianHomeRow"></div>
     </div>
 
     <!-- Nouvo sou DOBERTO-FLIX (repozisyone pou plis vizibilite sou akèy la) -->
