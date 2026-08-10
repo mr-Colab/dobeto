@@ -1,0 +1,54 @@
+/* ════════════════════════════════════════════════════════════
+   DOBERTO-FLIX — Info Page (film / série / acteur)
+   Developed & maintained by Andy Mrlit
+   © 2026 Andy Mrlit — All rights reserved
+   ════════════════════════════════════════════════════════════ */
+
+/* ─── Paj detay — kontni (sou #infoContent nan #infoPage .page) ─── */
+#infoPage { background: #0b0b0f; }
+#infoContent { min-height: 60vh; }
+
+/* Liy dab/sous-tit (audio selector) */
+.detail-dub-row {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.detail-dub-row select {
+  flex: 1;
+  background: #1a1a1a;
+  color: white;
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  outline: none;
+  cursor: pointer;
+  max-width: 340px;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 34px;
+}
+
+/* ─── Light mode ─── */
+body.light-mode #infoPage { background: #f0f0f0 !important; }
+body.light-mode #infoContent { background: #fff !important; color: #111 !important; }
+body.light-mode #infoContent h2, body.light-mode #infoContent h3 { color: #111 !important; }
+body.light-mode #infoContent p { color: #444 !important; }
+body.light-mode #infoBackBtn { background: rgba(0,0,0,0.08) !important; border-color: rgba(0,0,0,0.2) !important; color: #111 !important; }
+body.light-mode #infoTitle { color: #111 !important; }
+body.light-mode .detail-dub-row select { background: #fff !important; color: #111 !important; border-color: rgba(0,0,0,0.2) !important; }
+body.light-mode .detail-dub-row select { background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23111' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 34px; }
+
+/* ─── Écran mobile ─── */
+@media (max-width: 768px) {
+  #infoPage { padding: 0; }
+  #infoContent h1, #infoContent h2 { font-size: 20px !important; }
+  #infoContent p { font-size: 13px !important; }
+}

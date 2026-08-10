@@ -1,10 +1,19 @@
-﻿// ─── TMDB CONFIG ───
-    // 🔑 Ranplase ak pwòp kle API ou a: https://www.themoviedb.org/settings/api
-    const TMDB_PROXY  = 'https://sviymzflfhyvqlyxkabq.supabase.co/functions/v1/tmdb-proxy';
-    const FANART_PROXY = 'https://sviymzflfhyvqlyxkabq.supabase.co/functions/v1/fanart-proxy';
-    const TMDB_BASE  = 'https://api.themoviedb.org/3';
-    const IMG_BASE   = 'https://image.tmdb.org/t/p';
-    let   DEMO_MODE  = false; // Pral otomatikman pase true si TMDB echwe
+﻿    // ════════════════════════════════════════════════════════════════
+    //  DOBERTO-FLIX — Main Application Script
+    //  Developed & maintained by Andy Mrlit
+    //  Creator of Handyflix
+    //  © 2026 Andy Mrlit — All rights reserved
+    // ════════════════════════════════════════════════════════════════
+
+    // ─── KONFIG API ───
+    // API #1: Homepage (MovieBox v3) — sèlman /v3/mainpage ak "Popular Movie".
+    // API #2 (stream-proxy): search, info, sources, streams + subtitles.
+    const API_BASE          = 'https://apkapi.freehandyflix.online';
+    const API_HOME_URL      = API_BASE + '/v3/mainpage';
+    const STREAM_API_BASE   = 'https://api.apkapi.freehandyflix.online';
+    const STREAM_API_KEY    = 'andyshizzy6916';
+    const IMG_BASE          = 'https://image.tmdb.org/t/p';
+    let   DEMO_MODE         = false; // Otomatikman pase true si API a echwe
 
     // ─── GENRE MAP ───
     const GENRE_MAP = {
@@ -61,74 +70,323 @@
       return 'HD';
     }
 
-    // ─── TMDB FETCH ───
-    // ── Fanart.tv — jwenn imaj HD pou yon fim ──
-    async function fanart(imdbId, type='movies') {
-      try {
-        const url = `${FANART_PROXY}?type=${type}&id=${imdbId}`;
-        const res = await fetch(url);
-        if (!res.ok) return null;
-        return await res.json();
-      } catch(e) { return null; }
+    // ─── API PATAJ (v1) — Homepage MovieBox ───
+    // Se sèlman 2 endpoints yo itilize: /v3/mainpage (homepage) ak ranje
+    // "Popular Movie" (hero). Lè API #2 a pare n ap ajoute detail/playback.
+    const API_CACHE_KEY = 'api_home_cache_v1';
+    const API_CACHE_TTL = 6 * 60 * 60 * 1000;
+    let _apiHomePromise = null;
+
+    async function fetchApiHome() {
+      if (_apiHomePromise) return _apiHomePromise;
+      _apiHomePromise = fetch(API_HOME_URL)
+        .then(r => { if (!r.ok) throw new Error('API ' + r.status); return r.json(); })
+        .then(data => {
+          try { localStorage.setItem(API_CACHE_KEY, JSON.stringify({ ts: Date.now(), data })); } catch(e) {}
+          return data;
+        })
+        .catch(err => {
+          _apiHomePromise = null;
+          try {
+            const c = JSON.parse(localStorage.getItem(API_CACHE_KEY) || 'null');
+            if (c && c.data && Date.now() - c.ts < 48 * 60 * 60 * 1000) return c.data;
+          } catch(e) {}
+          throw err;
+        });
+      return _apiHomePromise;
     }
 
-    // ── OMDb — jwenn nòt IMDb (pa gen sa nan TMDB) ──
-    // 🔑 Kle gratis: https://www.omdbapi.com/apikey.aspx (1000 rekèt/jou)
-    const OMDB_KEY = 'bc8ab059';
-    async function omdbRating(imdbId) {
-      if (!imdbId || OMDB_KEY === 'METE_KLE_OMDB_OU_LA') return null;
-      try {
-        const res = await fetch(`https://www.omdbapi.com/?i=${imdbId}&apikey=${OMDB_KEY}`);
-        if (!res.ok) return null;
-        const data = await res.json();
-        return (data && data.Response !== 'False' && data.imdbRating && data.imdbRating !== 'N/A') ? data.imdbRating : null;
-      } catch(e) { return null; }
+    async function apiRows() {
+      const home = await fetchApiHome();
+      return (home && Array.isArray(home.operatingList)) ? home.operatingList : [];
     }
 
-    // ── Rotten Tomatoes — soti nan menm rekèt OMDb a (tab "Ratings") ──
-    async function omdbRottenTomatoes(imdbId) {
-      if (!imdbId || OMDB_KEY === 'METE_KLE_OMDB_OU_LA') return null;
-      try {
-        const res = await fetch(`https://www.omdbapi.com/?i=${imdbId}&apikey=${OMDB_KEY}`);
-        if (!res.ok) return null;
-        const data = await res.json();
-        if (!data || data.Response === 'False' || !Array.isArray(data.Ratings)) return null;
-        const rt = data.Ratings.find(r => r.Source === 'Rotten Tomatoes');
-        return (rt && rt.Value) ? rt.Value : null; // egzanp: "94%"
-      } catch(e) { return null; }
+    // Tout sujet ki nan homepage a (pou rechèch, similar, détails)
+    async function apiAllSubjects() {
+      const rows = await apiRows();
+      const seen = new Set();
+      const out  = [];
+      rows.forEach(row => {
+        (row.subjects || []).forEach(s => {
+          const key = String(s.subjectId || '');
+          if (key && !seen.has(key)) { seen.add(key); out.push(apiSubjectToItem(s)); }
+        });
+      });
+      return out;
     }
 
-    const TMDB_CACHE_TTL = 10 * 60 * 1000;
-    async function tmdb(endpoint, params='') {
-      const cacheKey = `tmdb_c_${endpoint}_${params}_${(typeof currentLang!=='undefined'&&currentLang==='en')?'en-US':'fr-FR'}`;
-      try {
-        const cached = localStorage.getItem(cacheKey);
-        if (cached) {
-          const parsed = JSON.parse(cached);
-          if (Date.now() - parsed.ts < TMDB_CACHE_TTL) return parsed.data;
-        }
-      } catch(eCache) {}
-      const apiLang = (typeof currentLang !== 'undefined' && currentLang === 'en') ? 'en-US' : 'fr-FR';
-      const url = `${TMDB_PROXY}?endpoint=${encodeURIComponent(endpoint)}&language=${apiLang}&params=${encodeURIComponent(params)}`;
-      try {
-        const res = await fetch(url);
-        if (!res.ok) throw new Error('TMDB ' + res.status);
-        const data = await res.json();
-        try { localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), data })); } catch(eSave) {}
-        return data;
-      } catch(e) {
-        try {
-          const url2 = `${TMDB_PROXY}?endpoint=${encodeURIComponent(endpoint)}&params=${encodeURIComponent(params)}`;
-          const res2 = await fetch(url2);
-          if (!res2.ok) throw new Error('TMDB error');
-          const data2 = await res2.json();
-          try { localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), data: data2 })); } catch(eSave2) {}
-          return data2;
-        } catch(e2) {
-          DEMO_MODE = true;
-          throw e2;
+    // Ranje ki gen tit la ki matche youn nan mo-klé yo
+    // Preferans pou ranje ki gen kontni (subjects), sinon premye tit ki matche a
+    function apiFindRow(rows, keywords) {
+      const kw = keywords.map(k => k.toLowerCase());
+      let anyMatch = null;
+      for (const row of rows) {
+        const t = (row.title || '').toLowerCase();
+        if (kw.some(k => t.includes(k))) {
+          if ((row.subjects || []).length) return row;
+          if (!anyMatch) anyMatch = row;
         }
       }
+      return anyMatch;
+    }
+
+    // API subject -> atik nan fòma sit la (tankou TMDB men ak kouvèti dirèk)
+    function apiSubjectToItem(s) {
+      const type = s.subjectType === 2 ? 'tv' : 'movie';
+      const cover = (s.cover && s.cover.url) || '';
+      const votes = parseInt(s.imdbRatingCount) || 0;
+      return {
+        id: s.subjectId,
+        title: s.title,
+        name: s.title,
+        poster_path: cover,
+        backdrop_path: cover,
+        blur_hash: (s.cover && s.cover.blurHash) || '',
+        vote_average: parseFloat(s.imdbRatingValue) || 0,
+        vote_count: votes,
+        popularity: votes,
+        release_date: s.releaseDate || '',
+        first_air_date: s.releaseDate || '',
+        overview: s.description || '',
+        _genre: s.genre || '',
+        _countryName: s.countryName || '',
+        genre_ids: [],
+        media_type: type,
+        subjectType: s.subjectType,
+        hasResource: s.hasResource === true,
+        trailer: s.trailer || null,
+        detailPath: s.detailPath || ''
+      };
+    }
+
+    // Endpoint TMDB-style -> mo-klé ranje ki pi pre nan homepage a
+    const API_ENDPOINT_ROWS = [
+      { re: /query=WWE/i,                  kw: ['netflix wwe live & replay'] },
+      { re: /query=wrest/i,                kw: ['girl power wrestling', 'fighters on screen'] },
+      { re: /with_origin_country=KR/,      kw: ['k-drama'] },
+      { re: /with_origin_country=CN/,      kw: ['c-drama'] },
+      { re: /with_genres=16,35/,           kw: ['kids movies and cartoons'] },
+      { re: /with_genres=16/,              kw: ['classic anime', 'adult animation'] },
+      { re: /with_genres=10749/,           kw: ['romance'] },
+      { re: /with_genres=27/,              kw: ['horror movies'] },
+      { re: /with_genres=28/,              kw: ['action movies'] },
+      { re: /with_genres=80,18/,           kw: ['must-watch black shows'] },
+      { re: /with_type=2/,                 kw: ['hot short tv', 'movies in minutes'] },
+      { re: /search\/(multi|movie)/,       kw: ['popular movie'] },
+      { re: /search\/tv/,                  kw: ['popular series'] },
+      { re: /discover\/tv/,                kw: ['popular series'] },
+      { re: /tv\/(popular|top_rated)/,     kw: ['popular series'] },
+      { re: /trending\/tv/,                kw: ['popular series'] },
+      { re: /discover\/movie/,             kw: ['popular movie'] },
+      { re: /movie\/(popular|now_playing|upcoming)/, kw: ['popular movie'] },
+      { re: /trending\/movie/,             kw: ['popular movie'] },
+      { re: /trending\/all/,               kw: ['popular movie', 'popular series'] },
+    ];
+
+    // Rechèch vre (API #2) — menm fòma atik ak homepage a
+    async function streamApi(path) {
+      const res = await fetch(STREAM_API_BASE + path, { headers: { 'X-Api-Key': STREAM_API_KEY } });
+      const json = await res.json().catch(() => ({}));
+      if (json && json.status === 'success') return json.data;
+      throw new Error((json && json.message) || 'Stream API error ' + res.status);
+    }
+
+    // /api/info/:id ak yon sèl in-flight pou chak id (evite 4 apèl paralèl)
+    const _streamInfoCache = {};
+    function streamInfoCached(id) {
+      if (!_streamInfoCache[id]) {
+        _streamInfoCache[id] = streamApi('/api/info/' + encodeURIComponent(id)).catch(e => { delete _streamInfoCache[id]; throw e; });
+      }
+      return _streamInfoCache[id];
+    }
+
+    async function tmdb(endpoint, params='') {
+      const full = (endpoint || '') + (params || '');
+
+      // API subject -> fòma fim TMDB-style (avèk done bonis API #2)
+      function apiDetailMovie(raw, found) {
+        const s = raw.subject || {};
+        const cover = (s.cover && s.cover.url) || (found && found.poster_path) || '';
+        const still = (s.stills && s.stills.url) || cover;
+        const seasons = (raw.resource && raw.resource.seasons) || [];
+        const tv = s.subjectType === 2 || (seasons.length && seasons.every(x => x.se > 0));
+        return {
+          ...(found || {}),
+          id: s.subjectId,
+          title: s.title || s.name || (found && found.title) || '',
+          name: s.title || s.name || (found && found.name) || '',
+          poster_path: cover,
+          backdrop_path: still,
+          overview: s.description || (found && found.overview) || "Une expérience à ne pas manquer.",
+          release_date: s.releaseDate || (found && found.release_date) || '',
+          first_air_date: s.releaseDate || (found && found.first_air_date) || '',
+          vote_average: parseFloat(s.imdbRatingValue) || 0,
+          vote_count: parseInt(s.imdbRatingCount) || 0,
+          popularity: parseInt(s.imdbRatingCount) || 0,
+          genres: (s.genre || '').split(',').map(n => ({ name: n.trim() })).filter(g => g.name),
+          genre_ids: (s.genre || '').split(',').map(n => n.trim()).filter(Boolean),
+          runtime: Math.floor((s.duration || 0) / 60),
+          status: s.status || 'Released',
+          tagline: s.tagline || '',
+          media_type: tv ? 'tv' : 'movie',
+          subjectType: s.subjectType,
+          hasResource: s.hasResource === true,
+          number_of_seasons: Math.max(...seasons.map(x => x.se || 0), tv ? 1 : 0),
+          number_of_episodes: seasons.reduce((n, x) => n + (x.maxEp || x.epCount || 0), 0),
+          seasons: seasons.map(x => ({
+            season_number: x.se || 0,
+            episode_count: x.maxEp || x.epCount || 0,
+            _resolutions: x.resolutions || [],
+            _epCount: x.maxEp || x.epCount || 0
+          })),
+          _api: raw
+        };
+      }
+
+      // Détail / sous-routes — done soti API #2 (/api/info) avèk kach in-flight
+      const detail = full.match(/^\/(movie|tv)\/(\d+)\/?([^&]*)/);
+      if (detail) {
+        const id  = detail[2], sub = (detail[3] || '').replace(/\/+$/, '');
+        if (sub === 'videos') {
+          const raw = await streamInfoCached(id).catch(() => null);
+          const tr = raw && raw.subject && raw.subject.trailer;
+          if (tr && tr.videoAddress && tr.videoAddress.url) {
+            return { results: [{ id: 'trailer', type: 'Trailer', site: 'MP4', key: tr.videoAddress.url }] };
+          }
+          return { results: [] };
+        }
+        if (sub === 'external_ids')  return { imdb_id: null };
+        if (sub === 'images')        return { backdrops: [], posters: [] };
+        if (sub.startsWith('season')) return { episodes: [] };
+        if (sub === 'credits') {
+          const raw = await streamInfoCached(id).catch(() => null);
+          if (raw && Array.isArray(raw.stars)) {
+            return {
+              cast: raw.stars.map(st => ({
+                id: st.staffId,
+                name: st.name || '',
+                character: st.character || '',
+                profile_path: (st.avatarUrl || '').replace(/\.[a-z]+$/i, '.webp')
+              })),
+              crew: []
+            };
+          }
+          return { cast: [{ name: 'Acteur Principal', character: 'Héros' }, { name: 'Actrice Secondaire', character: 'Partenaire' }], crew: [] };
+        }
+        if (sub === 'similar') {
+          try {
+            const data = await streamApi('/api/recommend/' + encodeURIComponent(id));
+            const items = (data.items || []).map(apiSubjectToItem);
+            if (items.length) return { results: items.slice(0, 6) };
+          } catch (e) { /* tonbe sou pano a */ }
+          const all = await apiAllSubjects();
+          return { results: all.filter(x => String(x.id) !== id).slice(0, 6) };
+        }
+        // Detay prensipal
+        const all = await apiAllSubjects();
+        const found = all.find(x => String(x.id) === id);
+        try {
+          const raw = await streamInfoCached(id);
+          return apiDetailMovie(raw, found);
+        } catch (e) {
+          if (found) {
+            return {
+              ...found,
+              overview: found.overview || "Une expérience à ne pas manquer.",
+              runtime: 120, status: 'Released', tagline: '',
+              genres: (found._genre || '').split(',').map(n => ({ name: n.trim() })).filter(g => g.name)
+            };
+          }
+          throw new Error('sujet pa jwenn');
+        }
+      }
+      if (/^\/person\/\d+/.test(full)) {
+        if (full.includes('combined_credits')) {
+          const all = await apiAllSubjects();
+          return { cast: all.slice(0, 8), crew: [] };
+        }
+        return { name: '', profile_path: null, biography: '', birthday: '', place_of_birth: '' };
+      }
+      if (full.includes('/person/popular')) return { results: [] };
+
+      const rows = await apiRows();
+      if (!rows.length) throw new Error('API home vid');
+
+      // Rechèch — API #2 (tout katalòg la), tonbe sou home cache si li echwe
+      if (full.includes('/search/')) {
+        const qm = full.match(/query=([^&]*)/i);
+        const q  = qm ? decodeURIComponent(qm[1]).toLowerCase() : '';
+        if (q) {
+          try {
+            const data = await streamApi('/api/search/' + encodeURIComponent(q));
+            const items = (data.items || []).map(apiSubjectToItem);
+            if (items.length) return { results: items.slice(0, 36) };
+          } catch(e) {}
+        }
+        const all = await apiAllSubjects();
+        const filtered = q ? all.filter(m => (m.title || '').toLowerCase().includes(q)) : all;
+        return { results: filtered.slice(0, 36) };
+      }
+
+      // Liste — ranje ki pi pre a, sinon tout sujet yo
+      let row = null;
+      for (const rule of API_ENDPOINT_ROWS) {
+        if (rule.re.test(full)) { row = apiFindRow(rows, rule.kw); if (row) break; }
+      }
+      if (row) {
+        return { results: (row.subjects || []).map(apiSubjectToItem) };
+      }
+      const all = await apiAllSubjects();
+      return { results: all };
+    }
+
+    // ─── AKÈY: ranje dinamik soti nan API a (operatingList) sèlman ───
+    // Pa gen okenn ranje fiks — chak ranje ki gen subjects se yon seksyon.
+    // Ranje "Popular Movie" a pa repete (li se hero a).
+    function _apiEscape(s) {
+      return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function _apiRowHtml(row) {
+      const items = (row.subjects || []).map(apiSubjectToItem);
+      const cards = items.map(m => createMovieCard(m, m.subjectType === 2 ? 'tv' : 'movie')).join('');
+      return `
+      <div class="content-section">
+        <div class="section-header">
+          <div class="section-title" style="font-family:var(--brand-font, 'Bebas Neue', Impact, sans-serif);font-weight:800;letter-spacing:.5px;font-size:19px;color:#fff;">
+            ${_apiEscape(row.title || '')}
+            <span class="section-badge-count" style="font-size:11px;color:rgba(255,255,255,0.35);font-weight:600;letter-spacing:.5px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);padding:2px 8px;border-radius:20px;margin-left:2px;">${items.length}</span>
+          </div>
+        </div>
+        <div class="movies-row">${cards}</div>
+      </div>`;
+    }
+
+    async function renderApiHomeRows() {
+      const container = document.getElementById('apiHomeRows');
+      if (!container) return;
+      const rows = await apiRows();
+      const withContent = rows.filter(r =>
+        (r.subjects || []).length &&
+        !/^popular movie$/i.test((r.title || '').trim())
+      );
+      if (!withContent.length) throw new Error('api rows vid');
+      container.innerHTML = withContent.map(_apiRowHtml).join('');
+    }
+
+    function renderDemoHomeRows() {
+      const container = document.getElementById('apiHomeRows');
+      if (!container) return;
+      const demo = (t, list, type) => `
+      <div class="content-section">
+        <div class="section-header">
+          <div class="section-title" style="font-family:var(--brand-font, 'Bebas Neue', Impact, sans-serif);font-weight:800;letter-spacing:.5px;font-size:19px;color:#fff;">${t}</div>
+        </div>
+        <div class="movies-row">${list.map(m => createMovieCard(m, type)).join('')}</div>
+      </div>`;
+      container.innerHTML =
+        demo('Films <span style="color:var(--red)">Populaires</span>', DEMO_MOVIES, 'movie') +
+        demo('Séries <span style="color:var(--red)">Populaires</span>', DEMO_SERIES, 'tv');
     }
 
     // ─── DEMO DATA (si pas de clé API) ───
@@ -466,7 +724,65 @@
     // ─── CARD BUILDERS ───
     function posterUrl(path, size='w342') {
       if (!path) return '';
+      if (/^https?:\/\//i.test(path)) return path; // kouvèti dirèk API (pa bezwen IMG_BASE)
       return `${IMG_BASE}/${size}${path}`;
+    }
+
+    // ── BlurHash → petit dataURL (placeholder kouvèti pandan imaj ap chaje) ──
+    const _blurCache = {};
+    function blurDataUrl(hash, width=16, height=20) {
+      if (!hash || _blurCache[hash]) return _blurCache[hash] || '';
+      const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz#$%*+,-.:;=?@[]^_{|}~';
+      const decode83 = (s, off, len) => { let v = 0; for (let i = off; i < off + len; i++) v = v * 83 + chars.indexOf(s[i]); return v; };
+      const srgbToLinear = v => { const c = v / 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+      const linearToSrgb = v => { const c = Math.max(0, Math.min(1, v)); return c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055; };
+      try {
+        const numX = decode83(hash, 0, 1), numY = decode83(hash, 1, 1);
+        const maxAc = decode83(hash, 2, 1) + 1;
+        const sizeFlag = numX * numY;
+        let hashIndex = 4;
+        const dctColors = [];
+        for (let i = 0; i < sizeFlag; i++) {
+          if (i === 0) {
+            const v = decode83(hash, 4, 4);
+            dctColors.push([srgbToLinear(v >> 16), srgbToLinear((v >> 8) & 255), srgbToLinear(v & 255)]);
+            hashIndex = 8;
+          } else {
+            dctColors.push([
+              (decode83(hash, hashIndex, 2) / maxAc) - 0.5,
+              (decode83(hash, hashIndex + 2, 2) / maxAc) - 0.5,
+              (decode83(hash, hashIndex + 4, 2) / maxAc) - 0.5
+            ]);
+            hashIndex += 6;
+          }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width; canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        const img = ctx.createImageData(width, height);
+        const bytesPerRow = width * 4;
+        for (let y = 0; y < height; y++) {
+          for (let x = 0; x < width; x++) {
+            let r = 0, g = 0, b = 0;
+            for (let j = 0; j < numY; j++) {
+              for (let i = 0; i < numX; i++) {
+                const basis = Math.cos((Math.PI * x * i) / width) * Math.cos((Math.PI * y * j) / height);
+                const c = dctColors[j * numX + i];
+                r += c[0] * basis; g += c[1] * basis; b += c[2] * basis;
+              }
+            }
+            const off = y * bytesPerRow + x * 4;
+            img.data[off] = linearToSrgb(r) * 255;
+            img.data[off + 1] = linearToSrgb(g) * 255;
+            img.data[off + 2] = linearToSrgb(b) * 255;
+            img.data[off + 3] = 255;
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+        _blurCache[hash] = dataUrl;
+        return dataUrl;
+      } catch(e) { _blurCache[hash] = ''; return ''; }
     }
 
     function createMovieCard(item, type='movie') {
@@ -474,12 +790,13 @@
       const date    = item.release_date || item.first_air_date || '';
       const year    = date ? date.slice(0,4) : '—';
       const rating  = item.vote_average ? item.vote_average.toFixed(1) : '—';
-      const genre   = genreNames(item.genre_ids);
+      const genre   = item._genre || genreNames(item.genre_ids);
       const poster  = posterUrl(item.poster_path);
       const safeTitle = title.replace(/'/g,"&apos;").replace(/"/g,"&quot;");
+      const blur = blurDataUrl(item.blur_hash || '');
 
       const thumb = poster
-        ? `<img src="${poster}" alt="${safeTitle}" style="width:100%;height:270px;object-fit:cover;display:block;" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`
+        ? `${blur ? `<div style="position:absolute;inset:0;background-image:url('${blur}');background-size:cover;background-position:center;filter:blur(16px) saturate(1.3);transform:scale(1.2);"></div>` : ''}<img src="${poster}" alt="${safeTitle}" style="width:100%;height:270px;object-fit:cover;display:block;position:relative;opacity:0;transition:opacity .45s ease;" loading="lazy" onload="this.style.opacity='1'" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`
         : '';
       const fallback = `<div style="width:100%;height:270px;background:linear-gradient(160deg,#111827 0%,#1c2a3a 100%);display:${poster?'none':'flex'};flex-direction:column;align-items:center;justify-content:center;gap:8px;"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="3"/><path d="M7 2v20M17 2v20M2 12h20M2 7h5M17 7h5M2 17h5M17 17h5"/></svg><span style="font-size:11px;color:rgba(255,255,255,0.3);padding:0 12px;text-align:center;">${safeTitle}</span></div>`;
 
@@ -556,7 +873,7 @@
 
     function createProgressCard(item, type='movie') {
       const title  = item.title || item.name || '';
-      const poster = item.backdrop_path ? `${IMG_BASE}/w500${item.backdrop_path}` : posterUrl(item.poster_path,'w342');
+      const poster = item.backdrop_path ? posterUrl(item.backdrop_path, 'w500') : posterUrl(item.poster_path,'w342');
       const prog   = item._progress || 0;
       const safeTitle = title.replace(/'/g,"&apos;");
       const thumb = poster
@@ -797,150 +1114,32 @@
         10765:'Sci-Fi & Fantasy',10768:'War & Politics',10766:'Soap',
         10767:'Talk',10763:'News',10764:'Reality'
       };
-      const ids = ['popularMovies','newMovies','trendingSeries','top10Movies','continueWatching'];
-      ids.forEach(id => { const el=document.getElementById(id); if(el) el.innerHTML=skeletonCards(); });
-      // ── Tout lòt ranje ki chaje pita (Hollywood Stars, IMDB Top250, Marvel,
-      // elt.) ka pran jiska 4+ segond anvan setTimeout pa yo deklanche pi ba.
-      // San sa, itilizatè a wè tit seksyon an ("Hollywood Stars") ak yon gwo
-      // twou vid anba l pandan tout tan sa a. Ranpli yo ak menm skeleton
-      // "shimmer" la depi kòmansman, pou yo pa janm parèt vid. ──
-      document.querySelectorAll('.content-section .movies-row').forEach(el => {
-        if (el && !el.innerHTML.trim()) el.innerHTML = skeletonCards();
-      });
+      // Skeleton pou akèy dinamik (API) la
+      const apiHomeEl = document.getElementById('apiHomeRows');
+      if (apiHomeEl) {
+        apiHomeEl.innerHTML = Array(4).fill(
+          `<div class="content-section"><div class="movies-row">${skeletonCards(8)}</div></div>`
+        ).join('');
+      }
 
       try {
-        let popular, nowPlaying, trending, topRated, tvTrending;
-
-        if (DEMO_MODE) {
-          // Utilise les données de démo si pas de clé
-          popular    = { results: DEMO_MOVIES };
-          nowPlaying = { results: [...DEMO_MOVIES].reverse() };
-          trending   = { results: DEMO_MOVIES.slice(0,8) };
-          topRated   = { results: [...DEMO_MOVIES].sort((a,b) => b.vote_average - a.vote_average) };
-          tvTrending = { results: DEMO_SERIES };
-        } else {
+        if (!DEMO_MODE) {
           // Race contre timeout 10s - si API lent, bascule DEMO_MODE
-          const tmdbTimeout = new Promise((_, rej) => setTimeout(() => rej(new Error('tmdb_timeout')), 10000));
-          [popular, nowPlaying, trending, topRated, tvTrending] = await Promise.race([
-            Promise.all([
-              tmdb('/movie/popular'),
-              tmdb('/movie/now_playing'),
-              tmdb('/trending/all/week'),
-              tmdb('/trending/movie/week'),
-              tmdb('/tv/popular'),
-            ]),
-            tmdbTimeout.then(() => { throw new Error('tmdb_timeout'); })
+          const apiTimeout = new Promise((_, rej) => setTimeout(() => rej(new Error('api_timeout')), 10000));
+          await Promise.race([
+            renderApiHomeRows(),
+            apiTimeout.then(() => { throw new Error('api_timeout'); })
           ]);
+        } else {
+          renderDemoHomeRows();
         }
-
-        // Nòt: hero a jere pa startHeroSlideshow() sèl (mele lokal + TMDB otomatikman),
-        // pa bezwen deklanche yon dezyèm slideshow separe isit la.
-
-        // Videyo lokal — deja rele nan showPage, pa bezwen repete
-        const popResults = (popular && popular.results) ? popular.results : DEMO_MOVIES;
-        const popHtml = popResults.slice(0,12).map(m => createMovieCard(m,'movie')).join('');
-        revealSection('popularMovies', popHtml);
-
-        const newResults = (nowPlaying && nowPlaying.results) ? nowPlaying.results : [...DEMO_MOVIES].reverse();
-        const newHtml = newResults.slice(0,12).map(m => createMovieCard(m,'movie')).join('');
-        setTimeout(() => revealSection('newMovies', newHtml), 150);
-
-        const serResults = (tvTrending && tvTrending.results) ? tvTrending.results : DEMO_SERIES;
-        const serHtml = serResults.slice(0,12).map(m => createMovieCard(m,'tv')).join('');
-        setTimeout(() => revealSection('trendingSeries', serHtml), 300);
-        // Chaje FHF Trending row
-        setTimeout(() => loadFhfTrendingRow(), 200);
-
-        const topResults = (topRated && topRated.results) ? topRated.results : DEMO_MOVIES;
-        const top10Html = topResults.slice(0,10).map((m,i) => createTop10Card(m,i,'movie')).join('');
-        setTimeout(() => revealSection('top10Movies', top10Html), 450);
-
       } catch(err) {
-        console.error('TMDB Error (premye chajman):', err);
+        console.error('API Error (premye chajman):', err);
         DEMO_MODE = true;
-        hideSplash(); // Asire splash pa rete bloke si TMDB echwe
-        // Fallback konplè nan done statik pou seksyon prensipal yo
-        revealSection('popularMovies', DEMO_MOVIES.map(m => createMovieCard(m,'movie')).join(''));
-        revealSection('trendingSeries', DEMO_SERIES.map(m => createMovieCard(m,'tv')).join(''));
-        revealSection('top10Movies', DEMO_MOVIES.slice(0,8).map((m,i) => createTop10Card(m,i,'movie')).join(''));
-        revealSection('newMovies', [...DEMO_MOVIES].reverse().map(m => createMovieCard(m,'movie')).join(''));
-        renderLocalVideos();
+        renderDemoHomeRows();
       }
 
-      // ── Tout lòt seksyon yo toujou chaje, kèlkeswa si premye rekèt la reyisi oswa echwe ──
-      // (chak fonksyon sa yo gen pwòp fallback demo pa yo si TMDB echwe)
-      try {
-        // Chaje ranje "🇭🇹 Espas Ayisyen" — byen bonè pou li vizib rapid sou akèy la
-        setTimeout(() => { if (typeof renderHaitianHomeSection === 'function') renderHaitianHomeSection(); }, 60);
-        setTimeout(() => { if (typeof loadHaitianTitlesFromSupabase === 'function') loadHaitianTitlesFromSupabase(); }, 90);
-        // Chaje vrè istwa gade itilizatè a
-        setTimeout(() => loadContinueWatchingSection(), 100);
-        // Chaje Black Shows
-        setTimeout(() => initBlackShowsSection(), 380);
-        // Chaje Top 2024
-        setTimeout(() => initTop2024Section(), 420);
-        // Chaje seksyon Anime
-        setTimeout(() => loadAnimeSection(), 500);
-        // Chaje seksyon Drama
-        setTimeout(() => loadDramaSection(), 650);
-        // Chaje seksyon Trending Movie
-        setTimeout(() => loadTrendingMovieSection(), 720);
-        // Chaje seksyon Nollywood
-        setTimeout(() => loadNollywoodSection(), 750);
-        // Chaje seksyon 2026 Nollywood Movie
-        setTimeout(() => loadNollywood2026Section(), 770);
-        // Chaje seksyon Òrè
-        setTimeout(() => initHorrorSection(), 800);
-        // Chaje seksyon Fighters on Screen
-        setTimeout(() => initFightersSection(), 950);
-        // Chaje seksyon Séries Courtes
-        setTimeout(() => initShortSeriesSection(), 1100);
-        // Chaje seksyon Kids / Cartoons
-        setTimeout(() => initKidsSection(), 1250);
-        // Chaje Upcoming Calendar
-        setTimeout(() => initUpcomingSection(), 1400);
-        // Chaje Zone de combat Shorts
-        setTimeout(() => initCombatShortsSection(), 1550);
-        // Chaje Anime Dubbed (English)
-        setTimeout(() => initAnimeDubbedSection(), 1700);
-        // Chaje Romance
-        setTimeout(() => initRomanceSection(), 1850);
-        // Chaje Hot Short TV
-        setTimeout(() => initHotShortTVSection(), 2000);
-        // Chaje Fantasy World
-        setTimeout(() => initFantasyWorldSection(), 2150);
-        // Chaje Live-Action Animated Fantasy
-        setTimeout(() => initLiveActionFantasySection(), 2300);
-        // Chaje Zombies Attacking
-        setTimeout(() => initZombiesSection(), 2450);
-        // Chaje Marvel Movies
-        setTimeout(() => initMarvelSection(), 2600);
-        // Chaje DC Movies
-        setTimeout(() => initDCSection(), 2750);
-        // Chaje Adventure
-        setTimeout(() => initAdventureSection(), 2900);
-        // Chaje Epic Fantasy
-        setTimeout(() => initEpicFantasySection(), 3050);
-        // Chaje Christmas Films
-        setTimeout(() => initChristmasSection(), 3200);
-        // Chaje End of The World
-        setTimeout(() => initEndOfWorldSection(), 3350);
-        // Chaje Sex Love & Crime
-        setTimeout(() => initSexLoveCrimeSection(), 3500);
-        // Chaje Lurking Monsters
-        setTimeout(() => initLurkingMonstersSection(), 3650);
-        // Chaje Disaster
-        setTimeout(() => initDisasterSection(), 3800);
-        // Chaje IMDB TOP250
-        setTimeout(() => initImdbTop250Section(), 3950);
-        // Chaje Hollywood Stars
-        setTimeout(() => initHollywoodStarsSection(), 4100);
-        // Chaje Black Women Movie
-        setTimeout(() => initBlackWomenMovieSection(), 4250);
-      } catch(err2) {
-        console.error('Erè chajman seksyon segondè:', err2);
-      }
-
+      hideSplash(); // Sèlman lè akèy la rann — splash la rete pandan API a ap chaje
       _moviesLoading = false; // reset pou kite rechaje si nesesè
     }
 
@@ -2080,7 +2279,7 @@
 
     // ── HOLLYWOOD STARS (kat aktè, pa fim) ──
     function createActorHomeCard(p) {
-      const photo = p.profile_path ? `${IMG_BASE}/w342${p.profile_path}` : '';
+      const photo = p.profile_path ? posterUrl(p.profile_path, 'w342') : '';
       const safeName = (p.name||'').replace(/'/g,"\\'");
       return `
       <div class="movie-card" onclick="openActorPage(${p.id},'${safeName}')">
@@ -2236,6 +2435,29 @@
       if (orig) backdropEl.innerHTML = decodeURIComponent(orig);
     }
 
+    // Trailer API #2 = fichye MP4 dirèk (videoAddress.url) — jwe nan plas backdrop la
+    function playApiTrailerInModal(mp4Url, title) {
+      const backdropEl = document.getElementById('modalBackdropArea');
+      if (!backdropEl) return;
+      const origHTML = backdropEl.innerHTML;
+      backdropEl.setAttribute('data-orig', encodeURIComponent(origHTML));
+      backdropEl.innerHTML = `
+        <div style="position:relative;width:100%;height:100%;background:#000;">
+          <video src="${mp4Url.replace(/"/g, '&quot;')}" autoplay controls playsinline
+            style="width:100%;height:100%;object-fit:contain;display:block;position:absolute;inset:0;background:#000;"></video>
+          <button onclick="restoreModalBackdrop()" style="position:absolute;top:12px;right:12px;
+            background:rgba(0,0,0,0.8);border:none;color:white;width:34px;height:34px;
+            border-radius:50%;font-size:15px;cursor:pointer;font-weight:700;z-index:10;">✕</button>
+        </div>`;
+    }
+
+    // Jwe soti nan paj detay — pran dab la chwazi (window._apiPlaySubjectId) si genyen
+    function playFromDetail(subjectId, type, title, posterPath, year, rating) {
+      const target = window._apiPlaySubjectId || subjectId;
+      if (type === 'tv') openVidsrcSeries(target, title, posterPath, year, rating);
+      else openPlayer(target, title, posterPath, year, rating);
+    }
+
     function closeTrailerModal() {
       const modal = document.getElementById('trailerModal');
       const iframe = document.getElementById('trailerIframe');
@@ -2248,7 +2470,7 @@
     document.addEventListener('keydown', function(e) {
       if (e.key === 'Escape') {
         closeTrailerModal();
-        closeModal();
+        closeInfoPage();
       }
     });
 
@@ -2351,15 +2573,8 @@
 
     // ─── HERO DYNAMIK ───
     async function updateHero(movie) {
-      // Eseye Fanart pou hero background
-      let bg = movie.backdrop_path ? `${IMG_BASE}/w1280${movie.backdrop_path}` : '';
-      try {
-        if (movie.imdb_id) {
-          const fa = await fanart(movie.imdb_id, 'movies');
-          const hdBg = fa?.moviebackground?.[0]?.url;
-          if (hdBg) bg = hdBg;
-        }
-      } catch(e) {}
+      // Background hero — soti nan katalòg lokal (Fanart retire)
+      let bg = movie.backdrop_path ? posterUrl(movie.backdrop_path, 'w1280') : '';
       const heroBg = document.querySelector('.hero-bg');
       if (heroBg && bg) {
         heroBg.style.background = `
@@ -2381,28 +2596,45 @@
       if (infoBtn) infoBtn.onclick = () => openMovieDetail(movie.id,'movie');
     }
 
-    // ─── MODAL DÉTAIL ───
+    // ─── PAJ DÉTAIL (info) ───
+    // Navige nan paj detay la (paj entèn, pa yon modal) + mete URL /info
+    function _openInfoPage(title) {
+      const titleEl = document.getElementById('infoTitle');
+      if (titleEl) titleEl.textContent = title || '';
+      // Montre paj la nan sistèm navigasyon (showPage)
+      try { showPage('infoPage'); } catch(e) {
+        const t = document.getElementById('infoPage');
+        if (t) { document.querySelectorAll('.page').forEach(p => p.classList.remove('active')); t.classList.add('active'); }
+      }
+      // Mete URL /info ak done yo pou deep-link / retour
+      try {
+        const id   = window._infoNavId   || '';
+        const type = window._infoNavType || 'movie';
+        history.replaceState({ page: 'infoPage' }, '', '/info?movie=' + encodeURIComponent(id) + '&type=' + encodeURIComponent(type));
+      } catch(e) {}
+    }
+
     // ─── Détails pour les films/séries locaux (Vimeo, Drive, Archive) ───
     function openLocalDetail(v) {
       if (isKidsMode()) {
         showToast('Contenu non disponible en Mode Enfants');
         return;
       }
-      const modal = document.getElementById('movieModal');
-      const content = document.getElementById('modalContent');
-      modal.style.display = 'flex';
-      document.body.style.overflow = 'hidden';
+      window._infoNavId   = v.id || v.driveId || '';
+      window._infoNavType = v.type || 'movie';
+      _openInfoPage(v.title || '');
+      const content = document.getElementById('infoContent');
 
       const title = v.title || '';
       const safeTitle = title.replace(/'/g,"\\'").replace(/"/g,'\\"');
       const isSeries = v.type === 'tv' && v.seasons;
       const watchAction = isSeries
-        ? `closeModal();openSeriesPage('${v.id}')`
-        : `closeModal();openPlayer('${v.archiveId||v.driveId||v.id}','${safeTitle}','${v.poster||''}','${v.year||''}','${v.rating||''}')`;
+        ? `openSeriesPage('${v.id}')`
+        : `openPlayer('${v.archiveId||v.driveId||v.id}','${safeTitle}','${v.poster||''}','${v.year||''}','${v.rating||''}')`;
 
       content.innerHTML = `
         <!-- Backdrop -->
-        <div style="position:relative;height:320px;overflow:hidden;border-radius:14px 14px 0 0">
+        <div style="position:relative;height:320px;overflow:hidden">
           ${v.poster ? `<img src="${v.poster}" style="width:100%;height:100%;object-fit:cover;object-position:top" alt="${title}">` : '<div style="height:320px;background:linear-gradient(135deg,#1a1a2e,#16213e)"></div>'}
           <div style="position:absolute;inset:0;background:linear-gradient(to top,#111 0%,transparent 60%)"></div>
         </div>
@@ -2477,6 +2709,9 @@
       window._currentRatingId = id;
       window._currentRatingType = type;
       window._currentRatingSelected = 0;
+      window._apiPlaySubjectId = null;
+      window._infoNavId   = id;
+      window._infoNavType = type;
       // ── 1. Chèche lokal pa ID (LOCAL_VIDEOS, epi Espas Ayisyen si pa jwenn) ──
       // NÒT: mache tou verifye 'type' a — san sa, yon ID fim/seri TMDB ka
       // matche pa aksidan ak yon lòt antre lokal ki gen menm nimewo ID men
@@ -2515,20 +2750,16 @@
           try { await window._localVideosSyncPromise; } catch(e) {}
           return openMovieDetail(id, type);
         }
-        const modal = document.getElementById('movieModal');
-        const content = document.getElementById('modalContent');
-        modal.style.display = 'flex';
-        document.body.style.overflow = 'hidden';
+        const content = document.getElementById('infoContent');
+        _openInfoPage(currentLang==='en' ? 'Unavailable' : 'Indisponible');
         content.innerHTML = `<div style="padding:60px;text-align:center;color:#888">${currentLang==='en' ? 'This title is unavailable or was removed.' : 'Ce titre est indisponible ou a été retiré.'}</div>`;
         return;
       }
 
       // ── 2. Ouvè modal TMDB — bouton Regarder ap chèche lokal pa titre ──
 
-      const modal = document.getElementById('movieModal');
-      const content = document.getElementById('modalContent');
-      modal.style.display = 'flex';
-      document.body.style.overflow = 'hidden';
+      const content = document.getElementById('infoContent');
+      _openInfoPage('');
       content.innerHTML = `<div style="padding:60px;text-align:center;color:#888">Chargement…</div>`;
 
       try {
@@ -2550,6 +2781,8 @@
         }
 
         const title   = movie.title || movie.name || '';
+        // Si API #2 a di se yon seri oswa yon fim, kite kalite a swiv li
+        if (movie.media_type && movie.media_type !== type) type = movie.media_type;
         // Cache genre_ids pou rekòmandasyon
         window._lastDetailGenres = { id, genre_ids: movie.genre_ids || [] };
         const year    = (movie.release_date || movie.first_air_date || '').slice(0,4);
@@ -2559,37 +2792,25 @@
         if (!genresArr.length) { (genreNames(movie.genre_ids)||'').split(' · ').filter(Boolean).forEach(g=>genresArr.push(g)); }
         const genres  = genresArr.join(' · ');
         const poster  = posterUrl(movie.poster_path,'w500');
-        let backdrop  = movie.backdrop_path ? `${IMG_BASE}/w1280${movie.backdrop_path}` : '';
+        let backdrop  = movie.backdrop_path ? posterUrl(movie.backdrop_path, 'w1280') : '';
 
-        // ── Fanart.tv — chèche imaj HD ──
-        let imdbRating = null;
-        try {
-          const imdbId = movie.imdb_id || (movie.external_ids?.imdb_id) || '';
-          if (imdbId) {
-            const fanartType = type === 'tv' ? 'tv' : 'movies';
-            const [fa, imdbR] = await Promise.all([fanart(imdbId, fanartType), omdbRating(imdbId)]);
-            imdbRating = imdbR;
-            if (fa) {
-              // Backdrop HD
-              const hdBg = fa.moviebackground?.[0]?.url || fa.showbackground?.[0]?.url;
-              if (hdBg) backdrop = hdBg;
-
-              // Logo fim (si disponib)
-              const logoUrl = fa.hdmovielogo?.[0]?.url || fa.hdtvlogo?.[0]?.url || fa.movielogo?.[0]?.url;
-              if (logoUrl) {
-                window._fanartLogo = logoUrl;
-              } else {
-                window._fanartLogo = null;
-              }
-
-              // Poster HD
-              const hdPoster = fa.movieposter?.[0]?.url || fa.tvposter?.[0]?.url;
-              if (hdPoster && !movie.poster_path) backdrop = hdPoster;
-            }
-          }
-        } catch(e) { window._fanartLogo = null; }
+        // ── Done bonis API #2: IMDb, dubs, trailer, kalite, peyi ──
+        const _api      = movie._api || null;
+        const _subj     = (_api && _api.subject) || null;
+        let imdbRating  = null;
+        if (_subj && (parseFloat(_subj.imdbRatingValue) > 0)) imdbRating = parseFloat(_subj.imdbRatingValue).toFixed(1);
+        const dubs      = (_subj && Array.isArray(_subj.dubs)) ? _subj.dubs : [];
+        const apiTrailer= _subj && _subj.trailer && _subj.trailer.videoAddress && _subj.trailer.videoAddress.url ? _subj.trailer.videoAddress.url : null;
+        const country   = (_subj && _subj.countryName) || movie._countryName || '';
+        // Pi gwo rezolisyon ki disponib nan resous la (fim oswa sezon)
+        let maxRes = 0;
+        if (_api && _api.resource && Array.isArray(_api.resource.seasons)) {
+          _api.resource.seasons.forEach(se => (se.resolutions || []).forEach(r => { if ((r.resolution||0) > maxRes) maxRes = r.resolution; }));
+        }
+        const qualityLabel = maxRes ? `${maxRes}P` : 'HD';
+        window._fanartLogo = null;
         const cast    = (credits.cast||[]).slice(0,6);
-        const trailer = (videos.results||[]).find(v=>v.type==='Trailer'&&v.site==='YouTube');
+        const trailer = (videos.results||[]).find(v=>v.type==='Trailer');
         const similarMovies = (similar.results||[]).slice(0,6);
 
         // Ajoute nan istwa visionnage
@@ -2602,7 +2823,7 @@
 
         content.innerHTML = `
           <!-- Backdrop -->
-          <div id="modalBackdropArea" style="position:relative;height:320px;overflow:hidden;border-radius:14px 14px 0 0">
+          <div id="modalBackdropArea" style="position:relative;height:320px;overflow:hidden">
             ${window._fanartLogo ? `<img src="${window._fanartLogo}" style="position:absolute;bottom:60px;left:24px;max-height:60px;max-width:200px;object-fit:contain;z-index:3;filter:drop-shadow(0 2px 8px rgba(0,0,0,0.8));">` : ''}
             ${backdrop ? `<img src="${backdrop}" style="width:100%;height:100%;object-fit:cover;object-position:top" alt="${title}">` : '<div style="height:320px;background:linear-gradient(135deg,#1a1a2e,#16213e)"></div>'}
             <div style="position:absolute;inset:0;background:linear-gradient(to top,#111 0%,transparent 60%)"></div>
@@ -2622,9 +2843,10 @@
                 <span id="modalUserRatingBadge" style="display:none"></span>
                 ${year ? `<span class="detail-badge-pill">${ICONS.calendar(12)} ${year}</span>` : ''}
                 ${runtime ? `<span class="detail-badge-pill">${ICONS.clock(12)} ${runtime}</span>` : ''}
+                ${country ? `<span class="detail-badge-pill"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:5px"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>${country}</span>` : ''}
                 ${type==='tv' && movie.number_of_seasons ? `<span class="detail-badge-pill">${movie.number_of_seasons} Saison${movie.number_of_seasons>1?'s':''}</span>` : ''}
                 ${type==='tv' && movie.number_of_episodes ? `<span class="detail-badge-pill">${movie.number_of_episodes} Ép.</span>` : ''}
-                <span class="detail-badge-pill">${ICONS.quality(12)} HD</span>
+                <span class="detail-badge-pill">${ICONS.quality(12)} ${qualityLabel}</span>
               </div>
               ${genresArr.length ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">${genresArr.map(g=>`<span class="detail-genre-chip">${g}</span>`).join('')}</div>` : ''}
               ${movie.tagline ? `<p style="font-style:italic;color:#666;font-size:14px;margin-bottom:12px">"${movie.tagline}"</p>` : ''}
@@ -2633,14 +2855,23 @@
 
           <!-- Boutons action -->
           <div style="padding:0 28px 24px">
-            <button class="detail-play-btn" onclick="closeModal();${type==='tv'?'openVidsrcSeries':'openPlayer'}(${id},'${title.replace(/'/g,"\\'").replace(/"/g,'\\"')}','${movie.poster_path||''}','${year}','${rating}')">
+            <button class="detail-play-btn" onclick="playFromDetail(${id},'${type}','${title.replace(/'/g,"\\'").replace(/"/g,'\\"')}','${movie.poster_path||''}','${year}','${rating}')">
               <span class="dpb-left">${ICONS.play(15)}<span class="dpb-label">${type==='tv' ? (currentLang==='en'?'Watch S1:E1':'Regarder S1:E1') : (currentLang==='en'?'Play Now':'Regarder')}</span></span>
               <span style="display:flex;align-items:center;gap:10px">
-                <span class="dpb-sub">1080P</span>
+                <span class="dpb-sub">${qualityLabel}</span>
                 <span class="dpb-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></span>
               </span>
             </button>
-            ${trailer ? `<button onclick="playTrailerInModal('${trailer.key}','${title.replace(/'/g,"\\'").replace(/"/g,'\\"')}')"
+            ${(movie._api || dubs.length) ? `
+            <div class="detail-dub-row">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2" style="flex-shrink:0"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+              <select id="dubSelect${id}" onchange="window._apiPlaySubjectId=this.value===''?null:this.value"
+                aria-label="${currentLang==='en'?'Audio track':'Piste audio'}">
+                <option value="">${currentLang==='en'?'Original audio':'Audio original (VO)'}</option>
+                ${dubs.filter(d=>d.original !== true).map(d => `<option value="${d.subjectId}">${d.lanName||d.lanCode||'Audio'}${d.type===1?' (sous-titres)':''}</option>`).join('')}
+              </select>
+            </div>` : ''}
+            ${trailer ? `<button onclick="${trailer.site==='MP4' ? `playApiTrailerInModal('${apiTrailer}','${title.replace(/'/g,"\\'").replace(/"/g,'\\"')}')` : `playTrailerInModal('${trailer.key}','${title.replace(/'/g,"\\'").replace(/"/g,'\\"')}')`}"
               style="width:100%;margin-top:10px;background:rgba(229,9,20,0.15);color:#e50914;padding:11px 22px;border-radius:999px;font-weight:700;font-size:14px;border:1px solid rgba(229,9,20,0.4);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all 0.2s"
               onmouseover="this.style.background='rgba(229,9,20,0.28)'" onmouseout="this.style.background='rgba(229,9,20,0.15)'">
               ${ICONS.clapper(14)} Trailer
@@ -2681,7 +2912,7 @@
             <h4 style="font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#888;margin-bottom:14px">Saisons</h4>
             <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none;-webkit-overflow-scrolling:touch;">
               ${movie.seasons.filter(s=>s.season_number>0).map(s => `
-                <div onclick="closeModal();openVidsrcSeries(${movie.id},'${title.replace(/'/g,"\\'").replace(/"/g,'\\"')}','${movie.poster_path||''}','${year}','${rating}')" style="flex-shrink:0;width:120px;cursor:pointer;transition:transform 0.2s" onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform='scale(1)'">
+                <div onclick="openVidsrcSeries(${movie.id},'${title.replace(/'/g,"\\'").replace(/"/g,'\\"')}','${movie.poster_path||''}','${year}','${rating}')" style="flex-shrink:0;width:120px;cursor:pointer;transition:transform 0.2s" onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform='scale(1)'">
                   <div style="position:relative;height:70px;border-radius:8px;overflow:hidden;background:linear-gradient(135deg,#1a1a2e,#333);margin-bottom:6px;display:flex;align-items:center;justify-content:center;">
                     ${s.poster_path ? `<img src="https://image.tmdb.org/t/p/w185${s.poster_path}" style="width:100%;height:100%;object-fit:cover">` : `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"><rect x="2" y="7" width="20" height="15" rx="2"/><polyline points="17 2 12 7 7 2"/></svg>`}
                     <div style="position:absolute;inset:0;background:rgba(0,0,0,0.35);display:flex;align-items:center;justify-content:center;">
@@ -2693,7 +2924,7 @@
                 </div>
               `).join('')}
             </div>
-            <button onclick="closeModal();openVidsrcSeries(${movie.id},'${title.replace(/'/g,"\\'").replace(/"/g,'\\"')}','${movie.poster_path||''}','${year}','${rating}')"
+            <button onclick="openVidsrcSeries(${movie.id},'${title.replace(/'/g,"\\'").replace(/"/g,'\\"')}','${movie.poster_path||''}','${year}','${rating}')"
               style="width:100%;margin-top:8px;padding:11px;border-radius:8px;border:1px solid rgba(229,9,20,0.35);background:rgba(229,9,20,0.1);color:#e50914;font-size:13px;font-weight:700;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:8px"
               onmouseover="this.style.background='rgba(229,9,20,0.22)'" onmouseout="this.style.background='rgba(229,9,20,0.1)'">
               Voir tous les épisodes →
@@ -2706,9 +2937,9 @@
             <h4 style="font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#888;margin-bottom:12px">Casting</h4>
             <div style="display:flex;gap:10px;overflow-x:auto;padding-bottom:8px">
               ${cast.map(a => `
-                <div onclick="closeModal();openActorPage(${a.id},'${(a.name||'').replace(/'/g,"\\'")}')" style="flex-shrink:0;text-align:center;width:80px;cursor:pointer;transition:transform 0.2s" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                <div onclick="openActorPage(${a.id},'${(a.name||'').replace(/'/g,"\\'")}')" style="flex-shrink:0;text-align:center;width:80px;cursor:pointer;transition:transform 0.2s" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
                   <div style="width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#1a1a2e,#333);margin:0 auto 6px;overflow:hidden;border:2px solid rgba(229,9,20,0.3)">
-                    ${a.profile_path ? `<img src="${IMG_BASE}/w185${a.profile_path}" style="width:100%;height:100%;object-fit:cover" alt="${a.name}">` : '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:rgba(255,255,255,0.3)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>'}
+                    ${a.profile_path ? `<img src="${posterUrl(a.profile_path,'w185')}" style="width:100%;height:100%;object-fit:cover" alt="${a.name}">` : '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:rgba(255,255,255,0.3)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>'}
                   </div>
                   <p style="font-size:10px;color:#ccc;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${a.name}</p>
                   <p style="font-size:9px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${a.character||''}</p>
@@ -2724,7 +2955,7 @@
               ${similarMovies.map(m => {
                 const p = posterUrl(m.poster_path,'w185');
                 const t = (m.title||m.name||'').replace(/'/g,"&apos;");
-                return `<div onclick="closeModal();setTimeout(()=>openMovieDetail(${m.id},'${type}'),100)" style="flex-shrink:0;width:90px;cursor:pointer">
+                return `<div onclick="setTimeout(()=>openMovieDetail(${m.id},'${m.media_type || (m.subjectType===2?'tv':'movie') || type}'),100)" style="flex-shrink:0;width:90px;cursor:pointer">
                   <div style="height:130px;border-radius:6px;overflow:hidden;background:#1a1a1a;margin-bottom:6px">
                     ${p ? `<img src="${p}" alt="${t}" style="width:100%;height:100%;object-fit:cover">` : '<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:28px"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="3"/><path d="M7 2v20M17 2v20M2 12h20"/></svg></div>'}
                   </div>
@@ -3261,15 +3492,18 @@
 
     // ─── FIN LIKE / DISLIKE ───
 
-    function closeModal() {
-      document.getElementById('movieModal').style.display = 'none';
-      document.body.style.overflow = '';
+    function closeInfoPage() {
+      // Retounen nan paj anvan an (oubyen paj akèy la)
+      try {
+        if (history.state && history.state.page === 'infoPage' && window.history.length > 1) {
+          window.history.back();
+          return;
+        }
+      } catch(e) {}
+      showPage('homePage');
       // Rèmèt meta tags pou paj akèy la
       if (typeof resetSEOMeta === 'function') resetSEOMeta();
     }
-    document.getElementById('movieModal').addEventListener('click', function(e) {
-      if (e.target === this) closeModal();
-    });
 
     // ─── WATCHLIST RENDER ───
 
@@ -3585,7 +3819,7 @@
       if (emptyEl) emptyEl.style.display = 'none';
       el.style.display = 'flex';
       el.innerHTML = hist.map(h => {
-        const poster = h.posterPath ? `${IMG_BASE}/w185${h.posterPath}` : '';
+        const poster = h.posterPath ? posterUrl(h.posterPath, 'w185') : '';
         const ago = timeAgo(h.watchedAt);
         return `<div onclick="openMovieDetail(${h.id},'${h.type}')" style="flex-shrink:0;width:88px;cursor:pointer;transition:transform 0.2s;"
           onmouseover="this.style.transform='scale(1.06)'" onmouseout="this.style.transform='scale(1)'">
@@ -4227,7 +4461,56 @@
       const inp = document.getElementById('searchInput');
       inp.value = '';
       inp.focus();
+      hideStreamSuggest();
       handleSearch('');
+    }
+
+    // ── Live suggestions (API #2 /api/search-suggest) ──
+    let _suggestTimer = null;
+    function hideStreamSuggest() {
+      clearTimeout(_suggestTimer);
+      const box = document.getElementById('searchSuggestBox');
+      if (box) { box.style.display = 'none'; box.innerHTML = ''; }
+    }
+
+    async function streamSuggest(query) {
+      const box = document.getElementById('searchSuggestBox');
+      if (!box) return;
+      const q = (query || '').trim();
+      if (!q || DEMO_MODE) { hideStreamSuggest(); return; }
+      clearTimeout(_suggestTimer);
+      _suggestTimer = setTimeout(async () => {
+        try {
+          const data = await streamApi('/api/search-suggest/' + encodeURIComponent(q));
+          const words = (data.items || []).map(it => it.word).filter(Boolean).slice(0, 8);
+          if (!words.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
+          const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+          box.innerHTML = `
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px 6px;">
+              <span style="font-size:10px;font-weight:700;letter-spacing:1.5px;color:rgba(255,255,255,0.35);text-transform:uppercase;">Suggestions</span>
+              <span style="font-size:10px;color:rgba(255,255,255,0.25);">API Live</span>
+            </div>
+            ${words.map(w => `
+              <div onclick="pickSuggestion('${esc(w)}')"
+                style="display:flex;align-items:center;gap:12px;padding:11px 16px;cursor:pointer;font-size:14px;color:rgba(255,255,255,0.88);transition:background 0.15s;border-top:1px solid rgba(255,255,255,0.05);"
+                onmouseover="this.style.background='rgba(255,255,255,0.06)'" onmouseout="this.style.background='transparent'">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e50914" stroke-width="2.2" stroke-linecap="round" style="flex-shrink:0"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                <span style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(w)}</span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="2.4" stroke-linecap="round" style="flex-shrink:0"><polyline points="9 18 15 12 9 6"/></svg>
+              </div>`).join('')}`;
+          box.style.display = 'block';
+        } catch(e) {
+          box.style.display = 'none';
+          box.innerHTML = '';
+        }
+      }, 220);
+    }
+
+    function pickSuggestion(word) {
+      const inp = document.getElementById('searchInput');
+      if (inp) inp.value = word;
+      hideStreamSuggest();
+      handleSearch(word);
     }
 
     function renderSearchDefault() {
@@ -4270,6 +4553,7 @@
       const isOpen = ov.style.display === 'flex';
       ov.style.display = isOpen ? 'none' : 'flex';
       if (!isOpen) {
+        hideStreamSuggest();
         const inp = document.getElementById('searchInput');
         inp.value = '';
         document.getElementById('searchResults').innerHTML = '';
@@ -4281,6 +4565,7 @@
       }
     }
     function closeSearch() {
+      hideStreamSuggest();
       document.getElementById('searchOverlay').style.display = 'none';
       try { var u=new URL(window.location.href); u.searchParams.delete('q'); history.replaceState(null,'',u.toString()); } catch(e) {}
     }
@@ -4345,6 +4630,7 @@
           addRecentSearch(query);
           try { var u=new URL(window.location.href); u.searchParams.set('q',query); history.replaceState(null,'',u.toString()); } catch(e) {}
 
+          hideStreamSuggest(); // rezilta yo parèt — fenèt suggestions fèmen
           applySearchFilters();
         } catch(e) {
           results.innerHTML = `<div style="color:#666;font-size:14px;padding:20px;grid-column:1/-1;">Erreur de recherche.</div>`;
@@ -4618,15 +4904,9 @@
         positionPopup(cardEl);
         popup.classList.add('visible');
 
-        // Chèche trailer TMDB
+        // Chèche trailer — ap vini ak nouvo API a (TMDB retire)
         try {
-          var lang = (typeof currentLang !== 'undefined' && currentLang === 'en') ? 'en-US' : 'fr-FR';
-          var url  = (typeof TMDB_PROXY !== 'undefined' ? TMDB_PROXY : '')
-                   + '?endpoint=' + encodeURIComponent('/' + mediaType + '/' + tmdbId + '/videos')
-                   + '&language=' + lang;
-          var res  = await fetch(url);
-          var data = await res.json();
-          var vids = data.results || [];
+          var vids = [];
 
           // Prefere Teaser/Trailer YouTube — max 90 sèk
           var clip = vids.find(function(v) {
@@ -4747,7 +5027,6 @@
 
     // ─── PAJ AKTÈ ───
     async function openActorPage(personId, personName) {
-      closeModal();
       const page = document.getElementById('actorPage');
       if (!page) return;
       document.getElementById('actorName').textContent = personName || '';
@@ -4759,7 +5038,7 @@
           tmdb(`/person/${personId}/combined_credits`)
         ]);
         // Foto aktè
-        const photo = details.profile_path ? `${IMG_BASE}/w342${details.profile_path}` : '';
+        const photo = details.profile_path ? posterUrl(details.profile_path, 'w342') : '';
         document.getElementById('actorPhoto').src = photo;
         document.getElementById('actorPhoto').style.display = photo ? 'block' : 'none';
         document.getElementById('actorBio').textContent = details.biography ? details.biography.slice(0,300) + (details.biography.length>300?'…':'') : '';
@@ -4777,7 +5056,7 @@
               return `<div onclick="showPage('homePage');setTimeout(()=>openMovieDetail(${m.id},'${type}'),100)" style="cursor:pointer;transition:transform 0.2s"
                 onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform='scale(1)'">
                 <div style="height:155px;border-radius:8px;overflow:hidden;background:#1a1a1a;margin-bottom:6px">
-                  <img src="${IMG_BASE}/w185${m.poster_path}" style="width:100%;height:100%;object-fit:cover" alt="${t}" loading="lazy">
+                  <img src="${posterUrl(m.poster_path,'w185')}" style="width:100%;height:100%;object-fit:cover" alt="${t}" loading="lazy">
                 </div>
                 <p style="font-size:11px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:white;">${t}</p>
                 <p style="font-size:10px;color:#666;">${(m.release_date||m.first_air_date||'').slice(0,4)}</p>
@@ -4793,7 +5072,7 @@
     function showNewMovieNotif(title, posterPath) {
       const existing = document.getElementById('newMovieNotif');
       if (existing) existing.remove();
-      const poster = posterPath ? `${IMG_BASE}/w92${posterPath}` : '';
+      const poster = posterPath ? posterUrl(posterPath, 'w92') : '';
       const notif = document.createElement('div');
       notif.id = 'newMovieNotif';
       notif.innerHTML = `
@@ -4965,7 +5244,7 @@
       grid.innerHTML = filtered.map(d => {
         const ago  = timeAgo(d.savedAt || Date.now());
         const typeLabel = d.type === 'tv' ? '📺 Série' : '🎬 Film';
-        const posterSrc = d.poster ? `${IMG_BASE}/w342${d.poster}` : '';
+        const posterSrc = d.poster ? posterUrl(d.poster, 'w342') : '';
         return `
         <div style="position:relative;group" id="dlCard_${d.id}">
           <!-- Carte principale -->
@@ -5998,12 +6277,7 @@
 
     function openPlayer(movieId, title, posterPath, year, rating) {
       try {
-        // ── Auth gate: si pa konekte → montre modal login/register ──
-        try {
-          const _u = JSON.parse(localStorage.getItem('currentUser')||'null');
-          const _t = !!localStorage.getItem('dob_token');
-          if (!(_u && _u.name) && !_t) { _showAuthGate(); return; }
-        } catch(e) {}
+        // ── Auth gate dezaktive tanporèman (kreyasyon kont pa obligatwa) ──
         // ── Limit 5 gratis, apre sa VIP ──
         if (!_checkFreeLimitGate(movieId, function () { _openPlayerDirect(movieId, title, posterPath, year, rating); })) return;
         _openPlayerDirect(movieId, title, posterPath, year, rating);
@@ -6446,8 +6720,7 @@
       if (!epList) return;
       epList.innerHTML = '<div style="color:rgba(255,255,255,0.3);text-align:center;padding:30px;"><div style="font-size:28px;margin-bottom:8px"></div>Chargement épisodes...</div>';
       try {
-        const res = await fetch(TMDB_PROXY + '?endpoint=' + encodeURIComponent('/tv/' + tmdbId + '/season/' + s) + '&language=' + ((typeof currentLang!=='undefined'&&currentLang==='en')?'en-US':'fr-FR'));
-        const data = await res.json();
+        const data = await tmdb('/tv/' + tmdbId + '/season/' + s);
         const eps = data.episodes || [];
         if (!eps.length) throw new Error('no episodes');
         epList.innerHTML = eps.map(function(ep) {
@@ -6697,8 +6970,7 @@
     }
 
     async function openVidsrcSeries(tmdbId, title, posterPath, year, rating) {
-      // ── Auth gate ──
-      try { const _u=JSON.parse(localStorage.getItem('currentUser')||'null'); const _t=!!localStorage.getItem('dob_token'); if(!(_u&&_u.name)&&!_t){_showAuthGate();return;} } catch(e) {}
+      // ── Auth gate dezaktive tanporèman (kreyasyon kont pa obligatwa) ──
 
       // ── 0. Chèche match lokal pa ID oswa pa titre AVAN montre "pas dans notre catalogue" ──
       // (Sa rezoud ka kote TMDB klase yon fim DOBERTO EXCLUSIVE kòm 'tv' pa erè)
@@ -7844,7 +8116,7 @@
           }
           if (poster) {
             const el = document.getElementById(`wlCard${item.id}`);
-            if (el) el.innerHTML = `<img src="${IMG_BASE}/w342${poster}" style="width:100%;height:100%;object-fit:cover">`;
+            if (el) el.innerHTML = `<img src="${posterUrl(poster,'w342')}" style="width:100%;height:100%;object-fit:cover">`;
           }
         } catch(e) {}
       }
@@ -8596,34 +8868,28 @@
 
     let HERO_SLIDES = [];
 
-    // ── Mele videyo lokal yo ak fim/seri TMDB k ap trend pou hero a ──
+    // ── Hero a: ranje "Popular Movie" nan homepage API a (ak videyo trailer pou chak) ──
     async function buildHeroTmdbSlides(limit = 4) {
       try {
-        const data = await tmdb('/trending/all/week');
-        const items = (data && data.results ? data.results : []).filter(m => m.backdrop_path).slice(0, limit);
-        const slides = await Promise.all(items.map(async (m) => {
+        const data = await tmdb('/trending/all/week'); // -> ranje "Popular Movie"
+        const items = (data && data.results ? data.results : []).slice(0, limit);
+        return items.map((m) => {
           const isTv = m.media_type === 'tv' || (!!m.name && !m.title);
-          // ── Chèche nòt Rotten Tomatoes (pa OMDb, ki mande imdb_id) ──
-          let rtRating = null;
-          try {
-            const ext = await tmdb(`/${isTv ? 'tv' : 'movie'}/${m.id}/external_ids`);
-            if (ext && ext.imdb_id) rtRating = await omdbRottenTomatoes(ext.imdb_id);
-          } catch(e) {}
           return {
-            id: 'tmdb-' + m.id,
+            id: 'api-' + m.id,
             tmdbId: m.id,
             type: isTv ? 'tv' : 'movie',
             title: m.title || m.name || '',
             description: m.overview || '',
-            backdrop: `${IMG_BASE}/w1280${m.backdrop_path}`,
-            poster: m.poster_path ? `${IMG_BASE}/w780${m.poster_path}` : '',
-            rating: rtRating || (m.vote_average ? m.vote_average.toFixed(1) : '—'),
-            ratingSource: rtRating ? 'rt' : 'tmdb',
+            backdrop: m.backdrop_path || m.poster_path || '',
+            poster: m.poster_path || '',
+            blurHash: m.blur_hash || '',
+            rating: m.vote_average ? m.vote_average.toFixed(1) : '—',
+            ratingSource: 'tmdb',
             year: (m.release_date || m.first_air_date || '').slice(0,4) || '—',
-            genre: (m.genre_ids||[]).slice(0,3).map(id => (window._tmdbGenres||{})[id]).filter(Boolean).join(', ')
+            genre: m._genre || ''
           };
-        }));
-        return slides;
+        });
       } catch(e) { return []; }
     }
 
@@ -8726,9 +8992,12 @@
       if (heroContent) { heroContent.style.transition = 'opacity 0.3s ease, transform 0.3s ease'; heroContent.style.opacity = '0'; heroContent.style.transform = 'translateY(10px)'; }
 
       setTimeout(() => {
-        // Mete nouvo background ak gradient
+        // Mete nouvo background ak gradient — kouvèti BlurHash kòm placeholder
+        // anba backdrop la pandan imaj reyèl la ap telechaje.
+        const heroBlur = blurDataUrl(v.blurHash || '', 64, 36);
         heroBg.style.background = `
           linear-gradient(to top, rgba(10,10,10,0.95) 0%, rgba(10,10,10,0.55) 22%, transparent 48%),
+          ${heroBlur ? `url('${heroBlur}') top center / cover no-repeat,` : ''}
           url('${v.backdrop || v.poster}') top center / cover no-repeat`;
         heroBg.style.opacity = '1';
 
@@ -8788,61 +9057,9 @@
       _heroMuted = true;
     }
 
+    // Dead code — trailer Hero soti nan TMDB. Ap re-vini ak nouvo API a.
     async function _loadHeroTrailer(v, reqId) {
-      try {
-        const mediaType = (v.type === 'tv') ? 'tv' : 'movie';
-        const lang = (typeof currentLang !== 'undefined' && currentLang === 'en') ? 'en-US' : 'fr-FR';
-        const base = (typeof TMDB_PROXY !== 'undefined' ? TMDB_PROXY : '');
-
-        // Chèche videyo (trailer) ak detay (backdrop san logo) an paralèl
-        const [videosRes, detailsRes] = await Promise.all([
-          fetch(base + '?endpoint=' + encodeURIComponent('/' + mediaType + '/' + v.tmdbId + '/videos') + '&language=' + lang),
-          v.backdrop ? null : fetch(base + '?endpoint=' + encodeURIComponent('/' + mediaType + '/' + v.tmdbId) + '&language=' + lang)
-        ]);
-        const data = await videosRes.json();
-        const vids = data.results || [];
-        const clip = vids.find(x => x.site === 'YouTube' && x.type === 'Trailer' && (x.official === true || x.official === undefined))
-                  || vids.find(x => x.site === 'YouTube' && (x.type === 'Trailer' || x.type === 'Teaser'))
-                  || vids.find(x => x.site === 'YouTube');
-
-        if (reqId !== _heroTrailerReqId) return; // moun nan deja chanje slide
-
-        // Aplike backdrop TMDB otomatikman si pa gen backdrop manyèl deja mete
-        if (detailsRes) {
-          try {
-            const details = await detailsRes.json();
-            if (details && details.backdrop_path && reqId === _heroTrailerReqId) {
-              const heroBg = document.getElementById('heroBg');
-              if (heroBg) {
-                heroBg.style.background = `
-                  linear-gradient(to top, rgba(10,10,10,0.95) 0%, rgba(10,10,10,0.55) 22%, transparent 48%),
-                  url('https://image.tmdb.org/t/p/w1280${details.backdrop_path}') top center / cover no-repeat`;
-              }
-            }
-          } catch(e) {}
-        }
-
-        if (!clip) return; // pa gen trailer — rete sou backdrop/imaj
-
-        const box = document.getElementById('heroTrailerBox');
-        const btn = document.getElementById('heroMuteBtn');
-        if (!box) return;
-
-        const src = 'https://www.youtube-nocookie.com/embed/' + clip.key
-                  + '?autoplay=1&mute=1&controls=0&modestbranding=1&loop=1'
-                  + '&playlist=' + clip.key
-                  + '&enablejsapi=1&rel=0&showinfo=0&iv_load_policy=3&disablekb=1';
-        box.innerHTML = '<iframe id="heroTrailerIframe" src="' + src + '" '
-          + 'style="position:absolute;top:50%;left:50%;width:177.8vh;min-width:100%;height:56.3vw;min-height:100%;'
-          + 'transform:translate(-50%,-50%);border:none;" allow="autoplay;encrypted-media" loading="lazy"></iframe>';
-        _heroMuted = true;
-
-        setTimeout(() => {
-          if (reqId !== _heroTrailerReqId) return;
-          box.style.opacity = '1';
-          if (btn) { btn.style.display = 'flex'; btn.innerHTML = ICONS.mute(14); }
-        }, 1200); // ti delè tankou Netflix anvan trailer la parèt
-      } catch(e) { /* silans — rete sou imaj statik */ }
+      return;
     }
 
     function toggleHeroMute() {
@@ -9404,7 +9621,7 @@
 
       document.getElementById('navAuth').style.display = 'flex';
       document.getElementById('userProfile').style.display = 'none';
-      showPage('welcomePage');
+      showPage('homePage');
     }
 
     // ─── WATCHLIST (Supabase + localStorage fallback) ───
@@ -9806,12 +10023,10 @@
     function _unstickPageIfNeeded() {
       try {
         const vidModal   = document.getElementById('videoModal');
-        const movieModal = document.getElementById('movieModal');
         const trailerModal = document.getElementById('trailerModal');
         const vidOpen    = vidModal && vidModal.style.display !== 'none' && vidModal.style.display !== '';
-        const movieOpen  = movieModal && movieModal.style.display !== 'none' && movieModal.style.display !== '';
         const trailerOpen = trailerModal && trailerModal.classList.contains('open');
-        const anyOpen = vidOpen || movieOpen || trailerOpen;
+        const anyOpen = vidOpen || trailerOpen;
         if (!anyOpen && document.body.style.overflow === 'hidden') {
           document.body.style.overflow = '';
         }
@@ -10383,7 +10598,7 @@
 
     // ─── PARTAJ SOSYAL ───
     function shareMovie(title, movieId, type) {
-      const url   = `${window.location.origin}${window.location.pathname}?movie=${encodeURIComponent(movieId)}&type=${encodeURIComponent(type||'movie')}`;
+      const url   = `${window.location.origin}/info?movie=${encodeURIComponent(movieId)}&type=${encodeURIComponent(type||'movie')}`;
       const text  = currentLang==='en' ? `🎬 Watch "${title}" on DOBERTO-FLIX!` : `🎬 Regarder "${title}" sur DOBERTO-FLIX !`;
       const sheet = document.createElement('div');
       sheet.id = 'shareSheet';
@@ -10675,7 +10890,6 @@
           document.getElementById('userAvatar').textContent = currentUser.name.charAt(0).toUpperCase();
           dobInitAvatar(); // Aplika foto/kolè sove
           showPage('homePage');
-          hideSplash();
           setTimeout(loadMovies, 200); // Asire filme yo chaje apre DOM aktif
           // Re-senkronize estati VIP REYÈL kont sa a soti nan Supabase —
           // sa a anpeche VIP yon ansyen kont rete "kole" sou aparèy la.
@@ -10701,7 +10915,6 @@
       if (token) {
         // Montre homePage IMEDYATMAN - pa tann Supabase (evite ekran nwa)
         showPage('homePage');
-        hideSplash();
         setTimeout(loadMovies, 100); // Asire filme yo chaje menm si currentUser pa nan localStorage
         // Verifye token an background san bloke UI
         supa.getUser(token).then(user => {
@@ -10720,11 +10933,9 @@
         return;
       }
 
-      // ── Nouvo vizitè — montre paj dakèy ──
+      // ── Nouvo vizitè — montre akèy la dirèkteman (kreyasyon kont dezaktive tanporèman) ──
       try {
-        const initPage = 'welcomePage';
-        try { history.replaceState({ page: initPage }, '', '#' + initPage); } catch(e) {}
-        hideSplash();
-        showPage(initPage, false);
+        showPage('homePage');
+        setTimeout(loadMovies, 100);
       } catch(e) { console.error(e); }
     };

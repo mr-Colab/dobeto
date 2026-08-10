@@ -1,10 +1,15 @@
+// ════════════════════════════════════════════════════════════════
+//  DOBERTO-FLIX — Dynamic Sitemap
+//  Developed & maintained by Andy Mrlit
+//  Creator of Handyflix
+//  © 2026 Andy Mrlit — All rights reserved
+// ════════════════════════════════════════════════════════════════
+
 // api/sitemap.js — Jenere sitemap.xml dinamik pou DOBERTO-FLIX
 // Vercel Serverless Function
 // GET /api/sitemap.xml
 
 const SITE_URL = 'https://dobertoflix.com';
-const TMDB_TOKEN = process.env.TMDB_BEARER_TOKEN; // Ajoute nan Vercel env vars
-const TMDB_BASE  = 'https://api.themoviedb.org/3';
 
 // Kontni lokal Ayiti (senkronize ak HAITI_VIDEOS nan index.html)
 const LOCAL_CONTENT = [
@@ -42,24 +47,8 @@ function urlEntry({ loc, lastmod, changefreq, priority }) {
 }
 
 async function fetchTmdbPopular(endpoint, type, pages = 2) {
-  if (!TMDB_TOKEN) return [];
-  const results = [];
-  for (let page = 1; page <= pages; page++) {
-    try {
-      const res = await fetch(`${TMDB_BASE}${endpoint}?page=${page}&language=fr-FR`, {
-        headers: { Authorization: `Bearer ${TMDB_TOKEN}` }
-      });
-      const data = await res.json();
-      if (data.results) {
-        data.results.forEach(item => {
-          results.push({ id: item.id, title: item.title || item.name, type });
-        });
-      }
-    } catch (e) {
-      console.error(`[Sitemap] TMDB fetch error (${endpoint}):`, e.message);
-    }
-  }
-  return results;
+  // TMDB retire — ap vini ak nouvo API a
+  return [];
 }
 
 export default async function handler(req, res) {
@@ -94,27 +83,25 @@ export default async function handler(req, res) {
     }));
   });
 
-  // 3. Fim TMDB popilè (si TMDB_BEARER_TOKEN konfigire)
-  if (TMDB_TOKEN) {
-    const [movies, tvShows, trending] = await Promise.all([
-      fetchTmdbPopular('/movie/popular', 'movie', 3),
-      fetchTmdbPopular('/tv/popular',    'tv',    2),
-      fetchTmdbPopular('/trending/all/week', 'movie', 1),
-    ]);
+  // 3. Fim/seri popilè — ap vini ak nouvo API a (TMDB retire)
+  const [movies, tvShows, trending] = await Promise.all([
+    fetchTmdbPopular('/movie/popular', 'movie', 3),
+    fetchTmdbPopular('/tv/popular',    'tv',    2),
+    fetchTmdbPopular('/trending/all/week', 'movie', 1),
+  ]);
 
-    const seen = new Set();
-    [...trending, ...movies, ...tvShows].forEach(item => {
-      const key = `${item.type}-${item.id}`;
-      if (seen.has(key)) return;
-      seen.add(key);
-      entries.push(urlEntry({
-        loc: `${SITE_URL}/?movie=${encodeURIComponent(item.id)}&type=${encodeURIComponent(item.type)}`,
-        lastmod: today,
-        changefreq: 'weekly',
-        priority: '0.7'
-      }));
-    });
-  }
+  const seen = new Set();
+  [...trending, ...movies, ...tvShows].forEach(item => {
+    const key = `${item.type}-${item.id}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    entries.push(urlEntry({
+      loc: `${SITE_URL}/?movie=${encodeURIComponent(item.id)}&type=${encodeURIComponent(item.type)}`,
+      lastmod: today,
+      changefreq: 'weekly',
+      priority: '0.7'
+    }));
+  });
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"

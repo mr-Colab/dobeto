@@ -1,12 +1,18 @@
 ﻿<!DOCTYPE html>
 <html lang="fr">
+<!--
+  ════════════════════════════════════════════════════════════════
+  DOBERTO-FLIX — Main Application
+  Developed & maintained by Andy Mrlit
+  Creator of Handyflix
+  © 2026 Andy Mrlit — All rights reserved
+  ════════════════════════════════════════════════════════════════
+-->
 <head>
   <meta charset="UTF-8">
   <!-- Rezo: koneksyon davans ak sèvè imaj/API yo pou premye chajman pi rapid -->
   <link rel="preconnect" href="https://image.tmdb.org" crossorigin>
   <link rel="dns-prefetch" href="https://image.tmdb.org">
-  <link rel="preconnect" href="https://api.themoviedb.org" crossorigin>
-  <link rel="dns-prefetch" href="https://api.themoviedb.org">
   <link rel="preconnect" href="https://sviymzflfhyvqlyxkabq.supabase.co" crossorigin>
   <link rel="dns-prefetch" href="https://sviymzflfhyvqlyxkabq.supabase.co">
   <meta name="monetag" content="5125cac5f13a98555610f375bf08fe41">
@@ -197,11 +203,11 @@
     body.light-mode #searchHint { color: rgba(0,0,0,0.3) !important; }
     body.light-mode #searchHint svg { stroke: rgba(0,0,0,0.15) !important; }
     /* Modal film */
-    body.light-mode #movieModal { background: rgba(0,0,0,0.5) !important; }
-    body.light-mode #modalContent { background: #fff !important; color: #111 !important; }
-    body.light-mode #modalContent h2, body.light-mode #modalContent h3 { color: #111 !important; }
-    body.light-mode #modalContent p { color: #444 !important; }
-    body.light-mode .modal-close { color: #333 !important; }
+    body.light-mode #infoPage { background: #f0f0f0 !important; }
+    body.light-mode #infoContent { background: #fff !important; color: #111 !important; }
+    body.light-mode #infoContent h2, body.light-mode #infoContent h3 { color: #111 !important; }
+    body.light-mode #infoContent p { color: #444 !important; }
+    body.light-mode #infoBackBtn { color: #111 !important; background: rgba(0,0,0,0.08) !important; border-color: rgba(0,0,0,0.2) !important; }
     /* Series modal */
     body.light-mode #seriesModal { background: #f0f0f0 !important; }
     body.light-mode #seriesModal h1 { color: #111 !important; }
@@ -352,14 +358,7 @@
       box-shadow: 0 16px 40px rgba(0,0,0,0.6) !important;
       z-index: 10;
     }
-    /* Modal open animation */
-    #movieModal > div {
-      animation: modalSlideUp 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
-    }
-    @keyframes modalSlideUp {
-      from { opacity: 0; transform: translateY(40px) scale(0.97); }
-      to   { opacity: 1; transform: translateY(0) scale(1); }
-    }
+    /* Modal open animation (info page animée via assets/css/info-page.css) */
     @keyframes slideUpModal {
       from { transform: translateY(100%); opacity: 0; }
       to   { transform: translateY(0); opacity: 1; }
@@ -1986,21 +1985,11 @@
       .footer-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; width: 100%; }
       .footer-bottom { flex-direction: column; gap: 12px; text-align: center; }
 
-      /* ===== MODAL MOBILE (movie detail, VIP, series) ===== */
-      #movieModal { padding: 0; align-items: flex-end; }
-      #modalBox {
-        max-width: 100%;
-        width: 100%;
-        max-height: 92vh;
-        border-radius: 16px 16px 0 0;
-      }
-      #modalBox button[onclick="closeModal()"] {
-        width: 32px; height: 32px; font-size: 16px;
-        margin: 10px 10px 0 0;
-      }
-      #modalContent { padding: 0 16px 24px; }
-      #modalContent h1, #modalContent h2 { font-size: 20px !important; }
-      #modalContent p { font-size: 13px !important; }
+      /* ===== INFO PAGE MOBILE (movie detail, VIP, series) ===== */
+      #infoPage { padding: 0; }
+      #infoContent { padding: 0 16px 24px; }
+      #infoContent h1, #infoContent h2 { font-size: 20px !important; }
+      #infoContent p { font-size: 13px !important; }
 
       /* VIP / VIP code modals */
       #vipModal > div, #vipCodeModal > div {
@@ -2872,7 +2861,7 @@
         <input id="searchInput" type="text"
           placeholder="Rechercher films, séries, acteurs..."
           enterkeyhint="search" autocomplete="off"
-          oninput="handleSearch(this.value)"
+          oninput="handleSearch(this.value);streamSuggest(this.value)"
           onkeydown="if(event.key==='Enter'){this.blur();}"
           style="width:100%;padding:11px 64px 11px 42px;background:rgba(255,255,255,0.09);
           border:1.5px solid rgba(255,255,255,0.1);border-radius:10px;color:white;
@@ -2880,6 +2869,8 @@
           onfocus="this.style.borderColor='#e50914';this.style.background='rgba(255,255,255,0.12)'"
           onblur="this.style.borderColor='rgba(255,255,255,0.1)';this.style.background='rgba(255,255,255,0.09)'">
         <button id="searchClearBtn" onclick="clearSearchInput()" style="display:none;position:absolute;right:12px;top:50%;transform:translateY(-50%);background:rgba(255,255,255,0.15);border:none;color:white;width:20px;height:20px;border-radius:50%;font-size:12px;cursor:pointer;align-items:center;justify-content:center;padding:0;line-height:1;">✕</button>
+        <!-- Live suggestions (API #2) -->
+        <div id="searchSuggestBox" style="display:none;position:absolute;top:calc(100% + 10px);left:0;right:0;z-index:3000;background:#16161a;border:1px solid rgba(255,255,255,0.12);border-radius:14px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,0.75);"></div>
       </div>
     </div>
 
@@ -3819,467 +3810,8 @@
       </div>
     </div>
 
-    <!-- Smart TV Modal moved outside .page — see just after #homePage closes -->
-
-    <!-- Filtre kategori -->
-    <div style="max-width:1400px;margin:14px auto 0;padding:0 40px;overflow-x:auto;white-space:nowrap;-ms-overflow-style:none;scrollbar-width:none;">
-      <div style="display:inline-flex;gap:8px;">
-        <span class="home-genre-pill active" onclick="filterHomeByGenre(null,this)" data-dk="genre.all">Tout</span>
-        <span class="home-genre-pill" onclick="filterHomeByGenre('Action',this)">Action</span>
-        <span class="home-genre-pill" onclick="filterHomeByGenre('Aventure',this)" data-dk="genre.adventure">Aventure</span>
-        <span class="home-genre-pill" onclick="filterHomeByGenre('Comédie',this)" data-dk="genre.comedy">Comédie</span>
-        <span class="home-genre-pill" onclick="filterHomeByGenre('Drame',this)" data-dk="genre.drama">Drame</span>
-        <span class="home-genre-pill" onclick="filterHomeByGenre('Horreur',this)" data-dk="genre.horror">Horreur</span>
-        <span class="home-genre-pill" onclick="filterHomeByGenre('Thriller',this)">Thriller</span>
-        <span class="home-genre-pill" onclick="filterHomeByGenre('Science-Fiction',this)" data-dk="genre.scifi">Science-Fiction</span>
-      </div>
-    </div>
-
-    <!-- Hollywood Stars -->
-    <div class="content-section" id="hollywoodStarsSection">
-      <div class="section-header">
-        <div class="section-title">Hollywood <span class="accent">Stars</span></div>
-      </div>
-      <div class="movies-row" id="hollywoodStarsRow"></div>
-    </div>
-
-    <!-- Top 10 -->
-    <div class="content-section">
-      <div class="section-header">
-        <div class="section-title">Top <span class="accent">10 Today</span></div>
-        <button class="section-more" onclick="showMorePage('top10Movies','Top 10 Today', async(p)=>(await tmdb('/trending/movie/week','&page='+p)).results.map(m=>createMovieCard(m,'movie')).join(''))">Voir plus →</button>
-      </div>
-      <div class="top10-row" id="top10Movies"></div>
-    </div>
-
-    <!-- Continue Watching (mete jis apre Top 10, jan sit la mande) -->
-    <div class="content-section">
-      <div class="section-header">
-        <div class="section-title">▶ Continuer à <span class="accent">Regarder</span></div>
-        <button class="section-more" onclick="expandContinueWatching()">Voir plus →</button>
-      </div>
-      <div class="movies-row" id="continueWatching"></div>
-    </div>
-
-    <!-- DOBERTO EXCLUSIVE -->
-    <div id="localSection" style="display:block">
-      <div class="content-section">
-        <div class="section-header">
-          <div class="section-title">
-            <span class="accent">DOBERTO</span> EXCLUSIVE
-          </div>
-          <button class="section-more" onclick="showAllOriginals()">Voir plus →</button>
-        </div>
-        <div class="movies-row" id="localVideos"></div>
-      </div>
-    </div>
-
-    <!-- Nouvo sou DOBERTO-FLIX (repozisyone pou plis vizibilite sou akèy la) -->
-    <div class="content-section">
-      <div class="section-header">
-        <div class="section-title">🆕 <span class="accent">Nouvo</span> sou DOBERTO-FLIX</div>
-        <button class="section-more" onclick="showMorePage('newMovies','Nouvo sou DOBERTO-FLIX', async(p)=>(await tmdb('/movie/now_playing','&page='+p)).results.map(m=>createMovieCard(m,'movie')).join(''))">Voir plus →</button>
-      </div>
-      <div class="movies-row" id="newMovies"></div>
-    </div>
-
-    <!-- PI GADE — vues reyèl (soti nan watch_history, konte moun ki gade vre) -->
-    <div class="content-section" id="trendingLocalSection" style="display:none;">
-      <div class="section-header">
-        <div class="section-title">🔥 <span class="accent">Pi Gade</span> sou DOBERTO-FLIX</div>
-      </div>
-      <div class="movies-row" id="trendingLocalRow"></div>
-    </div>
-
-    <!-- REKÒMANDE POU OU — sèlman kontni ki disponib sou katalòg la -->
-    <div class="content-section" id="catalogRecoSection" style="display:none;">
-      <div class="section-header">
-        <div class="section-title">🎯 <span class="accent">Rekòmande</span> pou ou <span id="catalogRecoSubtitle" style="font-size:11px;color:rgba(255,255,255,0.35);font-weight:400;font-family:'DM Sans',sans-serif;letter-spacing:0;text-transform:none;margin-left:6px;"></span></div>
-      </div>
-      <div class="movies-row" id="catalogRecoRow"></div>
-    </div>
-
-    <!-- Trending Movie -->
-    <div class="content-section" id="trendingMovieSection">
-      <div class="section-header">
-        <div class="section-title">Trending <span class="accent">Movie</span></div>
-        <button class="section-more" onclick="showMorePage('trendingMovieRow','Trending Movie', async(p)=>(await tmdb('/trending/movie/week','&page='+p)).results.filter(m=>m.poster_path).map(m=>createMovieCard(m,'movie')).join(''))">Plus →</button>
-      </div>
-      <div class="movies-row" id="trendingMovieRow"></div>
-    </div>
-
-
-    <!--  WORLD CUP 2026 WIDGET  -->
-    <!--  NETFLIX WWE LIVE & REPLAY  -->
-    <div class="content-section" id="homeWWESection" style="padding-top:8px;padding-bottom:8px">
-      <div class="section-header" style="margin-bottom:10px">
-        <div class="section-title" style="font-size:14px">
-          Netflix <span class="accent">WWE Live & Replay</span>
-        </div>
-        <button class="section-more" onclick="showMorePage('homeWWERow','WWE Live & Replay', async(p)=>(await tmdb('/search/tv','&query=WWE&page='+p)).results.map(m=>createMovieCard(m,'tv')).join(''))">Voir tout →</button>
-      </div>
-      <div class="movies-row" id="homeWWERow" style="gap:12px"></div>
-    </div>
-
-    <!--  REKÒMANDASYON POU OU  -->
-    <div class="content-section" id="forYouSection" style="display:none;">
-      <div class="section-header">
-        <div class="section-title"><span class="accent">Pour Vous</span> <span id="forYouSubtitle" style="font-size:11px;color:rgba(255,255,255,0.35);font-weight:400;font-family:'DM Sans',sans-serif;letter-spacing:0;text-transform:none;margin-left:6px;"></span></div>
-        <button class="section-more" onclick="showMorePage('forYouRow','Recommandations pour vous', async(p)=>loadForYouPage(p))">Voir plus →</button>
-      </div>
-      <div class="movies-row" id="forYouRow"></div>
-    </div>
-
-    <!-- Films Populaires -->
-    <div class="content-section">
-      <div class="section-header">
-        <div class="section-title">Films <span class="accent">Populaires</span></div>
-        <button class="section-more" onclick="showMorePage('popularMovies','Films Populaires', async(p)=>(await tmdb('/movie/popular','&page='+p)).results.map(m=>createMovieCard(m,'movie')).join(''))">Voir plus →</button>
-      </div>
-      <div class="movies-row" id="popularMovies"></div>
-    </div>
-
-
-
-    <!-- FHF Trending / Populaire -->
-    <div class="content-section" id="fhfTrendingSection">
-      <div class="section-header">
-        <div class="section-title">Tendances</div>
-        <button class="section-more" onclick="loadFhfTrendingMore()">Voir plus →</button>
-      </div>
-      <div class="movies-row" id="fhfTrendingRow"></div>
-    </div>
-
-    <!-- Séries Tendances -->
-    <div class="content-section">
-      <div class="section-header">
-        <div class="section-title">Séries <span class="accent">Tendances</span></div>
-        <button class="section-more" onclick="showMorePage('trendingSeries','Séries Tendances', async(p)=>(await tmdb('/tv/popular','&page='+p)).results.map(m=>createMovieCard(m,'tv')).join(''))">Voir plus →</button>
-      </div>
-      <div class="movies-row" id="trendingSeries"></div>
-    </div>
-
-    <!-- Must-watch Black Shows -->
-    <div class="content-section" id="blackShowsSection">
-      <div class="section-header">
-        <div class="section-title">Must-watch <span class="accent">Black Shows</span></div>
-        <button class="section-more" onclick="showMorePage('blackShowsRow','Black Shows', async(p)=>(await tmdb('/discover/tv','&with_keywords=10092&sort_by=popularity.desc&page='+p)).results.map(m=>createMovieCard(m,'tv')).join(''))">Voir tout →</button>
-      </div>
-      <div class="movies-row" id="blackShowsRow"></div>
-    </div>
-
-    <!--  Top des meilleurs films de 2024 -->
-    <div class="content-section" id="top2024Section">
-      <div class="section-header">
-        <div class="section-title">Top des meilleurs films de <span class="accent">2024</span></div>
-        <button class="section-more" onclick="showMorePage('top2024Row','Top 2024', async(p)=>(await tmdb('/discover/movie','&primary_release_year=2024&sort_by=vote_average.desc&vote_count.gte=100&page='+p)).results.map(m=>createMovieCard(m,'movie')).join(''))">Voir tout →</button>
-      </div>
-      <div class="movies-row" id="top2024Row"></div>
-    </div>
-
-    <!-- Anime [English Dubbed] -->
-    <div class="content-section" id="animeDubbedSection">
-      <div class="section-header">
-        <div class="section-title">Anime<span class="accent">[English Dubbed]</span>
-          <span style="background:#1a6fff;color:white;font-size:9px;padding:2px 7px;border-radius:3px;font-weight:700;letter-spacing:0.5px;margin-left:6px;">EN</span>
-        </div>
-        <button class="section-more" onclick="showMorePage('animeDubbedRow','Anime [English Dubbed]', async(p)=>(await tmdb('/discover/tv','&with_genres=16&sort_by=popularity.desc&page='+p)).results.map(m=>createMovieCard(m,'tv')).join(''))">Voir tout →</button>
-      </div>
-      <div class="movies-row" id="animeDubbedRow"></div>
-    </div>
-
-    <!-- Anime Populaires -->
-    <div class="content-section" id="animeSection">
-      <div class="section-header">
-        <div class="section-title">Anime <span class="accent">Populaires</span></div>
-        <button class="section-more" onclick="showMorePage('animeRow','Anime Populaires', async(p)=>(await tmdb('/discover/tv','&with_genres=16&with_origin_country=JP&sort_by=popularity.desc&page='+p)).results.map(m=>createMovieCard(m,'tv')).join(''))">Voir plus →</button>
-      </div>
-      <div class="movies-row" id="animeRow"></div>
-    </div>
-
-    <!-- Romance -->
-    <div class="content-section" id="romanceSection">
-      <div class="section-header">
-        <div class="section-title"><span class="accent">Romance</span></div>
-        <button class="section-more" onclick="showMorePage('romanceRow','Romance', async(p)=>(await tmdb('/discover/movie','&with_genres=10749&sort_by=popularity.desc&page='+p)).results.map(m=>createMovieCard(m,'movie')).join(''))">Voir plus →</button>
-      </div>
-      <div class="movies-row" id="romanceRow"></div>
-    </div>
-
-    <!-- 🇰🇷 K-Drama -->
-    <div class="content-section" id="kDramaSection">
-      <div class="section-header">
-        <div class="section-title">K-<span class="accent">Drama</span></div>
-        <button class="section-more" onclick="openDramaPage('all')">Voir tout →</button>
-      </div>
-      <div class="movies-row" id="kDramaRow"></div>
-    </div>
-
-    <!-- 🇨🇳 C-Drama -->
-    <div class="content-section" id="cDramaSection">
-      <div class="section-header">
-        <div class="section-title">C-<span class="accent">Drama</span></div>
-        <button class="section-more" onclick="openDramaPage('all')">Voir tout →</button>
-      </div>
-      <div class="movies-row" id="cDramaRow"></div>
-    </div>
-
-    <!-- 🇳🇬 Popular Nollywood -->
-    <div class="content-section" id="nollywoodSection">
-      <div class="section-header">
-        <div class="section-title">Popular <span class="accent">Nollywood</span></div>
-        <button class="section-more" onclick="showMorePage('nollywoodRow','Popular Nollywood', async(p)=>(await tmdb('/discover/movie','&with_origin_country=NG&sort_by=popularity.desc&vote_count.gte=5&page='+p)).results.filter(m=>m.poster_path).map(m=>createMovieCard(m,'movie')).join(''))">Voir tout →</button>
-      </div>
-      <div class="movies-row" id="nollywoodRow"></div>
-    </div>
-
-    <!-- 🇳🇬 2026 Nollywood Movie -->
-    <div class="content-section" id="nollywood2026Section">
-      <div class="section-header">
-        <div class="section-title">2026 <span class="accent">Nollywood Movie</span></div>
-        <button class="section-more" onclick="showMorePage('nollywood2026Row','2026 Nollywood Movie', async(p)=>(await tmdb('/discover/movie','&with_origin_country=NG&primary_release_year=2026&sort_by=popularity.desc&page='+p)).results.filter(m=>m.poster_path).map(m=>createMovieCard(m,'movie')).join(''))">Plus →</button>
-      </div>
-      <div class="movies-row" id="nollywood2026Row"></div>
-    </div>
-
-    <!-- Fighters on Screen -->
-    <div class="content-section" id="fightersSection">
-      <div class="section-header">
-        <div class="section-title">Fighters on <span class="accent">Screen</span></div>
-        <button class="section-more" onclick="showMorePage('fightersRow','Fighters on Screen', async(p)=>(await tmdb('/discover/movie','&with_genres=28&sort_by=popularity.desc&vote_count.gte=200&page='+p)).results.map(m=>createMovieCard(m,'movie')).join(''))">Voir tout →</button>
-      </div>
-      <div class="movies-row" id="fightersRow"></div>
-    </div>
-
-    <!-- Séries Courtes -->
-    <div class="content-section" id="shortSeriesSection">
-      <div class="section-header">
-        <div class="section-title">Séries <span class="accent">Courtes</span></div>
-        <button class="section-more" onclick="showMorePage('shortSeriesRow','Séries Courtes', async(p)=>(await tmdb('/discover/tv','&with_type=2&sort_by=popularity.desc&page='+p)).results.map(m=>createMovieCard(m,'tv')).join(''))">Voir tout →</button>
-      </div>
-      <div class="movies-row" id="shortSeriesRow"></div>
-    </div>
-
-    <!-- Funny Cartoons & Kids Comedy -->
-    <div class="content-section" id="kidsSection">
-      <div class="section-header">
-        <div class="section-title">Funny Cartoons &amp; <span class="accent">Kids Comedy</span></div>
-        <button class="section-more" onclick="showMorePage('kidsRow','Funny Cartoons & Kids', async(p)=>(await tmdb('/discover/movie','&with_genres=16,35&certification_country=US&certification.lte=G&sort_by=popularity.desc&page='+p)).results.map(m=>createMovieCard(m,'movie')).join(''))">Voir tout →</button>
-      </div>
-      <div class="movies-row" id="kidsRow"></div>
-    </div>
-
-    <!-- Films d'horreur de minuit -->
-    <div class="content-section" id="horrorSection">
-      <div class="section-header">
-        <div class="section-title">Films d'horreur de <span class="accent">minuit</span></div>
-        <button class="section-more" onclick="showMorePage('horrorRow','Horror Movies', async(p)=>(await tmdb('/discover/movie','&with_genres=27&sort_by=popularity.desc&vote_count.gte=100&page='+p)).results.map(m=>createMovieCard(m,'movie')).join(''))">Voir tout →</button>
-      </div>
-      <div class="movies-row" id="horrorRow"></div>
-    </div>
-
-    <!-- Upcoming Calendar -->
-    <div class="content-section" id="upcomingSection">
-      <div class="section-header">
-        <div class="section-title">Upcoming <span class="accent">Calendar</span></div>
-        <button class="section-more" onclick="showUpcomingCalendar()">Voir tout →</button>
-      </div>
-      <div class="movies-row" id="upcomingRow" style="gap:12px"></div>
-    </div>
-
-    <!-- Zone de combat · Shorts -->
-    <div class="content-section" id="combatShortsSection">
-      <div class="section-header">
-        <div class="section-title">Zone de combat · <span class="accent">Shorts</span></div>
-        <button class="section-more" onclick="showMorePage('combatShortsRow','Zone de Combat', async(p)=>(await tmdb('/discover/movie','&with_genres=28&sort_by=popularity.desc&page='+p)).results.map(m=>createMovieCard(m,'movie')).join(''))">Voir tout →</button>
-      </div>
-      <div class="movies-row" id="combatShortsRow"></div>
-    </div>
-
-    <!-- Hot Short TV -->
-    <div class="content-section" id="hotShortTVSection">
-      <div class="section-header">
-        <div class="section-title">Hot Short <span class="accent">TV</span>
-          <span style="background:#e50914;color:white;font-size:9px;padding:2px 7px;border-radius:3px;font-weight:700;letter-spacing:0.5px;margin-left:6px;">PLUS</span>
-        </div>
-        <button class="section-more" onclick="showMorePage('hotShortTVRow','Hot Short TV', async(p)=>(await tmdb('/discover/tv','&sort_by=popularity.desc&page='+p)).results.map(m=>createMovieCard(m,'tv')).join(''))">Voir tout →</button>
-      </div>
-      <div class="movies-row" id="hotShortTVRow"></div>
-    </div>
-
-    <!-- Fantasy World -->
-    <div class="content-section" id="fantasyWorldSection">
-      <div class="section-header">
-        <div class="section-title">Fantasy <span class="accent">World</span>
-          <span style="background:#7b2d8b;color:white;font-size:9px;padding:2px 7px;border-radius:3px;font-weight:700;letter-spacing:0.5px;margin-left:6px;">PLUS</span>
-        </div>
-        <button class="section-more" onclick="showMorePage('fantasyWorldRow','Fantasy World', async(p)=>(await tmdb('/discover/movie','&with_genres=14&sort_by=popularity.desc&page='+p)).results.map(m=>createMovieCard(m,'movie')).join(''))">Voir tout →</button>
-      </div>
-      <div class="movies-row" id="fantasyWorldRow"></div>
-    </div>
-
-    <!--  Live-Action Animated Fantasy -->
-    <div class="content-section" id="liveActionFantasySection">
-      <div class="section-header">
-        <div class="section-title">Live-Action Animated <span class="accent">Fantasy</span>
-          <span style="background:#3a86ff;color:white;font-size:9px;padding:2px 7px;border-radius:3px;font-weight:700;letter-spacing:0.5px;margin-left:6px;">PLUS</span>
-        </div>
-        <button class="section-more" onclick="showMorePage('liveActionFantasyRow','Live-Action Fantasy', async(p)=>(await tmdb('/discover/movie','&with_genres=14,16&sort_by=popularity.desc&page='+p)).results.map(m=>createMovieCard(m,'movie')).join(''))">Voir tout →</button>
-      </div>
-      <div class="movies-row" id="liveActionFantasyRow"></div>
-    </div>
-
-    <!-- Zombies Attacking! -->
-    <div class="content-section" id="zombiesSection">
-      <div class="section-header">
-        <div class="section-title">Zombies <span class="accent">Attacking!</span>
-          <span style="background:#28a745;color:white;font-size:9px;padding:2px 7px;border-radius:3px;font-weight:700;letter-spacing:0.5px;margin-left:6px;">PLUS</span>
-        </div>
-        <button class="section-more" onclick="showMorePage('zombiesRow','Zombies Attacking!', async(p)=>(await tmdb('/discover/movie','&with_keywords=12377&sort_by=popularity.desc&vote_count.gte=20&page='+p)).results.filter(m=>m.poster_path).map(m=>createMovieCard(m,'movie')).join(''))">Voir tout →</button>
-      </div>
-      <div class="movies-row" id="zombiesRow"></div>
-    </div>
-
-    <!-- Marvel Movies -->
-    <div class="content-section" id="marvelSection">
-      <div class="section-header">
-        <div class="section-title">Marvel <span class="accent">Movies</span>
-          <span style="background:#e50914;color:white;font-size:9px;padding:2px 7px;border-radius:3px;font-weight:700;letter-spacing:0.5px;margin-left:6px;">HD</span>
-        </div>
-        <button class="section-more" onclick="showMorePage('marvelRow','Marvel Movies', async(p)=>(await tmdb('/discover/movie','&with_companies=420&sort_by=popularity.desc&page='+p)).results.map(m=>createMovieCard(m,'movie')).join(''))">Voir tout →</button>
-      </div>
-      <div class="movies-row" id="marvelRow"></div>
-    </div>
-
-    <!-- DC Movies -->
-    <div class="content-section" id="dcSection">
-      <div class="section-header">
-        <div class="section-title">DC <span class="accent">Movies</span>
-          <span style="background:#1a6fff;color:white;font-size:9px;padding:2px 7px;border-radius:3px;font-weight:700;letter-spacing:0.5px;margin-left:6px;">HD</span>
-        </div>
-        <button class="section-more" onclick="showMorePage('dcRow','DC Movies', async(p)=>(await tmdb('/discover/movie','&with_companies=429&sort_by=popularity.desc&page='+p)).results.map(m=>createMovieCard(m,'movie')).join(''))">Voir tout →</button>
-      </div>
-      <div class="movies-row" id="dcRow"></div>
-    </div>
-
-    <!-- Adventure -->
-    <div class="content-section" id="adventureSection">
-      <div class="section-header">
-        <div class="section-title"><span class="accent">Adventure</span></div>
-        <button class="section-more" onclick="showMorePage('adventureRow','Adventure', async(p)=>(await tmdb('/discover/movie','&with_genres=12&sort_by=popularity.desc&page='+p)).results.map(m=>createMovieCard(m,'movie')).join(''))">Voir tout →</button>
-      </div>
-      <div class="movies-row" id="adventureRow"></div>
-    </div>
-
-    <!-- Epic Fantasy -->
-    <div class="content-section" id="epicFantasySection">
-      <div class="section-header">
-        <div class="section-title">Epic <span class="accent">Fantasy</span>
-          <span style="background:#7b2d8b;color:white;font-size:9px;padding:2px 7px;border-radius:3px;font-weight:700;letter-spacing:0.5px;margin-left:6px;">PLUS</span>
-        </div>
-        <button class="section-more" onclick="showMorePage('epicFantasyRow','Epic Fantasy', async(p)=>(await tmdb('/discover/movie','&with_genres=14&sort_by=vote_average.desc&vote_count.gte=500&page='+p)).results.map(m=>createMovieCard(m,'movie')).join(''))">Voir tout →</button>
-      </div>
-      <div class="movies-row" id="epicFantasyRow"></div>
-    </div>
-
-    <!-- Highest-Grossing Christmas Films -->
-    <div class="content-section" id="christmasSection">
-      <div class="section-header">
-        <div class="section-title">Highest-grossing <span class="accent">Christmas films</span></div>
-        <button class="section-more" onclick="showMorePage('christmasRow','Christmas Films', async(p)=>(await tmdb('/discover/movie','&with_keywords=207317&sort_by=revenue.desc&page='+p)).results.map(m=>createMovieCard(m,'movie')).join(''))">Voir tout →</button>
-      </div>
-      <div class="movies-row" id="christmasRow"></div>
-    </div>
-
-    <!--  The End of The World -->
-    <div class="content-section" id="endOfWorldSection">
-      <div class="section-header">
-        <div class="section-title">The End of <span class="accent">The World</span>
-          <span style="background:#e50914;color:white;font-size:9px;padding:2px 7px;border-radius:3px;font-weight:700;letter-spacing:0.5px;margin-left:6px;"></span>
-        </div>
-        <button class="section-more" onclick="showMorePage('endOfWorldRow','End of The World', async(p)=>(await tmdb('/discover/movie','&with_genres=878,28&sort_by=popularity.desc&page='+p)).results.map(m=>createMovieCard(m,'movie')).join(''))">Voir tout →</button>
-      </div>
-      <div class="movies-row" id="endOfWorldRow"></div>
-    </div>
-
-    <!-- Sex, Love & Crime -->
-    <div class="content-section" id="sexLoveCrimeSection">
-      <div class="section-header">
-        <div class="section-title">Sex, Love &amp; <span class="accent">Crime</span></div>
-        <button class="section-more" onclick="showMorePage('sexLoveCrimeRow','Sex, Love & Crime', async(p)=>(await tmdb('/discover/movie','&with_genres=80,18&sort_by=popularity.desc&page='+p)).results.map(m=>createMovieCard(m,'movie')).join(''))">Voir tout →</button>
-      </div>
-      <div class="movies-row" id="sexLoveCrimeRow"></div>
-    </div>
-
-    <!--  Lurking Monsters! -->
-    <div class="content-section" id="lurkingMonstersSection">
-      <div class="section-header">
-        <div class="section-title">Lurking <span class="accent">Monsters!</span>
-          <span style="background:#28a745;color:white;font-size:9px;padding:2px 7px;border-radius:3px;font-weight:700;letter-spacing:0.5px;margin-left:6px;">PLUS</span>
-        </div>
-        <button class="section-more" onclick="showMorePage('lurkingMonstersRow','Lurking Monsters', async(p)=>(await tmdb('/discover/movie','&with_genres=27,878&sort_by=popularity.desc&page='+p)).results.map(m=>createMovieCard(m,'movie')).join(''))">Voir tout →</button>
-      </div>
-      <div class="movies-row" id="lurkingMonstersRow"></div>
-    </div>
-
-    <!-- Disaster -->
-    <div class="content-section" id="disasterSection">
-      <div class="section-header">
-        <div class="section-title"><span class="accent">Disaster</span></div>
-        <button class="section-more" onclick="showMorePage('disasterRow','Disaster', async(p)=>(await tmdb('/discover/movie','&with_keywords=10617&sort_by=popularity.desc&page='+p)).results.map(m=>createMovieCard(m,'movie')).join(''))">Plus →</button>
-      </div>
-      <div class="movies-row" id="disasterRow"></div>
-    </div>
-
-    <!-- IMDB TOP250 -->
-    <div class="content-section" id="imdbTop250Section">
-      <div class="section-header">
-        <div class="section-title">IMDB <span class="accent">TOP250</span></div>
-        <button class="section-more" onclick="showMorePage('imdbTop250Row','IMDB TOP250', async(p)=>(await tmdb('/discover/movie','&sort_by=vote_average.desc&vote_count.gte=5000&page='+p)).results.map(m=>createMovieCard(m,'movie')).join(''))">Plus →</button>
-      </div>
-      <div class="movies-row" id="imdbTop250Row"></div>
-    </div>
-
-    <!-- Black Women Movie -->
-    <div class="content-section" id="blackWomenMovieSection">
-      <div class="section-header">
-        <div class="section-title">Black <span class="accent">Women Movie</span></div>
-        <button class="section-more" onclick="showMorePage('blackWomenMovieRow','Black Women Movie', async(p)=>(await tmdb('/discover/movie','&with_keywords=10092&with_genres=18&sort_by=popularity.desc&page='+p)).results.map(m=>createMovieCard(m,'movie')).join(''))">Plus →</button>
-      </div>
-      <div class="movies-row" id="blackWomenMovieRow"></div>
-    </div>
-
-    <!-- ===== PARTENAIRES ===== -->
-    <div style="padding:48px 20px 0;max-width:560px;margin:0 auto;">
-
-      <!-- Titre section -->
-      <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
-        <div style="flex:1;height:1px;background:rgba(255,255,255,0.07);"></div>
-        <span style="color:rgba(255,255,255,0.3);font-size:10px;letter-spacing:3px;text-transform:uppercase;font-weight:600;white-space:nowrap;">Partenaires</span>
-        <div style="flex:1;height:1px;background:rgba(255,255,255,0.07);"></div>
-      </div>
-
-      <!-- Cards partenaires -->
-      <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:40px;">
-
-
-
-      </div>
-
-      <!-- Publicité Contact -->
-      <div style="background:#111;border:1px solid rgba(255,255,255,0.07);border-radius:12px;padding:20px;margin-bottom:48px;display:flex;align-items:center;gap:16px;">
-        <div style="width:40px;height:40px;border-radius:10px;background:rgba(229,9,20,0.12);border:1px solid rgba(229,9,20,0.2);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;"></div>
-        <div style="flex:1;min-width:0;">
-          <div style="color:white;font-weight:700;font-size:13px;">Votre publicité ici</div>
-          <div style="color:rgba(255,255,255,0.4);font-size:11px;margin-top:1px;">+500 visiteurs/jour · Contactez-nous</div>
-        </div>
-        <a href="mailto:dobertoflix@gmail.com?subject=Publicité%20sur%20DOBERTO-FLIX&body=Bonjour%20Doberto%2C%20je%20souhaite%20placer%20une%20publicité%20sur%20DOBERTO-FLIX."
-           style="background:#e50914;color:white;border:none;padding:8px 14px;border-radius:8px;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap;flex-shrink:0;">
-          Email
-        </a>
-      </div>
-
-    </div>
+    <!-- Ranje akèy yo bati dinamikman soti nan API a (operatingList) — pa gen okenn ranje fiks -->
+    <div id="apiHomeRows" style="display:flex;flex-direction:column;"></div>
   <!-- ===== WORLD CUP 2026 MODAL ===== -->
   <div id="worldCupModal" onclick="if(event.target===this)closeWorldCupModal()"
     style="display:none;position:fixed;inset:0;z-index:9990;background:rgba(0,0,0,0.97);flex-direction:column;overflow:hidden;">
@@ -5145,7 +4677,6 @@
           <div class="tech-card" onmouseover="this.style.background='rgba(229,9,20,0.08)';this.style.borderColor='rgba(229,9,20,0.25)'" onmouseout="this.style.background='rgba(255,255,255,0.03)';this.style.borderColor='rgba(255,255,255,0.07)'" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:16px;transition:all 0.2s;cursor:default"><div style="font-size:24px;margin-bottom:8px"></div><div style="font-size:12px;font-weight:700;margin-bottom:2px">HTML5</div><div style="font-size:11px;color:#555">Structure</div></div>
           <div class="tech-card" onmouseover="this.style.background='rgba(229,9,20,0.08)';this.style.borderColor='rgba(229,9,20,0.25)'" onmouseout="this.style.background='rgba(255,255,255,0.03)';this.style.borderColor='rgba(255,255,255,0.07)'" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:16px;transition:all 0.2s;cursor:default"><div style="font-size:24px;margin-bottom:8px"></div><div style="font-size:12px;font-weight:700;margin-bottom:2px">CSS3</div><div style="font-size:11px;color:#555">Style & Anim</div></div>
           <div class="tech-card" onmouseover="this.style.background='rgba(229,9,20,0.08)';this.style.borderColor='rgba(229,9,20,0.25)'" onmouseout="this.style.background='rgba(255,255,255,0.03)';this.style.borderColor='rgba(255,255,255,0.07)'" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:16px;transition:all 0.2s;cursor:default"><div style="font-size:24px;margin-bottom:8px"></div><div style="font-size:12px;font-weight:700;margin-bottom:2px">JavaScript</div><div style="font-size:11px;color:#555">Logique & API</div></div>
-          <div class="tech-card" onmouseover="this.style.background='rgba(229,9,20,0.08)';this.style.borderColor='rgba(229,9,20,0.25)'" onmouseout="this.style.background='rgba(255,255,255,0.03)';this.style.borderColor='rgba(255,255,255,0.07)'" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:16px;transition:all 0.2s;cursor:default"><div style="font-size:24px;margin-bottom:8px"></div><div style="font-size:12px;font-weight:700;margin-bottom:2px">TMDB API</div><div style="font-size:11px;color:#555">Données films</div></div>
           <div class="tech-card" onmouseover="this.style.background='rgba(229,9,20,0.08)';this.style.borderColor='rgba(229,9,20,0.25)'" onmouseout="this.style.background='rgba(255,255,255,0.03)';this.style.borderColor='rgba(255,255,255,0.07)'" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:16px;transition:all 0.2s;cursor:default"><div style="font-size:24px;margin-bottom:8px"></div><div style="font-size:12px;font-weight:700;margin-bottom:2px">Supabase</div><div style="font-size:11px;color:#555">Auth & DB</div></div>
           <div class="tech-card" onmouseover="this.style.background='rgba(229,9,20,0.08)';this.style.borderColor='rgba(229,9,20,0.25)'" onmouseout="this.style.background='rgba(255,255,255,0.03)';this.style.borderColor='rgba(255,255,255,0.07)'" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:16px;transition:all 0.2s;cursor:default"><div style="font-size:24px;margin-bottom:8px"></div><div style="font-size:12px;font-weight:700;margin-bottom:2px">PWA</div><div style="font-size:11px;color:#555">App installable</div></div>
           <div class="tech-card" onmouseover="this.style.background='rgba(229,9,20,0.08)';this.style.borderColor='rgba(229,9,20,0.25)'" onmouseout="this.style.background='rgba(255,255,255,0.03)';this.style.borderColor='rgba(255,255,255,0.07)'" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:16px;transition:all 0.2s;cursor:default"><div style="font-size:24px;margin-bottom:8px"></div><div style="font-size:12px;font-weight:700;margin-bottom:2px">Netlify</div><div style="font-size:11px;color:#555">Hébergement</div></div>
@@ -5432,26 +4963,14 @@
   </div>
   <!--  FIN LIVE TV PAGE  -->
 
-  <div id="movieModal" style="
-    display:none; position:fixed; inset:0; z-index:100001;
-    background:rgba(0,0,0,0.85); backdrop-filter:blur(10px);
-    align-items:center; justify-content:center; padding:16px;
-  ">
-    <div id="modalBox" style="
-      background:#111; border:1px solid rgba(255,255,255,0.1);
-      border-radius:14px; max-width:780px; width:100%;
-      max-height:90vh; overflow-y:auto; position:relative;
-      animation: authReveal 0.3s ease;
-    ">
-      <button onclick="closeModal()" style="
-        position:sticky; top:12px; float:right; margin:12px 12px 0 0;
-        background:rgba(0,0,0,0.7); border:1px solid rgba(255,255,255,0.15);
-        color:white; width:36px; height:36px; border-radius:50%;
-        font-size:18px; cursor:pointer; z-index:10; display:flex;
-        align-items:center; justify-content:center;
-      ">✕</button>
-      <div id="modalContent"></div>
+  <!-- ===== INFO PAGE (film / série / acteur) — paj entèn detay ===== -->
+  <div id="infoPage" class="page" style="padding-top:0;min-height:100vh;">
+    <!-- Header (sticky) -->
+    <div style="display:flex;align-items:center;gap:14px;padding:calc(60px + env(safe-area-inset-top)) 20px 24px;position:sticky;top:0;background:rgba(10,10,10,0.95);backdrop-filter:blur(10px);z-index:10;">
+      <button onclick="closeInfoPage()" id="infoBackBtn" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);color:white;padding:8px 14px;border-radius:8px;font-size:13px;cursor:pointer;flex-shrink:0;">← Retour</button>
+      <h1 id="infoTitle" style="font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:1px;color:white;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></h1>
     </div>
+    <div id="infoContent"></div>
   </div>
 
   <!-- ===== JAVASCRIPT ===== -->
@@ -6484,9 +6003,9 @@
 
       // Image: backdrop 16:9 > poster
       const imgPath   = movie.backdrop_path
-        ? `https://image.tmdb.org/t/p/w1280${movie.backdrop_path}`
+        ? ( /^https?:\/\//i.test(movie.backdrop_path) ? movie.backdrop_path : `https://image.tmdb.org/t/p/w1280${movie.backdrop_path}` )
         : (movie.poster_path
-          ? `https://image.tmdb.org/t/p/w500${movie.poster_path}`
+          ? ( /^https?:\/\//i.test(movie.poster_path) ? movie.poster_path : `https://image.tmdb.org/t/p/w500${movie.poster_path}` )
           : `${SITE_URL}/og-image.jpg`);
 
       // ── 1. Document title ──
@@ -7211,6 +6730,7 @@
 
   <link rel="stylesheet" href="assets/css/sports.css">
   <link rel="stylesheet" href="assets/css/brand.css">
+  <link rel="stylesheet" href="assets/css/info-page.css">
 
   <script>
   // 
@@ -8940,7 +8460,7 @@ document.addEventListener('DOMContentLoaded', _checkReservationsAvailability);
   function _unstickScroll() {
     // Si pa gen modal aktif ki dwe bloke scroll la, retire overflow:hidden sou body
     var blockingModals = [
-      'movieModal','vipModal','vipCodeModal','pinModal','mobileDrawer',
+      'vipModal','vipCodeModal','pinModal','mobileDrawer',
       'playerOverlay','videoPlayerModal'
     ];
     var anyOpen = blockingModals.some(function(id) {

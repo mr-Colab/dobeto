@@ -1,15 +1,17 @@
 /**
- * DOBERTO-FLIX — auto-push-new-movies
- * Supabase Edge Function (Deno)
- *
+ * ════════════════════════════════════════════════════════════════
+ *  DOBERTO-FLIX — Auto Push New Movies (Supabase Edge Function)
+ *  Developed & maintained by Andy Mrlit
+ *  Creator of Handyflix
+ *  © 2026 Andy Mrlit — All rights reserved
+ * ════════════════════════════════════════════════════════════════
  * Deplwaman:
  *   supabase functions deploy auto-push-new-movies
  *
-
  *   Chak jou 10h UTC  →  cron: "0 10 * * *"
  *
  * Responsabilite:
- *   1. Chèche top 20 nouvo fim/seri TMDB jounen an (now_playing + on_the_air)
+ *   1. Chèche nouvo fim/seri (soti nan nouvo API — TMDB retire)
  *   2. Konpare ak dènye ID yo nan `push_log` (evite double notif)
  *   3. Voye yon push pou chak nouvo tit (max 3 pa jou)
  *   4. Sove ID yo nan `push_log`
@@ -32,7 +34,6 @@ const SUPABASE_KEY     = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const VAPID_PUBLIC_KEY = Deno.env.get('VAPID_PUBLIC_KEY')!;
 const VAPID_PRIVATE_KEY= Deno.env.get('VAPID_PRIVATE_KEY')!;
 const VAPID_EMAIL      = Deno.env.get('VAPID_EMAIL') || 'mailto:admin@doberto-flix.com';
-const TMDB_PROXY       = Deno.env.get('TMDB_PROXY_URL') || 'https://sviymzflfhyvqlyxkabq.supabase.co/functions/v1/tmdb-proxy';
 const SITE_URL         = Deno.env.get('SITE_URL') || 'https://doberto-flix.com';
 
 const MAX_PUSH_PER_RUN = 3; // Pa inonde abònen yo
@@ -41,35 +42,11 @@ webpush.setVapidDetails(VAPID_EMAIL, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-// ── Chèche nouvo fim/seri nan TMDB ──
+// ── Chèche nouvo fim/seri ──
+// TMDB retire. Retounen lis vid jis nou entegre nouvo API a — kòd push la
+// rete an plas epi l ap fonksyone ankò lè `fetchNewTitles` a ranpli.
 async function fetchNewTitles(): Promise<Array<{id: string; type: 'movie'|'tv'; title: string; poster: string; overview: string; date: string}>> {
-  const endpoints = [
-    { url: '/movie/now_playing?language=fr-FR&page=1', type: 'movie' as const },
-    { url: '/tv/on_the_air?language=fr-FR&page=1',     type: 'tv'    as const },
-  ];
-
-  const titles: Array<{id: string; type: 'movie'|'tv'; title: string; poster: string; overview: string; date: string}> = [];
-
-  for (const ep of endpoints) {
-    try {
-      const res  = await fetch(`${TMDB_PROXY}?endpoint=${encodeURIComponent(ep.url.split('?')[0])}&language=fr-FR`);
-      if (!res.ok) continue;
-      const data = await res.json();
-      (data.results || []).slice(0, 10).forEach((m: Record<string, unknown>) => {
-        const title = (m.title || m.name || '') as string;
-        if (!m.id || !title) return;
-        titles.push({
-          id      : String(m.id),
-          type    : ep.type,
-          title,
-          poster  : (m.poster_path as string) || '',
-          overview: ((m.overview as string) || '').slice(0, 120),
-          date    : ((m.release_date || m.first_air_date) as string || '').slice(0, 10),
-        });
-      });
-    } catch (_) { /* kontinye */ }
-  }
-  return titles;
+  return [];
 }
 
 // ── Filtre tit ki deja notifye ──
@@ -134,7 +111,7 @@ Deno.serve(async (req) => {
     // 1. Nouvo tit
     const allTitles  = await fetchNewTitles();
     if (allTitles.length === 0) {
-      return new Response(JSON.stringify({ pushed: 0, reason: 'no TMDB results' }), { status: 200 });
+      return new Response(JSON.stringify({ pushed: 0, reason: 'no titles yet (new API pending)' }), { status: 200 });
     }
 
     // 2. Filtre doublons
