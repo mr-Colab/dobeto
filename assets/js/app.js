@@ -136,7 +136,7 @@
       const cover = (s.cover && s.cover.url) || '';
       const votes = parseInt(s.imdbRatingCount) || 0;
       return {
-        id: s.subjectId,
+        id: String(s.subjectId),
         title: s.title,
         name: s.title,
         poster_path: cover,
@@ -200,11 +200,20 @@
       return _streamInfoCache[id];
     }
 
+    // /api/sources/:id — sous MP4 + captions (kach in-flight, evite 2 apèl)
+    const _apiSourcesCache = {};
+    function fetchApiSources(subjectId) {
+      if (!_apiSourcesCache[subjectId]) {
+        _apiSourcesCache[subjectId] = streamApi('/api/sources/' + encodeURIComponent(subjectId)).catch(e => { delete _apiSourcesCache[subjectId]; throw e; });
+      }
+      return _apiSourcesCache[subjectId];
+    }
+
     async function tmdb(endpoint, params='') {
       const full = (endpoint || '') + (params || '');
 
       // API subject -> fòma fim TMDB-style (avèk done bonis API #2)
-      function apiDetailMovie(raw, found) {
+      function apiDetailMovie(raw, found, originalId) {
         const s = raw.subject || {};
         const cover = (s.cover && s.cover.url) || (found && found.poster_path) || '';
         const still = (s.stills && s.stills.url) || cover;
@@ -212,7 +221,7 @@
         const tv = s.subjectType === 2 || (seasons.length && seasons.every(x => x.se > 0));
         return {
           ...(found || {}),
-          id: s.subjectId,
+          id: originalId || String(s.subjectId),
           title: s.title || s.name || (found && found.title) || '',
           name: s.title || s.name || (found && found.name) || '',
           poster_path: cover,
@@ -287,7 +296,7 @@
         const found = all.find(x => String(x.id) === id);
         try {
           const raw = await streamInfoCached(id);
-          return apiDetailMovie(raw, found);
+          return apiDetailMovie(raw, found, id);
         } catch (e) {
           if (found) {
             return {
@@ -2855,7 +2864,7 @@
 
           <!-- Boutons action -->
           <div style="padding:0 28px 24px">
-            <button class="detail-play-btn" onclick="playFromDetail(${id},'${type}','${title.replace(/'/g,"\\'").replace(/"/g,'\\"')}','${movie.poster_path||''}','${year}','${rating}')">
+            <button class="detail-play-btn" onclick="playFromDetail('${id}','${type}','${title.replace(/'/g,"\\'").replace(/"/g,'\\"')}','${movie.poster_path||''}','${year}','${rating}')">
               <span class="dpb-left">${ICONS.play(15)}<span class="dpb-label">${type==='tv' ? (currentLang==='en'?'Watch S1:E1':'Regarder S1:E1') : (currentLang==='en'?'Play Now':'Regarder')}</span></span>
               <span style="display:flex;align-items:center;gap:10px">
                 <span class="dpb-sub">${qualityLabel}</span>
@@ -2877,23 +2886,23 @@
               ${ICONS.clapper(14)} Trailer
             </button>` : ''}
             <div class="detail-icon-row">
-              <button class="detail-icon-btn ${isInWatchlist(id)?'active':''}" id="wlBtn${id}" onclick="toggleWatchlist(${id},'${type}','${title.replace(/'/g,"\\'")}')">
+              <button class="detail-icon-btn ${isInWatchlist(id)?'active':''}" id="wlBtn${id}" onclick="toggleWatchlist('${id}','${type}','${title.replace(/'/g,"\\'")}')">
                 <span class="dib-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
                 Ma Liste
               </button>
-              <button class="detail-icon-btn ${_downloads&&_downloads.find(d=>d.id===id)?'active':''}" id="offlineBtn${id}" onclick="saveForOffline(${id},'${type}','${title.replace(/'/g,"\\'")}','${movie.poster_path||''}','${year}')">
+              <button class="detail-icon-btn ${_downloads&&_downloads.find(d=>d.id===id)?'active':''}" id="offlineBtn${id}" onclick="saveForOffline('${id}','${type}','${title.replace(/'/g,"\\'")}','${movie.poster_path||''}','${year}')">
                 <span class="dib-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
                 Save
               </button>
-              <button class="detail-icon-btn" id="likeBtn${id}" onclick="toggleLike(${id},'${type}','like')">
+              <button class="detail-icon-btn" id="likeBtn${id}" onclick="toggleLike('${id}','${type}','like')">
                 <span class="dib-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 12v8h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg></span>
                 <span id="likeCount${id}">J'aime</span>
               </button>
-              <button class="detail-icon-btn" onclick="shareMovie('${title.replace(/'/g,"\\'").replace(/"/g,'\\"')}',${id},'${type}')">
+              <button class="detail-icon-btn" onclick="shareMovie('${title.replace(/'/g,"\\'").replace(/"/g,'\\"')}','${id}','${type}')">
                 <span class="dib-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></span>
                 Partager
               </button>
-              <button class="detail-icon-btn" id="dislikeBtn${id}" onclick="toggleLike(${id},'${type}','dislike')">
+              <button class="detail-icon-btn" id="dislikeBtn${id}" onclick="toggleLike('${id}','${type}','dislike')">
                 <span class="dib-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 15v4a3 3 0 0 0 3 3l4-12V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3H10z"/><path d="M17 2h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg></span>
                 <span id="dislikeCount${id}">Non</span>
               </button>
@@ -2912,7 +2921,7 @@
             <h4 style="font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#888;margin-bottom:14px">Saisons</h4>
             <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none;-webkit-overflow-scrolling:touch;">
               ${movie.seasons.filter(s=>s.season_number>0).map(s => `
-                <div onclick="openVidsrcSeries(${movie.id},'${title.replace(/'/g,"\\'").replace(/"/g,'\\"')}','${movie.poster_path||''}','${year}','${rating}')" style="flex-shrink:0;width:120px;cursor:pointer;transition:transform 0.2s" onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform='scale(1)'">
+                <div onclick="openVidsrcSeries('${movie.id}','${title.replace(/'/g,"\\'").replace(/"/g,'\\"')}','${movie.poster_path||''}','${year}','${rating}')" style="flex-shrink:0;width:120px;cursor:pointer;transition:transform 0.2s" onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform='scale(1)'">
                   <div style="position:relative;height:70px;border-radius:8px;overflow:hidden;background:linear-gradient(135deg,#1a1a2e,#333);margin-bottom:6px;display:flex;align-items:center;justify-content:center;">
                     ${s.poster_path ? `<img src="https://image.tmdb.org/t/p/w185${s.poster_path}" style="width:100%;height:100%;object-fit:cover">` : `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"><rect x="2" y="7" width="20" height="15" rx="2"/><polyline points="17 2 12 7 7 2"/></svg>`}
                     <div style="position:absolute;inset:0;background:rgba(0,0,0,0.35);display:flex;align-items:center;justify-content:center;">
@@ -2924,7 +2933,7 @@
                 </div>
               `).join('')}
             </div>
-            <button onclick="openVidsrcSeries(${movie.id},'${title.replace(/'/g,"\\'").replace(/"/g,'\\"')}','${movie.poster_path||''}','${year}','${rating}')"
+            <button onclick="openVidsrcSeries('${movie.id}','${title.replace(/'/g,"\\'").replace(/"/g,'\\"')}','${movie.poster_path||''}','${year}','${rating}')"
               style="width:100%;margin-top:8px;padding:11px;border-radius:8px;border:1px solid rgba(229,9,20,0.35);background:rgba(229,9,20,0.1);color:#e50914;font-size:13px;font-weight:700;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:8px"
               onmouseover="this.style.background='rgba(229,9,20,0.22)'" onmouseout="this.style.background='rgba(229,9,20,0.1)'">
               Voir tous les épisodes →
@@ -2955,7 +2964,7 @@
               ${similarMovies.map(m => {
                 const p = posterUrl(m.poster_path,'w185');
                 const t = (m.title||m.name||'').replace(/'/g,"&apos;");
-                return `<div onclick="setTimeout(()=>openMovieDetail(${m.id},'${m.media_type || (m.subjectType===2?'tv':'movie') || type}'),100)" style="flex-shrink:0;width:90px;cursor:pointer">
+                return `<div onclick="setTimeout(()=>openMovieDetail('${m.id}','${m.media_type || (m.subjectType===2?'tv':'movie') || type}'),100)" style="flex-shrink:0;width:90px;cursor:pointer">
                   <div style="height:130px;border-radius:6px;overflow:hidden;background:#1a1a1a;margin-bottom:6px">
                     ${p ? `<img src="${p}" alt="${t}" style="width:100%;height:100%;object-fit:cover">` : '<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:28px"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="3"/><path d="M7 2v20M17 2v20M2 12h20"/></svg></div>'}
                   </div>
@@ -3010,7 +3019,7 @@
                 <div id="commentActions" style="display:none;justify-content:flex-end;gap:8px;margin-top:8px">
                   <button id="commentCancelBtn" onclick="document.getElementById('commentInput').value='';document.getElementById('commentActions').style.display='none'"
                     style="background:none;color:#888;border:none;padding:8px 16px;border-radius:4px;font-size:13px;cursor:pointer;font-weight:600">Annuler</button>
-                  <button id="commentSubmitBtn" onclick="submitComment(${id},'${type}')"
+                  <button id="commentSubmitBtn" onclick="submitComment('${id}','${type}')"
                     style="background:#e50914;color:white;border:none;padding:8px 18px;border-radius:4px;font-size:13px;font-weight:700;cursor:pointer;opacity:1">Commenter</button>
                 </div>
               </div>
@@ -6379,11 +6388,90 @@
       } catch(e) {}
     }
 
+    // Jwe yon sib API #2 dirèkteman (MP4 + soustit)
+    async function _playApiSource(sources, movieId, title, posterPath) {
+      const video    = document.getElementById('mainVideo');
+      const noScreen = document.getElementById('noVideoScreen');
+      const controls = document.getElementById('playerControls');
+      if (!video) return false;
+
+      ['driveFrame','driveLoader','iframeShield'].forEach(function(id) {
+        var el = document.getElementById(id); if (el) el.remove();
+      });
+
+      window._apiCurrentSources = sources;
+
+      // Prefere processedSources ak proxyUrl (pi fiable), tonbe sou downloads ak url dirèk
+      var items = (sources.processedSources && sources.processedSources.length) ? sources.processedSources : (sources.downloads || []);
+      var sorted = items.slice().sort(function(a,b) { return (b.quality||b.resolution||0) - (a.quality||a.resolution||0); });
+      if (!sorted.length) return false;
+
+      var bestUrl = sorted[0].proxyUrl || sorted[0].url || '';
+      if (!bestUrl) return false;
+
+      var splashEl = document.getElementById('_playerLoadingSplash');
+      if (splashEl) splashEl.remove();
+
+      Array.from(video.querySelectorAll('track')).forEach(function(t) { t.remove(); });
+
+      video.src = '';
+      noScreen.style.display = 'none';
+      controls.style.display = 'flex';
+
+      video.src = bestUrl;
+      video.style.display = 'block';
+      video.controls = false;
+
+      try { video.play(); } catch(e) {}
+
+      _markPlayerOpened();
+      return true;
+    }
+
+    // Telechaje pi bon rezolisyon depi sous API a
+    function downloadApiBest(subjectId, title) {
+      var s = window._apiCurrentSources;
+      var items = (s && s.processedSources && s.processedSources.length) ? s.processedSources : ((s && s.downloads) || []);
+      if (!items.length) {
+        var isEn = (typeof currentLang !== 'undefined' && currentLang === 'en');
+        showToast(isEn ? 'Loading sources…' : 'Chargement des sources…');
+        fetchApiSources(subjectId).then(function(src) {
+          window._apiCurrentSources = src;
+          downloadApiBest(subjectId, title);
+        }).catch(function() {
+          showToast(isEn ? 'Download unavailable' : 'Téléchargement indisponible');
+        });
+        return;
+      }
+      var sorted = items.slice().sort(function(a,b) { return (b.quality||b.resolution||0) - (a.quality||a.resolution||0); });
+      var best = sorted[0];
+      var bestUrl = best.proxyUrl || best.url || '';
+      var fn = (title || 'movie').replace(/[^a-zA-Z0-9]/g, '_') + '_' + (best.quality||best.resolution||'') + 'p.mp4';
+      var a = document.createElement('a');
+      a.href = bestUrl;
+      a.download = fn;
+      a.target = '_blank';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function() { document.body.removeChild(a); }, 2000);
+    }
+
     async function _startActualPlayback(movieId, title, posterPath, year, rating) {
       const video    = document.getElementById('mainVideo');
       const noScreen = document.getElementById('noVideoScreen');
       const controls = document.getElementById('playerControls');
       const posterEl = document.getElementById('playerPoster');
+
+      // ── 0. Sijè API #2 (subjectId 16+ chif) — pi rapid, jwe MP4 dirèk + soustit ──
+      if (movieId && /^\d{16,}$/.test(String(movieId))) {
+        try {
+          var apiSources = await fetchApiSources(movieId);
+          if (apiSources && apiSources.downloads && apiSources.downloads.length) {
+            if (await _playApiSource(apiSources, movieId, title, posterPath)) return;
+          }
+        } catch(e) {}
+      }
 
       // ── 1. Chèche nan LOCAL_VIDEOS pa ID egzak (AVAN nenpòt devinèt Vimeo/VidSrc,
       // paske gen ID TMDB ki gen 7-11 chif tou e ka konfonn ak yon "vrè" Vimeo ID) ──
@@ -6409,7 +6497,7 @@
       // ── 2b. Si toujou pa gen match, e katalòg Supabase la ka poko fin chaje
       // (kondisyon ras), re-senkwonize LIVE yon fwa anvan n abandone ──
       if (!local && typeof syncLocalVideosFromSupabase === 'function') {
-        await syncLocalVideosFromSupabase();
+        try { await syncLocalVideosFromSupabase(); } catch(e) {}
         local = LOCAL_VIDEOS.find(v =>
           String(v.driveId) === String(movieId) ||
           String(v.archiveId) === String(movieId) ||
@@ -6423,21 +6511,23 @@
       // ── 2c. Si toujou pa gen match nan LOCAL_VIDEOS, chèche tou nan katalòg
       // separe "Espas Ayisyen" (HAITI_DYNAMIC/HAITI_VIDEOS, tab haitian_titles) ──
       if (!local && typeof _haitiAll === 'function') {
-        const _haiti = _haitiAll();
-        let localHaiti = _haiti.find(v =>
-          String(v.driveId) === String(movieId) ||
-          String(v.archiveId) === String(movieId) ||
-          String(v.id) === String(movieId)
-        );
-        if (!localHaiti && title) {
-          const normalize = s => (s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
-          const searchKey = normalize(title).slice(0, 10);
-          localHaiti = _haiti.find(v => {
-            const vKey = normalize(v.title);
-            return vKey.includes(searchKey) || searchKey.includes(normalize(v.title).slice(0,10));
-          });
-        }
-        if (localHaiti) local = localHaiti;
+        try {
+          const _haiti = _haitiAll();
+          let localHaiti = _haiti.find(v =>
+            String(v.driveId) === String(movieId) ||
+            String(v.archiveId) === String(movieId) ||
+            String(v.id) === String(movieId)
+          );
+          if (!localHaiti && title) {
+            const normalize = s => (s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+            const searchKey = normalize(title).slice(0, 10);
+            localHaiti = _haiti.find(v => {
+              const vKey = normalize(v.title);
+              return vKey.includes(searchKey) || searchKey.includes(normalize(v.title).slice(0,10));
+            });
+          }
+          if (localHaiti) local = localHaiti;
+        } catch(e) {}
       }
 
       if (local) {
@@ -6474,8 +6564,6 @@
         return;
       }
 
-      // OPSYON C (apii) retire — pa gen API key — ale dirèk nan VidSrc
-
       // -- 5. VidSrc = sous prensipal (TMDB ID requis, pa depann de DEMO_MODE) --
       // Si movieId se yon TMDB ID nimerik, eseye chèn sous embed (vid kounye a, tonbe sou fallback)
       if (movieId && /^\d+$/.test(String(movieId))) {
@@ -6483,7 +6571,7 @@
         return;
       }
 
-      // -- 6. Pa gen sous dirèk => montre modal "Pa nan katalòg la" (Notifye-mwen) --
+      // -- 7. Pa gen sous dirèk => montre modal "Pa nan katalòg la" (Notifye-mwen) --
       playWithFallback(movieId, title, posterPath);
     }
 
@@ -9961,7 +10049,13 @@
       }
       if (pageId === 'homePage') {
         renderLocalVideos();
-        setTimeout(loadMovies, 50);
+        if (pushState || !window._homePageContentLoaded) {
+          window._homePageContentLoaded = true;
+          setTimeout(loadMovies, 50);
+          setTimeout(() => { if(window.renderHomeSportsWidget) renderHomeSportsWidget(); }, 200);
+          setTimeout(() => { if(window.renderHomeWorldCup) renderHomeWorldCup(); }, 250);
+          setTimeout(() => { if(window.renderHomeWWE) renderHomeWWE(); }, 300);
+        }
         // Restore ?q= and ?genre= from URL
         setTimeout(function() {
           try {
